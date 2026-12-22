@@ -286,7 +286,7 @@ def main():
 <html lang="zh-Hant-TW" class="nojs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:type" content="website">
@@ -321,9 +321,8 @@ def main():
     stamp = hashlib.sha1((page + sw).encode()).hexdigest()[:10]
     (ROOT / 'sw.js').write_text(sw.replace('__VERSION__', stamp).replace('__FILES__', json.dumps(core)), 'utf8')
     if '--dump' in sys.argv: Path(sys.argv[sys.argv.index('--dump') + 1]).write_text(json.dumps([{k: q[k] for k in ('id', 'uid', 'src', 'typ', 'ans', 'core', 'ops', 'stem')} for q in qs], ensure_ascii=False), 'utf8')
-    print(f'index.html {len(page.encode()) // 1024} KB，{len(qs)} 題，版本 {stamp}')
-    for i, S in secs.items():
-        if S['items']: print(f'  第 {i} 節 {S["title"]}：{sum(len(x["qs"]) for x in S["items"])} 題')
+    count = '、'.join(f'{i}:{sum(len(x["qs"]) for x in S["items"])}' for i, S in secs.items() if S['items'])
+    print(f'index.html {len(page.encode()) // 1024} KB，{len(qs)} 題（{count}），版本 {stamp}')
 
 PRERENDERED = {} if '--no-prerender' in sys.argv else load_json('prerendered.json')   # 模擬器的第一張畫面，沒有 JavaScript 時也看得到
 if __name__ == '__main__': main()

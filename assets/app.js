@@ -38,8 +38,8 @@ function sun(){const h=document.documentElement.scrollHeight-innerHeight,p=h>0?M
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(sun)},{passive:true});addEventListener('resize',sun);
 
 /* ---------- theme ---------- */
-const bt=$('#btnTheme'),dark=()=>mem.theme?mem.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-function theme(){if(mem.theme)root.dataset.theme=mem.theme;else delete root.dataset.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=(mem.theme?mem.theme==='dark':i)?'#141a33':'#ffffff'});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
+const bt=$('#btnTheme'),dark=()=>{const t=mem.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function theme(){if(mem.theme)root.dataset.theme=mem.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=(mem.theme?mem.theme==='dark':i)?'#141a33':'#ffffff'});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
 bt.addEventListener('click',()=>{mem.theme=dark()?'light':'dark';save();theme()});theme();
 {const e=skyNow().e;/* 夜間配色的字標與上方列，用今天的月相 */$$('.o-moon').forEach(g=>{const c=$('circle',g);g.innerHTML=G.moon(+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r'),e,0,'#4a568c','#f1eedd')});$('.sky i').innerHTML=`<svg viewBox="0 0 20 20">${G.moon(10,10,10,e,0,'#4a568c','#f1eedd')}</svg>`}
 
@@ -97,5 +97,5 @@ $$('.chk-list input').forEach(i=>{i.checked=!!mem.c[i.id];i.addEventListener('ch
 addEventListener('beforeprint',()=>$$('.on details').forEach(d=>d.open=true));
 toc.hidden=!wide();tally();show(...fromHash());
 if(/^#s/.test(location.hash))addEventListener('load',()=>{if(scrollY<200)scrollTo(0,0)});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 })();
