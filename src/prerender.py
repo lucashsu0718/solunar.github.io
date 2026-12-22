@@ -3,7 +3,7 @@
 
 用法：python3 src/prerender.py（需要 playwright 和 Chrome；環境變數 CHROME 可指定瀏覽器位置）
 """
-import asyncio, functools, http.server, json, os, subprocess, sys, threading
+import asyncio, base64, functools, http.server, json, os, subprocess, sys, threading
 from pathlib import Path
 from playwright.async_api import async_playwright
 from brand import mark, wordmark
@@ -26,21 +26,25 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width': 900, 'height': 900}); await pg.add_init_script('window.__UID0=5000')
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        await pg.goto(f'http://127.0.0.1:{port}/'); await pg.add_style_tag(content='.js main>section{display:block!important}')
+        await pg.goto(f'http://127.0.0.1:{port}/'); await pg.add_style_tag(content='.js main>section{display:block!important}'); await pg.evaluate('document.fonts.ready')
         (SRC / 'viewbox.json').write_text(json.dumps(await pg.evaluate(MEASURE), indent=0) + '\n')
         await pg.evaluate('mountSims(document)')
         (SRC / 'prerendered.json').write_text(json.dumps(await pg.evaluate(FIRST), ensure_ascii=False, indent=0) + '\n', 'utf8')
         # 圖示
         (ASSETS / 'icon.svg').write_text(mark())
-        for name, size, svg in (('icon-180', 180, mark(0, .9)), ('icon-192', 192, mark()), ('icon-512', 512, mark()), ('icon-maskable', 512, mark(0, .74))):
+        photo = 'data:image/webp;base64,' + base64.b64encode((ASSETS / 'moon.webp').read_bytes()).decode()
+        for name, size, svg in (('icon-180', 180, mark(0, 1, photo)), ('icon-192', 192, mark(14, 1, photo)), ('icon-512', 512, mark(14, 1, photo)), ('icon-maskable', 512, mark(0, .8, photo))):
             q = await b.new_page(viewport={'width': size, 'height': size}); await q.set_content(f'<style>body{{margin:0}}svg{{display:block;width:{size}px}}</style>{svg}')
-            await q.screenshot(path=ASSETS / f'{name}.png', omit_background=True); await q.close()
-        # 分享預覽圖：太陽在西邊、月亮在南邊的一個傍晚，兩個在圖上剛好分開
+            await q.wait_for_timeout(200); await q.screenshot(path=ASSETS / f'{name}.png', omit_background=True); await q.close()
+        # 分享預覽圖
         q = await b.new_page(viewport={'width': 1200, 'height': 630}); await q.goto(f'http://127.0.0.1:{port}/')
-        dome = await q.evaluate('nowDome(skyAt(10053.906))')
-        await q.evaluate(SHARE, [wordmark(), dome]); await q.evaluate('document.fonts.ready'); await q.screenshot(path=ASSETS / 'share.png')
+        await q.evaluate(SHARE, wordmark()); await q.evaluate('document.fonts.ready'); await q.wait_for_timeout(300); await q.screenshot(path=ASSETS / 'share.jpg', type='jpeg', quality=88)
         await b.close(); print('錯誤：', errs or '無')
     build()
 
-SHARE = '''([wm,dome])=>{document.head.insertAdjacentHTML('beforeend','<style>body{margin:0;background:linear-gradient(#38508f,#c67a6c 96%);color:#fff;height:630px;overflow:hidden;position:relative}.t{position:absolute;left:76px;top:150px}.t .wm{height:104px;color:#fff}.o-sun{fill:#ffc53d;display:inline!important}.o-moon{display:none!important}.t h1{font-size:62px;margin:54px 0 14px}.t p{font-size:31px;line-height:1.6;margin:0}.d{position:absolute;right:16px;top:44px;width:640px}</style>');document.body.innerHTML='<div class="t">'+wm+'<h1>從地球看宇宙</h1><p>學測地球科學<br>第 2 章總複習</p></div><div class="d">'+dome+'</div>'}'''
+SHARE = '''wm=>{document.documentElement.dataset.theme='light';document.head.insertAdjacentHTML('beforeend',`<style>body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#e6edee;color:#1b2225}
+.n{position:absolute;inset:0 0 0 780px;background:#131a2b;overflow:hidden}.n img{position:absolute;left:96px;top:-150px;width:440px}.s{position:absolute;left:470px;top:84px;width:150px;height:150px;border-radius:50%;background:#c4331a}
+.m{position:absolute;inset:0;margin:0;font-size:560px;line-height:1;white-space:nowrap}.m span{position:absolute;inset:0;padding:70px 0 0 525px}.m span:first-child{clip-path:inset(0 420px 0 0)}.m span:last-child{color:#e9edf2;clip-path:inset(0 0 0 780px)}
+.t{position:absolute;left:72px;top:70px}.t .wm{height:74px}.b{position:absolute;left:72px;bottom:64px}.b h1{font-size:60px;line-height:1.3;margin:0 0 14px;white-space:pre}.b p{font-size:29px;line-height:1.6;margin:0}</style>`);
+document.body.className='';document.body.innerHTML='<div class="n"><img src="assets/moon.webp"></div><i class="s"></i><p class="m"><span>明</span><span>明</span></p><div class="t">'+wm+'</div><div class="b"><h1>從地球\\n看宇宙</h1><p>學測地球科學<br>第 2 章總複習</p></div>'}'''
 if __name__ == '__main__': asyncio.run(main())
