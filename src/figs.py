@@ -422,7 +422,7 @@ def f_terminator():
         if k<.99: s+=L(*m,*p2,PATH,3.4)
     s+=C(cx,cy,r,'none',INK,1.4)
     s+=T(cx+(r+30)*nx,cy+(r+30)*ny+2,'北極',AXIS,13.5,'middle',True)
-    s+=T(254,38,'北極圈：全天在亮面',INK,12.5,'start',True,PAPER)+T(cx-64,cy-6,'夜',NI,15,'middle',True)+T(cx+58,cy-52,'晝','#7a3b00',15,'middle',True)
+    s+=T(254,38,'北極圈：全天在亮面',INK,12.5,'start',True,PAPER)+T(cx-64,cy-6,'夜',NI,15,'middle',True)+T(cx+58,cy-52,'晝','var(--onday)',15,'middle',True)
     s+=T(8,300,'紅線＝白天走的路，藍線＝夜晚走的路',INK2,13,'start')
     return svg(420,308,s,'夏至日的晝夜分布')
 F['terminator']=(f_terminator,'夏至（6/21）的地球。愈往北紅線占的比例愈大，白天愈長；北極圈內整圈都是紅線。')

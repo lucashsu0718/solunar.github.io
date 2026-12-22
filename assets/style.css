@@ -1,18 +1,18 @@
 /* solunar：日間配色跟著太陽，夜間配色跟著月亮 */
 :root{
-  --paper:#ffffff; --desk:#e9edf5; --ink:#1c2340; --ink2:#59627f; --rule:#d3d9e7; --soft:#eef2fa; --day:#ffe9a6;
-  --sun:#f3a90c; --path:#d9412a; --axis:#00796f; --ground:#6d8248; --eq:#7146c4; --ecl:#b87400; --blue:#2a66c8;
+  --paper:#ffffff; --desk:#e9edf5; --ink:#1c2340; --ink2:#59627f; --rule:#d3d9e7; --soft:#eef2fa; --day:#ffe9a6; --onday:#7a3b00;
+  --sun:#f3a90c; --path:#c2321c; --axis:#00796f; --ground:#5f7340; --eq:#7146c4; --ecl:#8f5a00; --blue:#2a66c8;
   --dusk:#2b377a; --dusk2:#5464b8; --glow:#ffb35c;
   --ok:#0a7458; --okbg:#e2f4ec; --bad:#b8321c; --badbg:#fdeae5; --mark:#fff0b3; --trapbg:#fff6ec; --trap:#a3470c;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --paper:#141a33; --desk:#0c1024; --ink:#e9ecf8; --ink2:#a5afd0; --rule:#343e66; --soft:#1e2647; --day:#6d5a24;
+  --paper:#141a33; --desk:#0c1024; --ink:#e9ecf8; --ink2:#a5afd0; --rule:#343e66; --soft:#1e2647; --day:#6d5a24; --onday:#ffeebc;
   --sun:#f7b733; --path:#ff7a5e; --axis:#4fd2c1; --ground:#a7c078; --eq:#b698ff; --ecl:#f0b84a; --blue:#7fb0ff;
   --dusk:#c5cdf5; --dusk2:#8f9dea; --glow:#ffb35c;
   --ok:#63d6ae; --okbg:#173a34; --bad:#ff8f78; --badbg:#43221f; --mark:#4d4418; --trapbg:#2e2620; --trap:#ffb27a;
 }}
 :root[data-theme=dark]{
-  --paper:#141a33; --desk:#0c1024; --ink:#e9ecf8; --ink2:#a5afd0; --rule:#343e66; --soft:#1e2647; --day:#6d5a24;
+  --paper:#141a33; --desk:#0c1024; --ink:#e9ecf8; --ink2:#a5afd0; --rule:#343e66; --soft:#1e2647; --day:#6d5a24; --onday:#ffeebc;
   --sun:#f7b733; --path:#ff7a5e; --axis:#4fd2c1; --ground:#a7c078; --eq:#b698ff; --ecl:#f0b84a; --blue:#7fb0ff;
   --dusk:#c5cdf5; --dusk2:#8f9dea; --glow:#ffb35c;
   --ok:#63d6ae; --okbg:#173a34; --bad:#ff8f78; --badbg:#43221f; --mark:#4d4418; --trapbg:#2e2620; --trap:#ffb27a;
