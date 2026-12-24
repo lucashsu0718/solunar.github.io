@@ -1,0 +1,186 @@
+/* 太陽：一座不存在的儀器。圓盤是地平面，玻璃罩是天空，正中央立一根竿子。捲動就是時間：太陽在哪裡、影子多長，全部由進度 p 算出來。
+   座標：x 向東、y 向北、z 向上，玻璃罩的半徑是 1。鏡頭在東邊略偏北的地方往西看，所以南在左、北在右、東在前、西在後，
+   和課本、模擬器的天球圖一樣；偏北 20 度，三條路才會張開成三道拱，不會疊成一條線。
+   φ 是緯度，δ 是太陽赤緯，H 是時角（正午 0°，往西為正），角度都用度。 */
+Solunar.add(() => {
+  const el = document.querySelector('.sun'); if (!el) return;
+  const { ramp, mix, clamp } = Solunar, { sin, cos, tan, acos, atan2, hypot, sqrt, abs, min, max, sign, pow, PI } = Math, rad = PI / 180;
+  const RP = 1.1, TH = .055, RS = .945, HP = .42, RR = .021, SR = .052, EPS = 23.5, D = 6;       /* 圓盤的半徑與厚度、太陽走的半徑、竿子的高與半徑、太陽的半徑、黃赤交角、鏡頭距離 */
+
+  const FRAG = `
+uniform vec4 V,W[3];uniform vec3 C,X,Y,Z,S,A,Q,K,B,len,at,mark;uniform float night,css,day,tau;
+const float RP=${RP.toFixed(4)},TH=${TH.toFixed(4)},RS=${RS.toFixed(4)},HP=${HP.toFixed(4)},RR=${RR.toFixed(4)},SR=${SR.toFixed(4)},PI=3.14159265;
+vec3 d;float t0,px;
+float sat(float x){return clamp(x,0.,1.);}
+/* 盤面上，往 a 方向走一個像素是多長。有了它，細線在任何角度都能剛好反鋸齒 */
+float fp(vec3 a){return t0*px*length(a-vec3(0.,0.,1.)*dot(a,d)/d.z);}
+float strip(float x,float hw,float f){return sat((hw-x)/f+.5)-sat((-hw-x)/f+.5);}
+/* 車出來的同心圓細紋把光往徑向攤開，所以金屬上亮的地方是一把穿過圓心的扇子。l 是光的方向，t 是細紋的方向 */
+float fan(vec3 l,vec3 v,vec3 t,float s){float h=dot(l+v,t)/s;return exp(-h*h);}
+/* 盤面上的 P 看得到多少太陽：往太陽看過去，視線離竿子多近；離竿子越遠，半影越寬 */
+float shade(vec3 P,vec3 l){
+  vec2 a=l.xy;float m=dot(a,a),t=m>1e-6?clamp(-dot(P.xy,a)/m,0.,HP/max(l.z,1e-4)):0.;
+  return smoothstep(-1.,1.,(length(P.xy+a*t)-RR+.001)/(.004+t*.015));}
+void main(){
+  vec2 q=gl_FragCoord.xy/R.y,p=(q-V.xy)/V.z;px=1./(V.z*R.y);d=normalize(Z+X*p.x+Y*p.y);
+  vec3 v=-d,bg=pow(B,vec3(2.2)),c=bg,gold=mix(vec3(.76,.35,.0),vec3(1.,.60,.15),night),sp=S*RS;float lw=R.y/css;
+  vec3 sun=mix(mix(vec3(1.,.84,.62),vec3(1.,.97,.90),smoothstep(.03,.6,S.z)),mix(vec3(1.,.50,.17),vec3(1.,.82,.54),smoothstep(.03,.6,S.z)),night);       /* 太陽低的時候光偏金 */
+  float b=dot(C,d),k=dot(C,C),m=sqrt(max(0.,k-b*b));                              /* m：視線離球心多近，1 就是玻璃罩的輪廓 */
+  bool down=d.z<-1e-4;t0=down?-C.z/d.z:1e4;
+
+  if(down){
+    vec3 G=C+d*t0;vec2 G1=(C+d*(t0-TH/d.z)).xy;float r=length(G.xy);vec3 n=vec3(G.xy/max(r,1e-4),0.),tg=vec3(-n.y,n.x,0.);float w=fp(n),wt=fp(tg);
+    /* 圓盤落在桌面上的影子 */
+    float o=max(0.,length((C+d*(t0-(TH+.03)/d.z)).xy)-RP);c*=1.-(1.-night)*(.40*exp(-o*26.)+.15*exp(-o*5.5))*smoothstep(1.,.1,o);
+    /* 圓盤的範圍是上下兩個圓掃過的區域，包含側面 */
+    vec2 e=G1-G.xy;float rm=length(G.xy+e*sat(-dot(G.xy,e)/max(dot(e,e),1e-8))),all=sat(.5+(RP-rm)/w),top=sat(.5+(RP-r)/w);
+    if(all>0.){
+      float g1=fan(K,v,tg,.42),g2=fan(vec3(-K.y,K.x,K.z),v,tg,.17),grain=noise(vec2(r*240.,atan(n.y,n.x)*2.))-.5,vis=mix(1.,shade(G,S),day);
+      vec3 to=sp-G,hh=normalize(normalize(to)+v);float a1=dot(hh,tg)/.09,a2=dot(hh,n)/.42,ward=exp(-(a1*a1+a2*a2)/max(.05,hh.z*hh.z)),q2=dot(to,to),E=(RS*RS*RS+.05)/(q2*sqrt(q2)+.05);E=(.5+.5*S.z)*E/(1.+E*.3)*1.3;       /* E：小小的太陽離盤面很近，照度隨距離變暗，腳下最亮。以竿子腳下為準，影子才會一直看得清楚 */
+      vec3 col;
+      if(night<.5){
+        col=vec3(.86,.87,.89)*(.70+.20*g1+.10*g2)*(1.+grain*.05);
+        /* 陽光是暖的、影子是冷的，明暗才分得開 */
+        col*=mix(vec3(.96,.98,1.),mix(vec3(.29,.34,.43),sun*(.80+.36*E),vis),day);
+        col+=vis*day*ward*vec3(.40,.27,.08);
+      }else{
+        col=vec3(.90,.95,1.05)*(.010+.030*g1+.020*g2)*(1.+grain*.10);
+        col+=vis*day*sun*(E*(.030+.045*E)+.150*E*E*fan(normalize(to),v,tg,.55)+.36*ward*(.4+E));
+      }
+      /* 刻度、十字線，和立玻璃罩的溝 */
+      vec3 ink=mix(col*.22,col*2.1+.014,night);float an=atan(n.y,n.x),u5=PI/36.,near=abs(mod(an+u5*.5,u5)-u5*.5)*r,quad=min(abs(G.x),abs(G.y));
+      float fine=strip(near,.0022,wt)*sat((r-1.036)/w+.5)*sat((1.060-r)/w+.5)*.55,main=strip(quad,.0045,wt)*sat((r-1.030)/w+.5)*sat((1.074-r)/w+.5),axis=strip(quad,.0016,wt)*step(r,.97)*.45;
+      col=mix(col,ink,max(max(fine,main),axis));col=mix(col,col*.3,strip(abs(r-1.),.006,w)*.8);
+      /* 正午的影子每次到哪裡，盤面上就留一道金色的記號 */
+      float mk=0.;for(int i=0;i<3;i++)mk=max(mk,mark[i]*strip(abs(G.y-at[i]),.0042,fp(vec3(0.,1.,0.)))*sat((.034-abs(G.x))/fp(vec3(1.,0.,0.))+.5));
+      col=mix(col,mix(vec3(.62,.27,.0),vec3(.95,.52,.12),night),mk);
+      /* 倒角：一圈反光 */
+      vec3 cr=reflect(d,normalize(n+vec3(0.,0.,.9)));float cl=.5+.5*dot(cr,normalize(vec3(K.xy*.6,1.))),glint=pow(max(0.,dot(cr,normalize(sp-G))),40.)*day;
+      col=mix(col,mix(vec3(.62+.42*cl),vec3(.86,.93,1.)*(.05+.60*cl*cl),night)+glint*gold*mix(.5,1.6,night),sat((r-RP+.013)/w+.5)*.95);
+      /* 側面 */
+      float sl=dot(reflect(d,n).xy,normalize(K.xy)),g3=fan(K,v,tg,.24);vec3 side=mix(vec3(.93,.96,1.)*(.24+.44*smoothstep(-.7,.8,sl)+.30*g3),vec3(.85,.93,1.05)*(.006+.022*smoothstep(-.2,.9,sl)+.10*g3),night);
+      c=mix(c,min(mix(side,col,top),mix(1.,4.,night)),all);
+    }
+  }
+
+  /* 太陽走過的路，嵌在玻璃裡的細線。sb、sf 是後半圈與前半圈，rgb 是顏色、a 是濃度 */
+  vec4 sb=vec4(0.),sf=vec4(0.);float hs=RS*RS-m*m;
+  if(hs>0.)for(int j=0;j<2;j++){
+    bool front=j==1;float t=-b+(front?-1.:1.)*sqrt(hs);vec3 y=(C+d*t)/RS;if(y.z<-.02)continue;
+    float nd=dot(y,d),hx=atan(-y.x,dot(y,Q)),al=0.;nd=sign(nd)*max(abs(nd),.09);vec3 cl=vec3(0.),halo=vec3(0.);
+    for(int i=0;i<3;i++){
+      vec4 z=W[i];float u=abs(dot(y,A)-z.x)*RS/(t*px*length(A-y*dot(A,d)/nd))/lw,a=mod(z.z-hx,2.*PI),on=step(a,len[i])*exp(-a/tau)*z.w;       /* u：離這條路幾個像素；a：太陽多久以前經過這裡 */
+      float old=(1.-smoothstep(.25,1.2,u))*z.y*(front?1.:.62),hot=(1.-smoothstep(.55,1.55,u))*on,x=max(old,hot);
+      if(x>al){al=x;cl=mix(mix(vec3(.40,.30,.16),vec3(.50,.40,.26),night),gold*mix(1.,1.7,night),sat(hot/max(x,1e-3)));}
+      halo+=night*gold*on*(.16*exp(-u*.55)+.03*exp(-u*.13));
+    }
+    float up=smoothstep(-.004,.004,y.z);vec4 o=vec4(cl*al+halo*(1.-al),al)*up;if(front)sf=o;else sb=o;
+  }
+
+  /* 玻璃罩：薄殼。越靠近輪廓，視線在玻璃裡走得越長（thick），所以邊緣有一圈細線，中間幾乎看不見 */
+  float gb=0.,gf=0.;vec3 tint=vec3(1.),shine=vec3(0.),flare=vec3(0.);
+  if(m<1.01){
+    float h=sqrt(max(0.,1.-m*m)),ed=sat(.5+(1.-m)/(px*sqrt(k))),thick=(h-sqrt(max(0.,.9565-m*m))-.022)*5.3,rim=pow(1.-h,3.2),a=atan(p.y,p.x);
+    gb=ed*smoothstep(-.004,.004,(C+d*(-b+h)).z);gf=ed*smoothstep(-.004,.004,(C+d*(-b-h)).z);
+    float warm=day*exp(-length(C+d*(-b)-sp)*3.2);
+    tint=mix(exp(-vec3(1.05,.80,.62)*(thick*.62+rim*.55)),vec3(1.),night);
+    /* 柔光箱在玻璃上的倒影：右肩一道長的，左下一道短的 */
+    float strip1=smoothstep(.795,.815,m)*smoothstep(.885,.868,m)*smoothstep(.20,.50,a)*smoothstep(1.18,.86,a),strip2=smoothstep(.905,.915,m)*smoothstep(.945,.935,m)*smoothstep(2.35,2.62,a)*smoothstep(3.1,2.86,a);
+    flare=mix(vec3(.34),vec3(.80,.90,1.05)*.060,night)*(strip1+.7*strip2);
+    shine=vec3(.80,.90,1.05)*night*(thick*(.08+.15*smoothstep(-.4,1.,sin(a+.5)))+rim*.030)+gold*warm*(thick*.5+rim*.12)*mix(.10,1.,night);
+  }
+  c=c*mix(vec3(1.),tint,gb)+shine*gb*.6;c=c*(1.-sb.a)+sb.rgb;
+
+  /* 太陽和竿子，遠的先畫 */
+  float ts=dot(sp-C,d),ds=length(C+d*ts-sp),lim=min(1.,ds/SR),mu=sqrt(1.-lim*lim);vec3 hit=C+d*(ts-SR*mu);
+  float as=sat(.5+(SR-ds)/(ts*px))*smoothstep(-.003,.003,hit.z);
+  vec3 ball=mix(mix(vec3(.90,.32,.0),vec3(1.,.56,.02),smoothstep(0.,.55,mu)),vec3(1.,.86,.36),smoothstep(.35,1.,mu));if(night>.5)ball=mix(vec3(1.5,.55,.06),vec3(3.6,2.6,1.05),smoothstep(.12,.95,mu));
+  float e0=dot(d,C),dd=1.-d.z*d.z,tc=clamp((C.z-d.z*e0)/dd,0.,HP),tp=tc*d.z-e0;vec3 cp=C+d*tp-vec3(0.,0.,tc);float dp=length(cp),ap=sat(.5+(RR-dp)/(tp*px));       /* 視線到竿子最近的地方 */
+  if(ap>0.){
+    float s=dot(cp,X)/RR;vec3 pn=normalize(cp+v*sqrt(max(0.,RR*RR-dp*dp)));
+    vec3 pole=mix(vec3(.90,.95,1.)*(.045+.40*smoothstep(-.95,-.45,s)*smoothstep(.05,-.35,s)+.12*smoothstep(.45,.85,s)),vec3(.88,.94,1.)*(.05+.62*smoothstep(-.95,-.45,s)*smoothstep(.05,-.35,s)+.20*smoothstep(.45,.85,s)),night);
+    pole+=sun*day*(mix(.16,.42,night)*max(0.,dot(pn,S))+.6*pow(max(0.,dot(reflect(d,pn),S)),24.));
+    c=mix(c,pole,ap);if(ts>tp)as*=1.-ap;
+  }
+  /* 前面的玻璃與前半圈的路。太陽自己會發光，不讓玻璃染色，所以最後才畫；在後半圈時才被前面的路蓋住 */
+  c=c*mix(vec3(1.),tint,gf)+shine*gf+flare*gf;c=c*(1.-sf.a)+sf.rgb;c=mix(c,ball,ts<-b?as:as*(1.-sf.a));
+
+  /* 光暈：白底上只減少藍和綠，才不會變灰；黑底上直接加光 */
+  float s1=max(0.,ds-SR*.75),gl=day*smoothstep(1.,.1,ds);
+  if(night<.5){float a=gl*(.95*exp(-s1*34.)+.34*exp(-s1*11.)+.07*exp(-s1*3.6))*(1.-as);c*=mix(vec3(1.),vec3(1.,.70,.16),min(1.,a));c=min(c,1.);}
+  else{c+=gl*(vec3(1.,.55,.16)*(.85*exp(-s1*40.)+.17*exp(-s1*11.))+vec3(1.,.46,.10)*.030*exp(-s1*3.6));c=1.-exp(-c*1.3);}
+  c=pow(max(c,0.),vec3(1./2.2));c+=(hash(gl_FragCoord.xy)-.5)/170.*sat(length(c-B)*60.);
+  gl_FragColor=vec4(c,1.);}`;
+
+  /* 一個（或一組）數值在捲動途中怎麼變：[進度, 值] 一組一組排，中間平滑地接起來 */
+  const key = (p, ...k) => { let i = 0; while (i < k.length - 1 && p > k[i + 1][0]) i++; const [a, v] = k[i], n = k[i + 1]; if (!n) return v; const t = ramp(p, a, n[0]); return Array.isArray(v) ? v.map((x, j) => mix(x, n[1][j], t)) : mix(v, n[1], t) };
+
+  const dir = (f, d, H) => [-cos(d * rad) * sin(H * rad), cos(f * rad) * sin(d * rad) - sin(f * rad) * cos(d * rad) * cos(H * rad), sin(f * rad) * sin(d * rad) + cos(f * rad) * cos(d * rad) * cos(H * rad)];
+  const half = (f, d) => { const c = -tan(f * rad) * tan(d * rad); return c <= -1 ? 180 : c >= 1 ? 0 : acos(c) / rad };      /* 半個白天是幾度時角 */
+  const DAYS = [[.134, .302, 0], [.338, .498, EPS], [.532, .682, -EPS]];      /* 三天的起迄與赤緯：春秋分、夏至、冬至 */
+  const DAWN = .688, NOON = .752, POLAR = .88;      /* 嘉義那一天的日出、正午；永晝開始繞圈 */
+
+  /* 進度 p 時的天空 */
+  function sky(p, run) {
+    const f = key(p, [.682, 25], [.72, 23.5], [.838, 23.5], [.895, 75]), slow = v => sign(v) * pow(max(0, (abs(v) - .1) / .9), 1.5);        /* slow：正午停一下，看得清楚角度 */
+    let d = 0, H = -120, n = -1, tau = 1e3; const gold = [0, 0, 0];
+    DAYS.forEach(([a, b, dec], i) => { if (p >= a && p < b) { n = i; d = dec; H = half(f, dec) * slow(((p - a) / (b - a) * 2 - 1) * 1.07) } gold[i] = ramp(p, a, a + .008) * (1 - ramp(p, b, b + .025)) });
+    if (p >= DAYS[2][1]) { d = EPS; n = 3; const x = clamp((p - POLAR) / (1 - POLAR)); H = p < NOON ? half(f, d) * slow(clamp((p - DAWN) / (NOON - DAWN)) * 1.07 - 1.07) : 330 * (1 - cos(x * PI / 2)) + run; gold[1] = ramp(p, DAWN, DAWN + .008); tau = key(p, [.85, 60], [.92, 2.4]) }
+    return { p, f, d, H, n, gold, tau, pale: DAYS.map(x => ramp(p, x[1] - .008, x[1] + .02)), len: [0, 1, 2].map(i => n === i || (n === 3 && i === 1) ? (f > 66.5 ? 360 : H + half(f, d) + 1) : 360), S: dir(f, d, H),
+      mark: DAYS.map(([a, b]) => ramp(p, (a + b) / 2 - .008, (a + b) / 2 + .012) * (1 - ramp(p, .682, .71))),
+      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.76, 70], [.90, 66], [1, 74]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.66, 26], [.755, 62], [.838, 62], [.90, 27], [1, 24]) };
+  }
+
+  const pin = el.querySelector('.pin'), hud = el.querySelector('.sun-hud'), beats = [...el.querySelectorAll('.beat')], cap = Solunar.captions(el), read = el.querySelector('.sun-high'), where = el.querySelector('.sun-where'), height = [...read.children], place = [...where.children];
+  const part = k => hud.querySelector(`[data-g=${k}]`), ang = part('angle'), names = [...part('names').children], terms = [...part('terms').children];
+  let W = 0, H = 0, BAR = 48, wide = false, big = 1, top = 0, right = 0, g, B = [1, 1, 1], night = 0;
+  function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.4 : 1; top = min(...beats.map(b => b.offsetTop)); right = max(...beats.map(b => b.offsetLeft + b.offsetWidth)) }
+  function colors() { const m = Solunar.css('--bg').match(/^#(\w\w?)(\w\w?)(\w\w?)$/); B = m ? m.slice(1).map(x => parseInt(x.length < 2 ? x + x : x, 16) / 255) : [1, 1, 1]; night = B[0] < .5 ? 1 : 0 }
+
+  /* 取景：圓盤、玻璃罩和四周的字剛好放進字幕讓出來的地方 */
+  function view(s) {
+    const a = s.az * rad, e = s.e * rad, X = [-cos(a), sin(a), 0], Y = [-sin(e) * sin(a), -sin(e) * cos(a), cos(e)], Z = [-cos(e) * sin(a), -cos(e) * cos(a), -sin(e)], C = Z.map(v => -v * D), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const at1 = P => { const q = P.map((v, i) => v - C[i]), z = dot(q, Z); return [D * dot(q, X) / z, D * dot(q, Y) / z] };
+    const rho = D / sqrt(D * D - 1); let x1 = 0, y0 = 0, y1 = rho; for (let i = 0; i < 24; i++) { const t = i * PI / 12, P = [RP * cos(t), RP * sin(t)], u = at1([...P, 0]), l = at1([...P, -TH]); x1 = max(x1, abs(u[0]), abs(l[0])); y0 = min(y0, l[1]); y1 = max(y1, u[1]) }
+    const x = wide ? [right - 60, W - 30] : [0, W], y = wide ? [BAR + 10, H - 20] : [BAR + 96, top - 6], m = 27 * big, mt = 52 * big, mb = 30 * big;
+    const uw = (x[1] - x[0] - 2 * m) / 2 / x1, uh = (y[1] - y[0] - mt - mb) / (y1 - y0), u = pow(pow(uw, -14) + pow(uh, -14), -1 / 14);
+    const ox = (x[0] + x[1]) / 2, oy = (y[0] + mt + y[1] - mb) / 2 + u * (y1 + y0) / 2;
+    return { u, ox, oy, C, X, Y, Z, rho: rho * u, at: P => { const [a, b] = at1(P); return [ox + a * u, oy - b * u] } };
+  }
+
+  const say = (e, t) => { if (e.textContent !== t) e.textContent = t }, set = (e, o) => { for (const k in o) e.setAttribute(k, typeof o[k] === 'number' ? o[k].toFixed(1) : o[k]) }, show = (e, v) => { v = v.toFixed(3); if (e.style.opacity !== v) e.style.opacity = v }, path = (a, z = '') => 'M' + a.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + z;
+  function paint(s, v) {
+    /* 方位：沿著圓盤邊緣的法線往外退，字不會壓到圓盤 */
+    show(part('names'), 1); [90, 180, 270, 0].forEach((t, i) => {
+      const P = t => { const z = v.at([RP * sin(t * rad), RP * cos(t * rad), 0]); return z }, q = P(t), a = P(t - 2), b = P(t + 2); let nx = b[1] - a[1], ny = a[0] - b[0]; const l = hypot(nx, ny), out = (q[0] - v.ox) * nx + (q[1] - v.oy) * ny < 0 ? -1 : 1; nx *= out / l; ny *= out / l;
+      const low = ny > 0 ? v.at([RP * sin(t * rad), RP * cos(t * rad), -TH])[1] - q[1] : 0, r = 7 * big + 8.5 * big * (abs(nx) + abs(ny)); set(names[i], { x: q[0] + nx * r, y: q[1] + ny * r + low * ny });
+    });
+    /* 正午的仰角：從盤面往上量到太陽 */
+    const n = s.n < 0 || s.p > .85 ? -1 : s.n, noon = n < 0 ? 0 : (1 - ramp(abs(s.H), 7, 20)) * (1 - ramp(s.p, .83, .845)); show(ang, noon);
+    if (noon) {
+      const alt = 90 - abs(s.f - s.d), P = (r, a) => v.at([0, -r * cos(a * rad), r * sin(a * rad)]), arc = Array.from({ length: 25 }, (_, i) => P(.36, alt * i / 24)), o = v.at([0, 0, 0]), [fill, line, bow] = ang.children;
+      set(fill, { d: path([o, ...arc], 'Z') }); set(line, { d: path([P(.97, 0), o]) + path([P(alt > 80 ? HP + .03 : 0, alt), P(RS - SR * 1.7, alt)]) }); set(bow, { d: path(arc) });
+    }
+    /* 節氣名與正午仰角：排在玻璃罩外面，對著那條路的最高點。正午那一刻數字放大 */
+    show(part('terms'), 1); DAYS.forEach(([a, b, d], i) => {
+      const q = v.at(dir(s.f, d, 0).map(x => x * RS)), t = atan2(v.oy - q[1], q[0] - v.ox), r = v.rho + 9 * big, side = clamp((-cos(t) - .06) / .25), [u, w] = terms[i].children;
+      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .69, .715)));
+      const x = v.ox + r * cos(t), y = v.oy - r * sin(t); u.style.textAnchor = w.style.textAnchor = side > .5 ? 'end' : 'middle'; set(w, { x, y: y - 8 * big }); set(u, { x, y: y - 27 * big }); w.style.opacity = s.mark[i] > 0 || s.p > b ? 1 : 0;
+    });
+    /* 兩個讀數：太陽現在多高，和人在哪裡 */
+    const alt = Math.asin(clamp(s.S[2], -1, 1)) / rad, still = abs(s.H % 360) < .01; say(height[0], still ? '正午仰角' : '太陽仰角'); say(height[1], (still ? Math.round(alt * 2) / 2 : Math.round(alt)) + '°'); show(read, ramp(alt, -.5, 2.5));
+    say(place[0], s.p < .69 ? '臺北' : s.p < .845 ? '嘉義' : s.f < 66.5 ? '往北走' : '北極圈內'); say(place[1], `北緯 ${s.p < .69 ? 25 : s.p < .845 ? 23.5 : Math.round(s.f)}°`); show(where, ramp(s.p, .10, .13));
+  }
+
+  let run = 0; const me = Solunar.scene(el, {
+    start() { colors(); document.fonts.ready.then(() => { W = 0; me.redraw() }); g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (g) g.onload = () => me.redraw() },
+    frame(p, t, dt) {
+      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
+      const s = sky(p, run), v = view(s); paint(s, v); if (!g) return;
+      const k = key(p, [0, -40], [.12, 60], [.5, 70], [1, 60]) * rad, f = s.f * rad;
+      g.set({ V: [v.ox / H, 1 - v.oy / H, v.u * D / H, D], C: v.C, X: v.X, Y: v.Y, Z: v.Z, S: s.S, A: [0, cos(f), sin(f)], Q: [0, -sin(f), cos(f)], K: [cos(k) * .8, -sin(k) * .8, .6], B, night, css: H, day: ramp(s.S[2], -.03, .10), tau: s.tau, len: s.len.map(x => x * rad),
+        at: DAYS.map(x => HP * tan((s.f - x[2]) * rad)), mark: s.mark, W: [0, 1, 2].flatMap(i => [sin(DAYS[i][2] * rad), s.pale[i], s.H * rad, s.gold[i]]) }).draw(t, dt);
+    }
+  });
+  Solunar.theme(() => { colors(); me?.redraw() });
+});

@@ -1,0 +1,27 @@
+/* 太陽：儀器由 40-sun.js 的著色器畫，這裡排字幕、讀數，和疊在畫面上的方位、角度、節氣名 */
+.sun{--sun-gold:#c57408}
+.sun-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sun-hud>g{opacity:0}
+.sun-hud text{font:600 .875rem/1 var(--sans);fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
+.sun-hud [data-g=names] text{font:700 1.06rem/1 var(--display);fill:var(--fg)}
+.sun-hud .sun-alt{font:700 1rem/1 var(--display);letter-spacing:-.02em;fill:var(--fg)}
+.sun-line{fill:none;stroke:var(--sun-gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sun-fill{fill:var(--sun-gold);fill-opacity:.22}
+/* 讀數：左邊是太陽多高，右邊是人在哪裡 */
+.sun .safe>.sun-read{position:absolute;top:calc(var(--bar-h) + env(safe-area-inset-top) + 1.1rem);margin:0;opacity:0;color:var(--fg2);font:600 .875rem/1.3 var(--sans);white-space:nowrap}
+.sun-read span,.sun-read b{display:block}
+.sun-read b{color:var(--fg);font-weight:700}
+.sun .safe>.sun-high{left:var(--gut)}
+.sun-high b{font-size:3.9rem;line-height:1;letter-spacing:-.045em}
+.sun .safe>.sun-where{right:var(--gut);text-align:right}
+.sun-where b{font-size:1.3rem;line-height:1.35}
+.sun .beat p{word-break:keep-all}.sun .beat p b{white-space:nowrap}
+:root[data-theme=dark] .sun{--sun-gold:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{--sun-gold:var(--accent)}}
+@media (min-width:60rem){
+ .sun .beat{max-width:min(34rem,42vw)}
+ .sun-hud text{font-size:1.2rem}.sun-hud [data-g=names] text{font-size:1.5rem}.sun-hud .sun-alt{font-size:1.4rem}.sun-line{stroke-width:2.2}
+ .sun .safe>.sun-read{top:calc(var(--bar-h) + clamp(2rem,6vh,4rem));font-size:1.1rem}
+ .sun .safe>.sun-high{left:max(var(--gut),50% - 38rem + var(--gut))}.sun-high b{font-size:7.5rem}
+ .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
+}
