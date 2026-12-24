@@ -1,7 +1,7 @@
 /* 太陽：儀器由 40-sun.js 的著色器畫，這裡排字幕、讀數，和疊在畫面上的方位、角度、節氣名 */
 .sun{--sun-gold:#c57408}
 .sun-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.sun-hud>g{opacity:0}
+.sun-hud>g{opacity:0}.sun-hud>.still{opacity:1}
 .sun-hud text{font:600 .875rem/1 var(--sans);fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
 .sun-hud [data-g=names] text{font:700 1.06rem/1 var(--display);fill:var(--fg)}
 .sun-hud .sun-alt{font:700 1rem/1 var(--display);letter-spacing:-.02em;fill:var(--fg)}
@@ -12,12 +12,21 @@
 .sun-read span,.sun-read b{display:block}
 .sun-read b{color:var(--fg);font-weight:700}
 .sun .safe>.sun-high{left:var(--gut)}
-.sun-high b{font-size:3.9rem;line-height:1;letter-spacing:-.045em}
+.sun-high b{font-size:3.9rem;line-height:1;letter-spacing:-.045em;color:var(--fg3);transition:color .25s}
+.sun-on b{color:var(--fg)}.sun-noon span{color:var(--accent)}
 .sun .safe>.sun-where{right:var(--gut);text-align:right}
 .sun-where b{font-size:1.3rem;line-height:1.35}
 .sun .beat p{word-break:keep-all}.sun .beat p b{white-space:nowrap}
-:root[data-theme=dark] .sun{--sun-gold:var(--accent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{--sun-gold:var(--accent)}}
+/* 沒有 WebGL 或沒有 JavaScript 時的儀器：拉絲金屬、玻璃罩、太陽，都是漸層 */
+.sun{--sun-a:#cfcecb;--sun-b:#f4f3f1;--sun-c:#dbd9d6;--sun-d:#e9e8e5;--sun-e:#a3a9b0;--sun-f:#dfe3e7;--sun-g:#5f7f9e;--sun-h:#6b727a;--sun-i:#3d434a;--sun-j:#ffcf4d}
+.sun-a1{stop-color:var(--sun-a)}.sun-a2{stop-color:var(--sun-b)}.sun-a3{stop-color:var(--sun-c)}.sun-a4{stop-color:var(--sun-d)}.sun-b1{stop-color:var(--sun-e)}.sun-b2{stop-color:var(--sun-f)}
+.sun-c1{stop-color:var(--sun-j);stop-opacity:.75}.sun-c2{stop-color:var(--sun-j);stop-opacity:.2}.sun-c3{stop-color:var(--sun-j);stop-opacity:0}.sun-d1{stop-color:var(--sun-g);stop-opacity:0}.sun-d2{stop-color:var(--sun-g);stop-opacity:.3}
+.sun-hud .still>*{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sun-hud .sun-rim{fill:url(#sun-m2)}.sun-hud .sun-top{fill:url(#sun-m1)}.sun-hud .sun-halo{fill:url(#sun-m3)}.sun-hud .sun-ball{fill:var(--sun-j);stroke:var(--sun-gold);stroke-width:1}
+.sun-axes{stroke:var(--sun-h);stroke-width:.8;stroke-opacity:.5}.sun-shade{stroke:var(--sun-h);stroke-opacity:.6}.sun-pole{stroke:var(--sun-i)}
+.sun-hud .sun-dome{fill:url(#sun-m4);stroke:var(--sun-g);stroke-width:1.6;stroke-opacity:.75}.sun-old{stroke:var(--sun-gold);stroke-width:1.1;stroke-opacity:.5}.sun-now{stroke:var(--sun-gold);stroke-width:2.2}
+:root[data-theme=dark] .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}}
 @media (min-width:60rem){
  .sun .beat{max-width:min(34rem,42vw)}
  .sun-hud text{font-size:1.2rem}.sun-hud [data-g=names] text{font-size:1.5rem}.sun-hud .sun-alt{font-size:1.4rem}.sun-line{stroke-width:2.2}
@@ -25,3 +34,6 @@
  .sun .safe>.sun-high{left:max(var(--gut),50% - 38rem + var(--gut))}.sun-high b{font-size:7.5rem}
  .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
 }
+/* 沒有 JavaScript：先看圖，字幕接在下面。圖是正午的三個太陽 */
+.sun-more{display:none}.nojs .sun-more{display:inline}
+.nojs .sun .pin{padding-top:4.5rem}.nojs .sun-hud{position:relative;height:auto;max-width:36rem}.nojs .sun-hud>g{opacity:1}.nojs .sun .safe>.sun-read{display:none}

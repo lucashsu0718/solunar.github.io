@@ -26,7 +26,7 @@ void main(){
   vec3 v=-d,bg=pow(B,vec3(2.2)),c=bg,gold=mix(vec3(.76,.35,.0),vec3(1.,.60,.15),night),sp=S*RS;float lw=R.y/css;
   vec3 sun=mix(mix(vec3(1.,.84,.62),vec3(1.,.97,.90),smoothstep(.03,.6,S.z)),mix(vec3(1.,.50,.17),vec3(1.,.82,.54),smoothstep(.03,.6,S.z)),night);       /* 太陽低的時候光偏金 */
   float b=dot(C,d),k=dot(C,C),m=sqrt(max(0.,k-b*b));                              /* m：視線離球心多近，1 就是玻璃罩的輪廓 */
-  bool down=d.z<-1e-4;t0=down?-C.z/d.z:1e4;
+  t0=d.z<0.?-C.z/d.z:1e4;bool down=t0<12.;      /* 圓盤和它的影子都在 12 以內；再遠就接近水平線，算出來的像素大小沒有意義 */
 
   if(down){
     vec3 G=C+d*t0;vec2 G1=(C+d*(t0-TH/d.z)).xy;float r=length(G.xy);vec3 n=vec3(G.xy/max(r,1e-4),0.),tg=vec3(-n.y,n.x,0.);float w=fp(n),wt=fp(tg);
@@ -121,18 +121,21 @@ void main(){
   const DAWN = .688, NOON = .752, POLAR = .88;      /* 嘉義那一天的日出、正午；永晝開始繞圈 */
 
   /* 進度 p 時的天空 */
-  function sky(p, run) {
-    const f = key(p, [.682, 25], [.72, 23.5], [.838, 23.5], [.895, 75]), slow = v => sign(v) * pow(max(0, (abs(v) - .1) / .9), 1.5);        /* slow：正午停一下，看得清楚角度 */
+  function sky(p) {
+    const f = key(p, [.682, 25], [.72, 23.5], [.838, 23.5], [.895, 75]), slow = v => sign(v) * pow(max(0, (abs(v) - .2) / .8), 1.5);        /* slow：正午停一下，看得清楚角度和影子 */
     let d = 0, H = -120, n = -1, tau = 1e3; const gold = [0, 0, 0];
     DAYS.forEach(([a, b, dec], i) => { if (p >= a && p < b) { n = i; d = dec; H = half(f, dec) * slow(((p - a) / (b - a) * 2 - 1) * 1.07) } gold[i] = ramp(p, a, a + .008) * (1 - ramp(p, b, b + .025)) });
-    if (p >= DAYS[2][1]) { d = EPS; n = 3; const x = clamp((p - POLAR) / (1 - POLAR)); H = p < NOON ? half(f, d) * slow(clamp((p - DAWN) / (NOON - DAWN)) * 1.07 - 1.07) : 330 * (1 - cos(x * PI / 2)) + run; gold[1] = ramp(p, DAWN, DAWN + .008); tau = key(p, [.85, 60], [.92, 2.4]) }
-    return { p, f, d, H, n, gold, tau, pale: DAYS.map(x => ramp(p, x[1] - .008, x[1] + .02)), len: [0, 1, 2].map(i => n === i || (n === 3 && i === 1) ? (f > 66.5 ? 360 : H + half(f, d) + 1) : 360), S: dir(f, d, H),
+    if (p >= DAYS[2][1]) { d = EPS; n = 3; const x = clamp((p - POLAR) / (1 - POLAR)); H = p < NOON ? half(f, d) * slow(clamp((p - DAWN) / (NOON - DAWN)) * 1.07 - 1.07) : 330 * (1 - cos(x * PI / 2)); gold[1] = ramp(p, DAWN, DAWN + .008); tau = key(p, [.85, 60], [.92, 5]) }
+    return { p, f, d, H, n, gold, tau, pale: DAYS.map((x, i) => ramp(p, x[1] - .008, x[1] + .02) * (i === 1 ? 1 : 1 - ramp(p, .84, .87))), len: [0, 1, 2].map(i => n === i || (n === 3 && i === 1) ? (f > 66.5 ? 360 : H + half(f, d) + 1) : 360), S: dir(f, d, H),
       mark: DAYS.map(([a, b]) => ramp(p, (a + b) / 2 - .008, (a + b) / 2 + .012) * (1 - ramp(p, .682, .71))),
-      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.76, 70], [.90, 66], [1, 74]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.66, 26], [.755, 62], [.838, 62], [.90, 27], [1, 24]) };
+      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.905, 70], [1, 64]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.66, 26], [.755, 62], [.838, 62], [.905, 11], [1, 8]) };
   }
 
-  const pin = el.querySelector('.pin'), hud = el.querySelector('.sun-hud'), beats = [...el.querySelectorAll('.beat')], cap = Solunar.captions(el), read = el.querySelector('.sun-high'), where = el.querySelector('.sun-where'), height = [...read.children], place = [...where.children];
+  const pin = el.querySelector('.pin'), hud = el.querySelector('.sun-hud'), beats = [...el.querySelectorAll('.beat')], read = el.querySelector('.sun-high'), where = el.querySelector('.sun-where'), height = [...read.children], place = [...where.children];
   const part = k => hud.querySelector(`[data-g=${k}]`), ang = part('angle'), names = [...part('names').children], terms = [...part('terms').children];
+  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出，小螢幕上才不會碰到「東」 */
+  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
+  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let W = 0, H = 0, BAR = 48, wide = false, big = 1, top = 0, right = 0, g, B = [1, 1, 1], night = 0;
   function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.4 : 1; top = min(...beats.map(b => b.offsetTop)); right = max(...beats.map(b => b.offsetLeft + b.offsetWidth)) }
   function colors() { const m = Solunar.css('--bg').match(/^#(\w\w?)(\w\w?)(\w\w?)$/); B = m ? m.slice(1).map(x => parseInt(x.length < 2 ? x + x : x, 16) / 255) : [1, 1, 1]; night = B[0] < .5 ? 1 : 0 }
@@ -142,41 +145,56 @@ void main(){
     const a = s.az * rad, e = s.e * rad, X = [-cos(a), sin(a), 0], Y = [-sin(e) * sin(a), -sin(e) * cos(a), cos(e)], Z = [-cos(e) * sin(a), -cos(e) * cos(a), -sin(e)], C = Z.map(v => -v * D), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const at1 = P => { const q = P.map((v, i) => v - C[i]), z = dot(q, Z); return [D * dot(q, X) / z, D * dot(q, Y) / z] };
     const rho = D / sqrt(D * D - 1); let x1 = 0, y0 = 0, y1 = rho; for (let i = 0; i < 24; i++) { const t = i * PI / 12, P = [RP * cos(t), RP * sin(t)], u = at1([...P, 0]), l = at1([...P, -TH]); x1 = max(x1, abs(u[0]), abs(l[0])); y0 = min(y0, l[1]); y1 = max(y1, u[1]) }
-    const x = wide ? [right - 60, W - 30] : [0, W], y = wide ? [BAR + 10, H - 20] : [BAR + 96, top - 6], m = 27 * big, mt = 52 * big, mb = 30 * big;
-    const uw = (x[1] - x[0] - 2 * m) / 2 / x1, uh = (y[1] - y[0] - mt - mb) / (y1 - y0), u = pow(pow(uw, -14) + pow(uh, -14), -1 / 14);
-    const ox = (x[0] + x[1]) / 2, oy = (y[0] + mt + y[1] - mb) / 2 + u * (y1 + y0) / 2;
-    return { u, ox, oy, C, X, Y, Z, rho: rho * u, at: P => { const [a, b] = at1(P); return [ox + a * u, oy - b * u] } };
+    /* 東南西北：沿著圓盤邊緣的法線往外退 r 個像素，字不會壓到圓盤；往下退的還要讓開圓盤的厚度。
+       字也不能壓在玻璃罩的輪廓上：靠近輪廓時就沿著半徑推到外面，最少離 3 像素；t 是離輪廓多遠，−1 更裡面的（隔著玻璃看到的）留在原地 */
+    const rim = (t, z = 0) => at1([RP * sin(t * rad), RP * cos(t * rad), z]), hw = 8.5 * big;
+    const tags = [90, 180, 270, 0].map(t => { const q = rim(t), a = rim(t - 2), b = rim(t + 2); let nx = a[1] - b[1], ny = b[0] - a[0]; const l = hypot(nx, ny) * (q[0] * nx + q[1] * ny < 0 ? -1 : 1); nx /= l; ny /= l; const r = 7 * big + hw * (abs(nx) + abs(ny)); return [q[0], ny < 0 ? mix(q[1], rim(t, -TH)[1], -ny) : q[1], nx * r, ny * r] });
+    const spot = ([a, b, c, d], u) => { const x = a * u + c, y = b * u + d, l = hypot(x, y), m = hw * (abs(x) + abs(y)) / l + 3 * big, t = (l - rho * u) / m, k = y > 0 && t < 1 ? (rho * u + m * mix(t, 1, ramp(t, -1.15, -.85))) / l : 1; return [x * k, y * k] };
+    /* 左右各要留多寬：圓盤離邊 20 像素，和字幕對齊；字離邊至少 13 像素。留白和大小互相影響，算三次就穩定了 */
+    const x = wide ? [right - 60, W - 30] : [0, W], y = wide ? [BAR + 10, H - 20] : [BAR + 96, top - 6], edge = wide ? 0 : 13, mt = (52 + (wide ? 36 * ramp(s.e, 30, 60) : 0)) * big, mb = 30 * big, uh = (y[1] - y[0] - mt - mb) / (y1 - y0); let u = uh, pl = 20, pr = 20;
+    for (let i = 0; i < 3; i++) { const uw = (x[1] - x[0] - pl - pr) / 2 / x1; u = pow(pow(uw, -14) + pow(uh, -14), -1 / 14); pl = pr = 20; for (const g of tags) { const n = spot(g, u)[0]; pr = max(pr, n + hw + edge - x1 * u); pl = max(pl, hw + edge - n - x1 * u) } }
+    const l = x[0] + pl + x1 * u, r = x[1] - pr - x1 * u, ox = l < r ? clamp((x[0] + x[1]) / 2, l, r) : (l + r) / 2, oy = (y[0] + mt + y[1] - mb) / 2 + u * (y1 + y0) / 2;
+    return { u, ox, oy, C, X, Y, Z, tags: tags.map(g => { const [x, y] = spot(g, u); return [ox + x, oy - y] }), rho: rho * u, at: P => { const [a, b] = at1(P); return [ox + a * u, oy - b * u] } };
   }
 
   const say = (e, t) => { if (e.textContent !== t) e.textContent = t }, set = (e, o) => { for (const k in o) e.setAttribute(k, typeof o[k] === 'number' ? o[k].toFixed(1) : o[k]) }, show = (e, v) => { v = v.toFixed(3); if (e.style.opacity !== v) e.style.opacity = v }, path = (a, z = '') => 'M' + a.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + z;
   function paint(s, v) {
-    /* 方位：沿著圓盤邊緣的法線往外退，字不會壓到圓盤 */
-    show(part('names'), 1); [90, 180, 270, 0].forEach((t, i) => {
-      const P = t => { const z = v.at([RP * sin(t * rad), RP * cos(t * rad), 0]); return z }, q = P(t), a = P(t - 2), b = P(t + 2); let nx = b[1] - a[1], ny = a[0] - b[0]; const l = hypot(nx, ny), out = (q[0] - v.ox) * nx + (q[1] - v.oy) * ny < 0 ? -1 : 1; nx *= out / l; ny *= out / l;
-      const low = ny > 0 ? v.at([RP * sin(t * rad), RP * cos(t * rad), -TH])[1] - q[1] : 0, r = 7 * big + 8.5 * big * (abs(nx) + abs(ny)); set(names[i], { x: q[0] + nx * r, y: q[1] + ny * r + low * ny });
-    });
-    /* 正午的仰角：從盤面往上量到太陽 */
-    const n = s.n < 0 || s.p > .85 ? -1 : s.n, noon = n < 0 ? 0 : (1 - ramp(abs(s.H), 7, 20)) * (1 - ramp(s.p, .83, .845)); show(ang, noon);
-    if (noon) {
-      const alt = 90 - abs(s.f - s.d), P = (r, a) => v.at([0, -r * cos(a * rad), r * sin(a * rad)]), arc = Array.from({ length: 25 }, (_, i) => P(.36, alt * i / 24)), o = v.at([0, 0, 0]), [fill, line, bow] = ang.children;
-      set(fill, { d: path([o, ...arc], 'Z') }); set(line, { d: path([P(.97, 0), o]) + path([P(alt > 80 ? HP + .03 : 0, alt), P(RS - SR * 1.7, alt)]) }); set(bow, { d: path(arc) });
+    show(part('names'), 1); v.tags.forEach(([x, y], i) => set(names[i], { x, y }));
+    /* 仰角：從盤面往上量到太陽。正午量的是那一天最高的位置；永晝時跟著太陽繞一圈，看得到它從來沒有降到 0 */
+    const alt = Math.asin(clamp(s.S[2], -1, 1)) / rad, peak = 90 - abs(s.f - s.d), polar = ramp(s.p, .895, .915), side = abs(s.S[0] * cos(s.az * rad) - s.S[1] * sin(s.az * rad)) / (hypot(s.S[0], s.S[1]) || 1), seen = max(polar * ramp(side, .1, .4), s.n < 0 ? 0 : (1 - ramp(abs(s.H), 7, 20)) * (1 - ramp(s.p, .83, .845))); show(ang, seen);
+    if (seen) {
+      const a = polar ? alt : peak, l = hypot(s.S[0], s.S[1]) || 1, w = polar ? [s.S[0] / l, s.S[1] / l] : [0, -1], P = (r, a) => v.at([r * cos(a * rad) * w[0], r * cos(a * rad) * w[1], r * sin(a * rad)]), arc = Array.from({ length: 25 }, (_, i) => P(.36, a * i / 24)), o = v.at([0, 0, 0]), [fill, line, bow] = ang.children;
+      set(fill, { d: path([o, ...arc], 'Z') }); set(line, { d: path([P(.97, 0), o]) + path([P(a > 80 ? HP + .03 : 0, a), P(RS - SR * 1.7, a)]) }); set(bow, { d: path(arc) });
     }
     /* 節氣名與正午仰角：排在玻璃罩外面，對著那條路的最高點。正午那一刻數字放大 */
     show(part('terms'), 1); DAYS.forEach(([a, b, d], i) => {
       const q = v.at(dir(s.f, d, 0).map(x => x * RS)), t = atan2(v.oy - q[1], q[0] - v.ox), r = v.rho + 9 * big, side = clamp((-cos(t) - .06) / .25), [u, w] = terms[i].children;
-      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .69, .715)));
+      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .663, .688)));
       const x = v.ox + r * cos(t), y = v.oy - r * sin(t); u.style.textAnchor = w.style.textAnchor = side > .5 ? 'end' : 'middle'; set(w, { x, y: y - 8 * big }); set(u, { x, y: y - 27 * big }); w.style.opacity = s.mark[i] > 0 || s.p > b ? 1 : 0;
     });
-    /* 兩個讀數：太陽現在多高，和人在哪裡 */
-    const alt = Math.asin(clamp(s.S[2], -1, 1)) / rad, still = abs(s.H % 360) < .01; say(height[0], still ? '正午仰角' : '太陽仰角'); say(height[1], (still ? Math.round(alt * 2) / 2 : Math.round(alt)) + '°'); show(read, ramp(alt, -.5, 2.5));
+    /* 兩個讀數：太陽多高，和人在哪裡。太陽在走的時候，數字是「太陽仰角」，灰色、整數；快到正午就換成黑色的「正午仰角」，寫那一天真正的數字（65、88.5、41.5、90），兩種不會混在一起 */
+    const noon = s.n >= 0 && alt > peak - 1.5; say(height[0], noon ? '正午仰角' : '太陽仰角'); say(height[1], (noon ? Math.round(peak * 2) / 2 : Math.round(alt)) + '°'); read.classList.toggle('sun-noon', noon); read.classList.toggle('sun-on', noon || s.f > 66.5); show(read, ramp(alt, -.5, 2.5));
     say(place[0], s.p < .69 ? '臺北' : s.p < .845 ? '嘉義' : s.f < 66.5 ? '往北走' : '北極圈內'); say(place[1], `北緯 ${s.p < .69 ? 25 : s.p < .845 ? 23.5 : Math.round(s.f)}°`); show(where, ramp(s.p, .10, .13));
   }
 
-  let run = 0; const me = Solunar.scene(el, {
-    start() { colors(); document.fonts.ready.then(() => { W = 0; me.redraw() }); g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (g) g.onload = () => me.redraw() },
+  /* 沒有 WebGL：同一個時刻、同一個鏡頭，改用 SVG 畫。只少了玻璃和金屬的光。沒有 JavaScript 時，看到的是 40-sun.html 裡事先畫好的一張 */
+  const kit = {}; hud.querySelectorAll('.still [class]').forEach(e => kit[e.getAttribute('class').slice(4)] = e);
+  function plain(s, v) {
+    const ring = (r, z = 0) => Array.from({ length: 61 }, (_, i) => v.at([r * sin(i * 6 * rad), r * cos(i * 6 * rad), z])), a = s.az * rad, day = ramp(s.S[2], -.03, .10), sp = v.at(s.S.map(x => x * RS));
+    const track = (d, h0, h1) => { const q = []; for (let i = 0; i <= 40; i++) { const P = dir(s.f, d, mix(h0, h1, i / 40)); if (P[2] > -.004) q.push(v.at(P.map(x => x * RS))) } return q.length > 1 ? path(q) : '' };
+    set(kit.rim, { d: path(Array.from({ length: 61 }, (_, i) => { const x = sin(i * 6 * rad), y = cos(i * 6 * rad); return v.at([RP * x, RP * y, x * sin(a) + y * cos(a) > 0 ? -TH : 0]) }), 'Z') }); set(kit.top, { d: path(ring(RP), 'Z') });
+    set(kit.axes, { d: path(ring(1), 'Z') + [[1, 0], [0, 1]].map(([x, y]) => path([v.at([RP * x, RP * y, 0]), v.at([-RP * x, -RP * y, 0])])).join('') });
+    const l = hypot(s.S[0], s.S[1]) || 1, far = min(RP - .02, HP * l / max(s.S[2], .01)); set(kit.shade, { d: path([v.at([0, 0, 0]), v.at([-s.S[0] / l * far, -s.S[1] / l * far, 0])]), 'stroke-width': 2 * RR * v.u }); show(kit.shade, day);
+    set(kit.old, { d: DAYS.map((x, i) => s.pale[i] > .02 ? track(x[2], -half(s.f, x[2]), half(s.f, x[2])) : '').join('') }); const h = half(s.f, s.d); set(kit.now, { d: s.n < 0 ? '' : track(s.d, h > 179 ? s.H - 360 : -h, s.H) });
+    set(kit.pole, { d: path([v.at([0, 0, 0]), v.at([0, 0, HP])]), 'stroke-width': 2 * RR * v.u }); for (const k of ['halo', 'ball']) { set(kit[k], { cx: sp[0], cy: sp[1], r: SR * v.u * (k === 'halo' ? 3.4 : 1) }); show(kit[k], day) }
+    const t = Array.from({ length: 41 }, (_, i) => [v.ox - v.rho * cos(i * 4.5 * rad), v.oy - v.rho * sin(i * 4.5 * rad)]); set(kit.dome, { d: path(t) });
+  }
+
+  const me = Solunar.scene(el, {
+    start() { colors(); hud.removeAttribute('viewBox'); document.fonts.ready.then(() => { W = 0; me.redraw() }); g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (g) g.onload = () => me.redraw() },
     frame(p, t, dt) {
       cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
-      const s = sky(p, run), v = view(s); paint(s, v); if (!g) return;
+      const s = sky(p), v = view(s); paint(s, v); if (!g) return plain(s, v);
       const k = key(p, [0, -40], [.12, 60], [.5, 70], [1, 60]) * rad, f = s.f * rad;
       g.set({ V: [v.ox / H, 1 - v.oy / H, v.u * D / H, D], C: v.C, X: v.X, Y: v.Y, Z: v.Z, S: s.S, A: [0, cos(f), sin(f)], Q: [0, -sin(f), cos(f)], K: [cos(k) * .8, -sin(k) * .8, .6], B, night, css: H, day: ramp(s.S[2], -.03, .10), tau: s.tau, len: s.len.map(x => x * rad),
         at: DAYS.map(x => HP * tan((s.f - x[2]) * rad)), mark: s.mark, W: [0, 1, 2].flatMap(i => [sin(DAYS[i][2] * rad), s.pale[i], s.H * rad, s.gold[i]]) }).draw(t, dt);
