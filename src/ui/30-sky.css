@@ -1,0 +1,23 @@
+/* 星空：天空和遠山由 30-sky.js 的著色器畫；近的山脊和人是 SVG，字是一般的元素。
+   --sky-hy 是地平線離畫面頂端多遠，由程式依字幕的高度決定，字幕才會全部落在山脊底下的黑色裡 */
+.sky{--bg:#000;--sky-hy:62svh;background:#000}
+.sky-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sky-hud path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sky-hud g,.sky-fig{opacity:0}
+.sky-bow{stroke:var(--accent);stroke-width:1.6}
+.sky-edge{stroke:#e9eef4;stroke-opacity:.5;stroke-width:1}
+.sky-fig{stroke:#dfe7f0;stroke-opacity:.75;stroke-width:1.1}
+/* 近處的山脊：一個人站在正中間。底下整片都是黑的，字幕放在這裡 */
+.sky-land{position:absolute;left:50%;top:calc(var(--sky-hy) - 80px);width:2600px;height:280px;max-width:none;margin-left:-1300px;fill:#000;pointer-events:none}
+.pin>.sky-land+.safe::before{content:"";position:absolute;left:0;right:0;top:calc(var(--sky-hy) + 60px);height:100lvh;background:#000;z-index:-1}
+/* 標示 */
+.sky-tags,.sky-tags b{position:absolute;left:0;top:0;pointer-events:none}
+.sky-tags b{font:600 .875rem/1.3 var(--sans);white-space:nowrap;color:#f3f6f9;opacity:0;visibility:hidden;will-change:transform,opacity;text-shadow:0 0 5px #05080c,0 0 10px #05080c,0 0 18px #05080c}
+.sky-tags i,.sky-tags em{font-style:normal;display:block}
+.sky-tags [data-t=turn] i{color:#c3cdd8}.sky-tags [data-t=turn] em{font-size:1.7rem;line-height:1.1;color:var(--accent)}
+.sky-tags .sky-way{font:700 1.15rem/1 var(--display);translate:-50% -50%}
+.sky-tags .sky-name{translate:-50% 0;font-size:.95rem}
+.sky-read{position:absolute;left:var(--gut);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:baseline;margin:0;color:#fff;opacity:0;visibility:hidden}
+.sky-read b{font-size:clamp(3rem,min(19vw,10.5vh),9.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.sky-read i{font:600 clamp(.95rem,.8rem + .7vw,1.4rem)/1 var(--sans);color:#c6d2dd;margin-left:.5em}
+@media (min-width:60rem){.sky-read{left:max(var(--gut),50% - 38rem + var(--gut))}.sky-tags b{font-size:1rem}.sky-tags .sky-way{font-size:1.4rem}.sky-land{transform:scale(1.3);transform-origin:50% 80px}}
