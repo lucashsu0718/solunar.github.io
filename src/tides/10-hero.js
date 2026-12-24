@@ -7,8 +7,8 @@ vec4 word(vec2 q,float soft){vec2 u=(q-vec2(B.x-B.z*.5,B.y))/B.zw;if(u.x<0.||u.x
   vec3 c=mix(vec3(.10,.14,.20),vec3(.93,.97,1.04),pow(smoothstep(-.1,.95,u.y),1.1));return vec4(c,a*(1.-soft*.35));}
 vec3 sky(vec2 q,float soft){
   float h=max(0.,q.y-hz),d=distance(q,M.xy);vec3 tint=vec3(.60,.76,.98);
-  vec3 c=mix(vec3(.0075,.017,.030),vec3(.0004,.0010,.0032),smoothstep(0.,.34,h));
-  c+=tint*(.0125*exp(-d*3.4)+.075*exp(-max(0.,d-M.z)*17.));
+  vec3 c=mix(vec3(.0058,.0145,.0275),vec3(.0003,.0008,.0028),smoothstep(0.,.36,h));
+  c+=tint*(.0055*exp(-d*3.2)+.060*exp(-max(0.,d-M.z)*19.));
   float w=fbm(vec2(q.x*2.1+T*.006,q.y*9.+3.));c+=tint*smoothstep(.44,.95,w)*(.004+.07*exp(-d*4.6))*smoothstep(0.,.07,h);
   if(soft<.01){vec2 s=q*R.y/2.6,id=floor(s/9.);float k=hash(id);if(k>.968){vec2 o=(vec2(hash(id+3.1),hash(id+7.7))*.7+.15)*9.;float z=length(s-id*9.-o);c+=vec3(.8,.9,1.)*exp(-z*z*1.6)*(k-.968)*9.*(.65+.35*sin(T*1.3+k*900.))*smoothstep(.02,.2,h)*(1.-exp(-max(0.,d-M.z)*9.));}}
   if(d<M.z*(1.+soft)){vec2 u=(q-M.xy)/M.z*.5+.5;vec4 m=texture2D(moon,u,soft*4.);float e=smoothstep(M.z*(1.+soft*.5),M.z*(.985-soft*.6),d);c=mix(c,pow(m.rgb,vec3(2.3))*vec3(1.62,1.66,1.72)+.004,e*max(m.a,soft));}

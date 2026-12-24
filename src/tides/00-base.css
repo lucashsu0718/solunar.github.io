@@ -75,8 +75,8 @@ h1,h2,h3,h4,.d{font-family:var(--display);font-weight:700;letter-spacing:-.012em
 .now-at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:var(--fg2);padding-left:.55rem}
 .bar button{background:none;border:0;font-size:.82rem;color:var(--fg);opacity:.86;padding:.65rem .6rem;border-radius:.6rem}
 .bar button:hover{opacity:1}
-#btnTheme{font-size:0;width:2.4rem;height:2.4rem;padding:0;display:grid;place-items:center}
-#btnTheme::before{content:"";width:1.05rem;height:1.05rem;border-radius:50%;box-shadow:inset -.34rem -.2rem 0 0 currentColor;transform:rotate(-20deg)}
+#btnTheme{position:relative;font-size:0;width:2.75rem;height:2.75rem;padding:0;flex:none}
+#btnTheme::before{content:"";position:absolute;inset:0;margin:auto;width:1.05rem;height:1.05rem;border-radius:50%;box-shadow:inset -.34rem -.2rem 0 0 currentColor;transform:rotate(-20deg)}
 :root[data-theme=dark] #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}}
 .bar .pill{font-size:.78rem;padding:.5em 1em;margin-left:.25rem}
@@ -84,8 +84,9 @@ body:not(.at-home) #barGo{display:none}
 .read{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
 .read i{display:block;height:100%;background:var(--tide);transform:scaleX(var(--p,0));transform-origin:0 50%}
 .at-home .read{display:none}
-/* 首頁的導覽列永遠是深色的，底下的畫面多半是夜裡的海 */
-.at-home .bar{--bar:rgba(8,10,13,.64);--fg:#f3f6f9;--fg2:#9ba6b2;--bg:#000;--hair:rgba(235,242,250,.1);--tide:#56b2ff;color:var(--fg)}
+/* 首頁：導覽列跟著底下那一段變深或變淺，由 00-core.js 設定 data-bar */
+.at-home[data-bar=dark] .bar{--bar:rgba(6,8,11,.6);--fg:#f3f6f9;--fg2:#9ba6b2;--bg:#000;--hair:rgba(235,242,250,.1);--tide:#56b2ff;color:var(--fg)}
+.at-home[data-bar=light] .bar{--bar:rgba(255,255,255,.78);--fg:#0e1318;--fg2:#56616d;--bg:#fff;--hair:rgba(14,19,24,.08);--tide:#0a66d6;color:var(--fg)}
 
 /* ---------- 首頁共用：一段（band）、黏住的場景（scene）、字幕（beat）、進場（rise） ---------- */
 .home{background:var(--bg);color:var(--fg)}
@@ -103,7 +104,7 @@ body:not(.at-home) #barGo{display:none}
 .beat.top{bottom:auto;top:calc(var(--bar-h) + clamp(1.6rem,6vh,4rem))}
 .beat.mid{left:0;right:0;margin-inline:auto;text-align:center;padding-inline:var(--gut);max-width:46rem}
 .beat h2,.beat h3{font-size:clamp(2rem,1.3rem + 3.6vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
-.beat p{font:600 clamp(1.05rem,.98rem + .5vw,1.32rem)/1.5 var(--sans);color:var(--fg2);margin:.7em 0 0;text-wrap:pretty}
+.beat p:not(.d){font:600 clamp(1.05rem,.98rem + .5vw,1.32rem)/1.5 var(--sans);color:var(--fg2);margin:.7em 0 0;text-wrap:pretty}
 .beat p b{color:var(--fg);font-weight:600}
 @media (min-width:60rem){.beat{left:max(var(--gut),50% - 38rem + var(--gut))}.beat.r{left:auto;right:max(var(--gut),50% - 38rem + var(--gut))}.beat.mid{left:0;right:0}}
 .still{display:none}.no-gl .still{display:block}.no-gl>.pin>canvas{display:none}
