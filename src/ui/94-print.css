@@ -2,7 +2,7 @@
    瀏覽器預設不印底色，所以提示框改用框線；夜間配色也一律印成白底黑字。 */
 @media print{
  @page{margin:15mm 15mm 17mm}
- :root,.dark,.teacher{color-scheme:light!important;--bg:#fff!important;--bg2:#fff!important;--bg3:#ddd!important;--card:#fff!important;--fg:#000!important;--fg2:#444!important;--fg3:#777!important;--line:#999!important;--hair:#ccc!important;--accent:#7a3b00!important;--accent-s:#fff!important;--ok:#0b6b3a!important;--ok-s:#fff!important;--bad:#a82320!important;--bad-s:#fff!important;--read-ink:#000!important;--silver:none!important;--dawn:none!important;--shadow:none!important;
+ :root,.dark{color-scheme:light!important;--bg:#fff!important;--bg2:#fff!important;--bg3:#ddd!important;--card:#fff!important;--fg:#000!important;--fg2:#444!important;--fg3:#777!important;--line:#999!important;--hair:#ccc!important;--accent:#7a3b00!important;--accent-s:#fff!important;--ok:#0b6b3a!important;--ok-s:#fff!important;--bad:#a82320!important;--bad-s:#fff!important;--read-ink:#000!important;--silver:none!important;--dawn:none!important;--shadow:none!important;
   --paper:#fff!important;--ink:#0e1318!important;--ink2:#56616d!important;--rule:#c9d1d9!important;--soft:#eef1f4!important;--sun:#e8a33a!important;--day:#f6e7c1!important;--onday:#7a3b00!important;--path:#c63a17!important;--axis:#0b7a72!important;--ground:#5b6b41!important;--eq:#5d4a9c!important;--ecl:#855207!important;--blue:#1f5f9f!important}
  html{font-size:12px}
  body{font-size:10.5pt;line-height:1.65;overflow:visible!important}
@@ -20,12 +20,10 @@
  .text>.tcap{margin:6mm 0 2mm;font-size:10.5pt}.tw{overflow:visible!important}.text>.tw{margin-bottom:6mm}
  :where(.text) table{font-size:9.5pt;line-height:1.5}:where(.text) :is(th,td){padding-block:1.4mm}
  .text>.chain{display:block;margin:4mm 0}.chain div{padding:2mm 3mm;border:1px solid #999;border-radius:2mm}.chain div+div{margin-top:5mm}.chain div+div::before{top:-3.4mm}
- .text>.steps{margin:5mm 0}.steps h3,.box h3,.teacher h3 span{font-size:12pt}.steps li{padding:1.6mm 0}.steps li::before{width:5mm;height:5mm;border:1px solid #999;font-size:8.5pt}
- .box,.key.box,.note.box,.teacher{display:block;margin:5mm 0;padding:4mm 5mm;border:1px solid #999;border-radius:3mm;background:none;box-shadow:none}
- .trap h3::before{display:none}.teacher{border:2px solid #000}.teacher h3 b{margin:0 0 .6mm;font-size:9pt;color:#000}
+ .text>.steps{margin:5mm 0}.steps h3,.box h3{font-size:12pt}.steps li{padding:1.6mm 0}.steps li::before{width:5mm;height:5mm;border:1px solid #999;font-size:8.5pt}
+ .box,.key.box,.note.box{display:block;margin:5mm 0;padding:4mm 5mm;border:1px solid #999;border-radius:3mm;background:none;box-shadow:none}
+ .trap h3::before{display:none}
  .box h3{margin-bottom:1.6mm}.box li{padding:1.4mm 0}
- .ti{display:block;margin:0 0 6mm;padding:3mm 0 0}.ti h3{position:static;font-size:12.5pt}.ti h4{margin:3mm 0 1mm}.ti li{margin:.8mm 0}
- .text .tq{min-height:0;padding:.6mm 2.4mm;font-size:9pt}
  .chk-list label,.chk-list a,.refs li{padding-block:1.4mm}.chk-list input{width:4mm;height:4mm;box-shadow:none;border:1px solid #000}
  :where(.text) a,.text a{color:inherit;text-decoration:none}
 

@@ -1,8 +1,8 @@
-/* 各節內頁（第 1～19 節、附錄、錯題本）：版面、開頭、內文、圖、表、提示框。目錄在 93，列印在 94。
-   標記由 build.py 產生、和第二章共用，不能改。選擇器刻意寫得輕（:where 或直接子元素），題目（91）和模擬器（92）的樣式才蓋得過來。 */
+/* 各節內頁（第 1～20 節、附錄、錯題本）：版面、開頭、內文、圖、表、提示框。目錄在 93，列印在 94。
+   標記由 build.py 產生、和第四章（Tides）共用，不能改。選擇器刻意寫得輕（:where 或直接子元素），題目（91）和模擬器（92）的樣式才蓋得過來。 */
 
 /* ---------- 版面：正文一欄 46rem 置中。卡片比正文寬一點（--read-out），卡片裡的字才會和正文對齊；
-   寬螢幕上，開頭、圖、老師強調、前後節再放寬到 61rem（--read-wide） ---------- */
+   寬螢幕上，開頭、圖、因果鏈、前後節再放寬到 61rem（--read-wide） ---------- */
 main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mix(in srgb,var(--fg) 82%,var(--bg));padding:calc(var(--bar-h) + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom))}
 .text{width:min(100% - var(--gut)*2,46rem);margin-inline:auto;padding-top:clamp(4.2rem,9vw,7rem)}
 :where(.text>:not(.ex,.sim,#wl,#clr)){font-size:clamp(1.0625rem,1rem + .22vw,1.1875rem);line-height:1.75}
@@ -13,11 +13,11 @@ main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mi
 .open .run{display:flex;flex-wrap:wrap;gap:0 1em;margin:0 0 1rem;font:600 clamp(1rem,.9rem + .45vw,1.3rem)/1.4 var(--display);color:var(--accent)}
 .open .run span+span{color:var(--fg2)}
 .open h1{font-size:clamp(2.1rem,11vw,5.4rem);line-height:1.14;letter-spacing:-.02em}
-.open .hook{font:600 clamp(1.05rem,5.2vw,1.35rem)/1.55 var(--sans);color:var(--fg2);word-break:keep-all;margin:1.3rem 0 0}
+.open .hook{font:600 clamp(1.05rem,5.2vw,1.35rem)/1.55 var(--sans);color:var(--fg2);word-break:keep-all;text-wrap:balance;margin:1.3rem 0 0}
 /* 進度：做完這一節的題目，月亮就圓（95-cover.js） */
 .open .art{display:flex;align-items:center;gap:.9rem;margin-top:2rem}
 .open .art:empty{display:none}
-.open .ph{--s:3.6rem}
+.open .ph{--s:clamp(4.4rem,12vw,8.5rem)}
 .open small{font-size:.95rem;line-height:1.4;color:var(--fg2)}
 .open small b{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;color:var(--fg);margin:0 .12em}
 
@@ -30,7 +30,8 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 
 /* ---------- 內文 ---------- */
 .text>p{margin:0 0 1.25em;color:var(--read-ink);text-wrap:pretty}
-:where(.text) :is(li,dd,td,label span){text-wrap:pretty}
+:where(.text) :is(li,dd,label span){text-wrap:pretty}
+:where(.text) td{text-wrap:balance}      /* 格子窄，「88.5° 偏南」才不會剩一個「南」在下一行 */
 :where(.text) strong{font-weight:700;color:var(--fg)}
 :where(.text) strong u{text-decoration:none}
 :where(.text) :is(p,li,td,figcaption) a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 34%,transparent);text-decoration-thickness:1px;text-underline-offset:.24em}
@@ -44,7 +45,8 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 .text>ul:not([class]) li{margin:.5em 0}
 .text li::marker{color:var(--fg3)}
 .text>.eq{margin:2.2rem 0;padding:1.6rem 1rem;border-radius:1.25rem;background:var(--bg2);text-align:center;font:600 clamp(1.15rem,1rem + .9vw,1.6rem)/1.6 var(--sans);color:var(--fg)}
-.eq span{display:inline-block}
+.eq span{display:inline-block;margin-inline:.14em}
+.eq:has(>span:nth-of-type(2):last-of-type)>span{display:block}      /* 兩段是兩條式子（或一條式子加說明），各占一行；三段是一條長式子，放得下就排成一行 */
 
 /* ---------- 圖 ---------- */
 .text>figure:not(.sim){margin:2.4rem calc(var(--read-out)*-1) 2.8rem;padding:1rem .35rem 1.2rem;border-radius:1.25rem;background:var(--paper);box-shadow:0 0 0 1px var(--hair)}
@@ -79,7 +81,11 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 :where(.text) thead th{font-size:.84rem;font-weight:600;color:var(--fg2);vertical-align:bottom;padding-block:.7rem}
 :where(.text) tbody th{font-weight:600;color:var(--fg);text-wrap:balance;word-break:keep-all;overflow-wrap:normal}      /* 列名只在標點和空格換行，「北半球」不會被拆開 */
 .nw{white-space:nowrap}
-@media (max-width:23.4rem){:where(.text) table{font-size:.95rem}:where(.text) :is(th,td){padding-inline:.45rem}}
+/* 手機：欄和欄靠近一點，六欄的表也不用左右捲 */
+@media (max-width:26rem){:where(.text) :is(th,td){padding-inline:.34rem}}
+:where(.text) table:has(thead th:nth-child(6)) td:nth-child(2){word-break:keep-all;overflow-wrap:normal}      /* 「初三、初四」在頓號換行，不要拆成一行一個字 */
+@media (max-width:30rem){:where(.text) table:has(thead th:nth-child(6)){font-size:.9rem}:where(.text) table:has(thead th:nth-child(6)) td:last-child{min-width:3.1em}}
+@media (max-width:23.4rem){:where(.text) table{font-size:.93rem}:where(.text) table:has(thead th:nth-child(6)){font-size:.86rem}:where(.text) :is(th,td){padding-inline:.26rem}}
 
 /* ---------- 因果鏈與步驟 ---------- */
 .text>.chain{margin:2.4rem 0 2.8rem}
@@ -94,7 +100,7 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 .steps li{counter-increment:read-step;display:grid;grid-template-columns:2rem 1fr;gap:.9rem;padding:1rem 0;border-top:1px solid var(--hair);color:var(--read-ink)}
 .steps li::before{content:counter(read-step);display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--accent-s);color:var(--accent);font:700 .95rem/1 var(--display)}
 
-/* ---------- 提示框：老師強調最醒目（夜空色），重點用強調色的框，陷阱淺灰，補充只有細框 ---------- */
+/* ---------- 提示框：重點用強調色的框，陷阱淺灰，補充只有細框 ---------- */
 .box{margin:2.6rem calc(var(--read-out)*-1);padding:1.6rem 1.25rem 1.7rem;border-radius:1.5rem;background:var(--bg2);color:var(--read-ink)}
 .box h3{font-size:1.3rem;line-height:1.35;color:var(--fg);margin-bottom:.8rem}
 .box ul{margin:0;padding:0;list-style:none}
@@ -106,9 +112,6 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 .trap h3{display:flex;align-items:center;gap:.5em}
 .trap h3::before{content:"";flex:none;width:1.15em;height:1.15em;background:var(--fg2);-webkit-mask:var(--read-warn) center/contain no-repeat;mask:var(--read-warn) center/contain no-repeat;--read-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10.1 3.6a2.2 2.2 0 0 1 3.8 0l8.2 14.2a2.2 2.2 0 0 1-1.9 3.3H3.8a2.2 2.2 0 0 1-1.9-3.3zM12 8a1.1 1.1 0 0 0-1.1 1.2l.3 5a.8.8 0 0 0 1.6 0l.3-5A1.1 1.1 0 0 0 12 8zm0 8.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'/%3E%3C/svg%3E")}
 .note.box{background:none;box-shadow:inset 0 0 0 1px var(--line);font-size:1rem;line-height:1.7;color:var(--fg2)}
-.teacher{--fg:#fff;--fg2:#a7b1bc;--hair:rgba(235,242,250,.14);--accent:#ffc061;--read-ink:#dde3ea;color-scheme:dark;background:radial-gradient(130% 100% at 100% 0,#2a3139,transparent 62%) #0e1217}
-.teacher h3 b{display:block;font-size:.86rem;color:var(--accent);margin-bottom:.5rem}
-.teacher h3 span{display:block;font-size:1.5rem}
 
 /* ---------- 前後節 ---------- */
 .pn{display:grid;gap:.75rem;margin:5.5rem calc(var(--read-out)*-1) 0}
@@ -121,21 +124,7 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 .pn .nx::before{left:auto;right:1.7rem;border-color:var(--accent);transform:rotate(135deg)}
 .pn a:hover::before{translate:-.25rem 0}.pn .nx:hover::before{translate:.25rem 0}
 
-/* ---------- 附錄：老師強調總整理、檢核表、資料來源 ---------- */
-.ti{padding:2.2rem 0 1rem;border-top:1px solid var(--line)}
-.ti+.ti{margin-top:2rem}
-.ti h3{font-size:1.4rem;line-height:1.35}
-.ti h3 a{color:inherit;white-space:normal}
-.ti h4{font-size:1.0625rem;line-height:1.5;margin:1.7rem 0 .5rem;color:var(--accent)}
-.ti ul{margin:0;padding-left:1.2em;color:var(--read-ink)}
-.ti li{margin:.5em 0}
-.tqs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1.6rem 0 0}
-.tqs span{width:100%;font-size:.86rem;font-weight:600;color:var(--fg2)}
-.text .tq{display:inline-flex;align-items:center;gap:.4em;min-height:2.75rem;padding:0 1rem;border-radius:99rem;box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);font-size:.95rem;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
-.tq.ok{background:var(--fg);color:var(--bg);box-shadow:none}
-.tq.no{color:var(--bad);box-shadow:inset 0 0 0 1.5px currentColor}
-.tq.ok::before{content:"";width:.34em;height:.62em;margin:-.15em .1em 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.tq.no::before{content:"×";font-size:1.2em;line-height:1}
+/* ---------- 附錄：檢核表、資料來源 ---------- */
 .chk-list{list-style:none;margin:0 0 1rem;padding:0}
 .chk-list li{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--hair)}
 .chk-list label{display:grid;grid-template-columns:auto 1fr;gap:.9rem;padding:.95rem 0;line-height:1.6;cursor:pointer;color:var(--read-ink)}
@@ -168,11 +157,12 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
 /* ---------- 寬螢幕 ---------- */
 @media (min-width:68rem){
  main>section:not(.home){--read-out:2.25rem;--read-wide:7.5rem}
- .open{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4rem}
- .open .run,.open h1{grid-column:1/-1}
+ .open{display:grid;grid-template:auto auto 1fr/minmax(0,1fr) auto;column-gap:4rem}      /* 標題在左，大月亮在右 */
+ .open>:not(.art){grid-column:1}
  .open .hook{font-size:1.5rem;max-width:36rem}
- .open .art{grid-column:2;align-self:end;margin:0}
- .open .ph{--s:5.4rem}.open small b{font-size:2.2rem}
+ .open .art{grid-area:1/2/4;align-self:center;flex-direction:column;gap:1.2rem;margin:0}
+ .open .ph{--s:11rem}
+ .open small{text-align:center}.open small b{font-size:1.9rem}
  .text>h2{font-size:2.6rem;position:relative}
  .text>h2>b{position:absolute;right:100%;top:.27em;margin:0 1.3rem 0 0}
  .text>figure:not(.sim){display:grid;grid-template-columns:37rem minmax(0,1fr);gap:2.5rem;align-items:end;margin-inline:calc(var(--read-wide)*-1);padding:2.2rem;border-radius:2rem}
@@ -186,13 +176,5 @@ main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只�
  .chain div+div::before{left:-1.25rem;top:50%;margin:-.35rem 0 0;transform:rotate(-45deg)}
  .chain dt{margin-bottom:.3rem}
  .box{padding:2.1rem 2.25rem 2.2rem;border-radius:2rem}
- .teacher{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:3rem;margin-inline:calc(var(--read-wide)*-1);padding:2.6rem}
- .teacher h3 span{font-size:1.6rem;line-height:1.35}
- .teacher li:first-child{border:0;padding-top:.1rem}
  .pn{grid-template-columns:1fr 1fr;margin-inline:calc(var(--read-wide)*-1)}
- .ti{display:grid;grid-template-columns:18rem minmax(0,1fr);column-gap:3rem;margin-inline:calc(var(--read-wide)*-1);padding-top:2.6rem}
- .ti>*{grid-column:2}
- .text:has(>.ti){--read-wide:0rem;width:min(100% - var(--gut)*2,61rem)}.text:has(>.ti)>:is(p,.refs){max-width:46rem}      /* 老師強調總整理：整頁同一條左緣 */
- .ti h3{grid-column:1;grid-row:1/span 30;align-self:start;position:sticky;top:calc(var(--bar-h) + 2rem);font-size:1.6rem}
- .ti h4:nth-child(2){margin-top:0}
 }

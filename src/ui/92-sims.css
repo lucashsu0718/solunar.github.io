@@ -17,7 +17,7 @@
 .sim .ro{width:100%;min-width:0;border:0;border-collapse:collapse;margin:0;font-size:.9375rem;line-height:1.45}
 .sim .ro :is(th,td){padding:.55rem .3rem;border:0;border-top:1px solid var(--hair);text-align:left;vertical-align:top;font-weight:400;background:none}
 .sim .ro :is(th,td):first-child{padding-left:0}
-.sim .ro td{font-weight:600}
+.sim .ro td{font-weight:600;word-break:keep-all;overflow-wrap:normal}.sim .ro+p{margin-top:.8em}
 .sim .ro th{border-top:0;color:var(--ink2);font-size:.8125rem;font-weight:500}
 .text .sim figcaption{order:5;margin:.2rem var(--sims-p) 0;max-width:none;font:400 .8125rem/1.7 var(--sans);color:var(--ink2);text-align:start}
 .text .sim figcaption b{display:inline;color:var(--ink)}

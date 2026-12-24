@@ -64,7 +64,7 @@ def f_magneto():
                 if X>62 and Y<ey-9: p.append((X,ey+sg*Y))
             s+=PA([(62,ey+sg*(p[0][1]-ey)*sg),*p],NORANGE,2,s=9)
     s+=halfball(ex,ey,u,180,EARTH,'#1d3149','#cfe0f2',1)
-    s+=T(8,ey+5,'太陽','#5a2f00',14,'start',True)+T(62,ey+5,'太陽風',NORANGE,13,'start',True)
+    s+=T(8,ey+5,'太陽','#5a2f00',14,'start',True)+T(62,ey+5,'太陽風','#ffd3ae',13,'start',True)
     s+=T(410,34,'向陽面被壓扁',NI,13,'end')+T(410,53,'背陽面被拉長',NI,13,'end')+T(ex,ey-28,'地球',NI,13)
     return svg(W,H,s,'地球磁層示意圖',True,46,2)
 F['magneto']=(f_magneto,'太陽風把磁層壓成「前扁後長」。藍線是磁力線，橘色箭頭是帶電粒子被磁層撥開的路徑。')
