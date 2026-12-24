@@ -10,6 +10,8 @@
 .sky-fig{stroke:#e3eaf2;stroke-opacity:.7;stroke-width:1.1}
 /* 近處的山脊：一個人站在正中間 */
 .sky-land{position:absolute;left:0;top:calc(var(--sky-hy) - 80px);width:100%;height:280px;fill:#000;pointer-events:none}
+/* 沒有 WebGL：靜態的星跡，下緣就是地平線 */
+.sky-still{position:absolute;left:0;top:0;width:100%;height:var(--sky-hy);background:linear-gradient(#04060b,#070b11 45%,#0f161d 74%,#1f292f 92%,#394241)}
 /* 標示 */
 .sky-tags,.sky-tags b{position:absolute;left:0;top:0;pointer-events:none}
 .sky-tags b{font:600 .875rem/1.3 var(--sans);white-space:nowrap;color:#f3f6f9;opacity:0;visibility:hidden;will-change:transform,opacity;text-shadow:0 0 4px #05080c,0 0 9px #05080c,0 0 16px #05080c}
@@ -34,7 +36,11 @@
 .sky-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
 .sky-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--accent)}
 @media (min-width:60rem){
+ .sky .beat{left:0;right:0;margin-inline:auto;max-width:72rem;padding-inline:var(--gut);text-align:center}      /* 寬螢幕：字幕排在人的正下方，標題一行 */
+ .sky-end ul{display:flex;justify-content:center;gap:0 2.4rem;max-width:none;margin-top:.9rem}.sky-end li{border:0}.sky-end a.more{align-items:center}.sky-end a.more i{width:auto;margin-right:.55em}.sky-end a.more::after{margin-left:.25em}
  .sky-read{left:max(var(--gut),50% - 38rem + var(--gut))}
  .sky-tags b{font-size:1rem}.sky-tags .sky-way{font-size:1.4rem}.sky-tags .sky-name{font-size:1.35rem}.sky-tags [data-t=turn] em{font-size:2.4rem}
  .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
 }
+/* 沒有 JavaScript：先看星跡，字幕接在山脊下面 */
+.nojs .sky{--sky-hy:min(38rem,118vw)}.nojs .sky .pin{padding-top:0}.nojs .sky-still{position:relative}.nojs .sky .safe{position:relative;z-index:1;padding-top:1rem}.nojs .sky-hud,.nojs .sky-read,.nojs .sky-tags{display:none}

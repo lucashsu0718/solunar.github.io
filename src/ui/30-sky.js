@@ -27,11 +27,15 @@ Solunar.add(() => {
   const YEAR = (() => { let s = 0; const t = [0]; for (let i = 0; i < 360; i++) t.push(s += FIG.reduce((w, f) => w + 4 * Math.exp(-((gap(NIGHT + i, f.at) / 10) ** 2)), 1)); return t.map(v => v / s) })();
   const year = u => { let a = 0, b = 360; while (b - a > 1) { const c = (a + b) >> 1; YEAR[c] <= u ? a = c : b = c } return a + (u - YEAR[a]) / (YEAR[b] - YEAR[a] || 1) };
 
+  /* 今晚 8 點的日月。月亮在天上又很亮的時候，銀河會被月光蓋過去 */
+  const tonight = skyAt(TODAY), GLARE = tonight.moon.alt > 0 ? .8 * (1 - cos(tonight.e * rad)) / 2 : 0;
+
   /* ---------- 進度 p 時的一切 ---------- */
   function state(p) {
     const h = hours(p), u = clamp((p - .69) / .2), turned = min(45, h), s = { p, u, turned, th: START + h + year(u), len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .535, .635), k: G.k(p), hy: G.y(p) };
+    s.k *= 1 + G.zoom * Math.exp(-((gap(s.th, FIG[2].at) / 30) ** 2)) * ramp(p, .69, .71) * (1 - ramp(p, .88, .90));      /* 天蠍座很低，不必看到頭頂，鏡頭可以推近 */
     s.lit = FIG.map(f => u > 0 && u < 1 ? (1 - ramp(abs(gap(s.th, f.at)), 10, 22)) * ramp(p, .69, .71) * (1 - ramp(p, .88, .90)) : 0);
-    s.read = max(fade(p, .275, .30, .515, .54), fade(p, .685, .705, .885, .905)); s.milk = 1 - .8 * ramp(s.len, 2, 30); return s;
+    s.read = max(fade(p, .275, .30, .515, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
   }
   const fade = (p, a, b, c, d) => ramp(p, a, b) * (1 - ramp(p, c, d));
   const point = (H, dec, lat) => { const a = cos(lat * rad), b = sin(lat * rad), d = sin(dec * rad), e = cos(dec * rad), c = e * cos(H * rad); return [-e * sin(H * rad), a * d - b * c, b * d + a * c] };      /* 時角、赤緯 →（東, 北, 上） */
@@ -134,7 +138,7 @@ void main(){
       const w = canvas.clientWidth, h = canvas.clientHeight; if (dead || !w || !h) return;
       if (dt && dt < .05) { slow = slow * .95 + dt * .05; if (++seen > 45 && slow > .026 && scale > .5) { scale *= .82; seen = 0; slow = .016 } }      /* 慢的裝置自動降低解析度 */
       const cap = (w < 700 ? 1.4e6 : 2.6e6) * scale, d = min(devicePixelRatio || 1, 2, sqrt(cap / (w * h))), W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H }
-      const a = s.az * rad, b = s.lat * rad, r = G.read, v = { R: [W, H], C: [G.cx * d, H - s.hy * d], A: [cos(a), sin(a)], P: [cos(b), sin(b)], K: s.k * d, D: d, th: s.th % 360 * rad, len: s.len * rad, F: s.lit, M: [r[0] * d, H - r[3] * d, r[2] * d, H - r[1] * d], m: s.read, Q: galaxy(s), milk: s.milk };
+      const a = s.az * rad, b = s.lat * rad, r = G.read, v = { R: [W, H], C: [G.cx * d, H - s.hy * d], A: [cos(a), sin(a)], P: [cos(b), sin(b)], K: s.k * d, D: d * G.big, th: s.th % 360 * rad, len: s.len * rad, F: s.lit, M: [r[0] * d, H - r[3] * d, r[2] * d, H - r[1] * d], m: s.read, Q: galaxy(s), milk: s.milk };
       g.viewport(0, 0, W, H); g.disable(g.BLEND); use(on.sky, v); full();
       g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.bindBuffer(g.ARRAY_BUFFER, on.list); g.enableVertexAttribArray(1); g.enableVertexAttribArray(2); g.vertexAttribPointer(0, 4, g.FLOAT, false, 24, 0); g.vertexAttribPointer(1, 4, g.UNSIGNED_BYTE, true, 24, 16); g.vertexAttribPointer(2, 2, g.UNSIGNED_BYTE, true, 24, 20);
       if (s.len > .05) { use(on.trail, v); g.drawArrays(g.TRIANGLE_STRIP, 0, N * NV) }
@@ -150,13 +154,13 @@ void main(){
   const galaxy = s => { const a = s.az * rad, b = s.lat * rad, t = s.th * rad; return [[1, 0, 0], [0, 1, 0], [0, 0, 1]].flatMap(([x, y, z]) => { const E = x * cos(a) + z * sin(a), N = z * cos(a) - x * sin(a), c = cos(b) * y - sin(b) * N, q = [c * cos(t) - E * sin(t), c * sin(t) + E * cos(t), sin(b) * y + cos(b) * N]; return GAL.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]) }) };
 
   /* ---------- 版面。字幕全部排在山脊底下的黑色裡，所以先量字幕多高，再決定地平線放哪裡 ---------- */
-  const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), beats = $$('.beat'), cap = Solunar.captions(el), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
+  const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), cap = Solunar.captions(el), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
   let G, gl, W, H;
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = wide ? 76 : 56, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
-    G = { cx: W / 2, hy, bar, wide, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [read.offsetLeft, read.offsetTop + 10, read.offsetLeft + read.offsetWidth, read.offsetTop + read.offsetHeight - 10] };
+    G = { cx: W / 2, hy, bar, wide, zoom: .8, big: W >= 960 ? 1.25 : 1, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [read.offsetLeft, read.offsetTop + 10, read.offsetLeft + read.offsetWidth, read.offsetTop + read.offsetHeight - 10] };
     el.style.setProperty('--sky-hy', hy + 'px');
   }
 
@@ -165,7 +169,7 @@ void main(){
   const put = (e, x, y, o) => { o = +o.toFixed(3); if (e._o !== o) { e._o = o; e.style.opacity = o; e.style.visibility = o ? 'visible' : 'hidden' } if (o) e.style.transform = `translate3d(${n1(x)}px,${n1(y)}px,0)` };
   const show = (e, o) => { o = +o.toFixed(3); if (e._o !== o) { e._o = o; e.style.opacity = o; e.style.display = o ? 'inline' : 'none' } return o > 0 };
   /* 今晚 8 點的亮星名牌和月亮。月亮在地平線上、又在畫面裡才畫 */
-  const NAMES = Solunar.stars().filter(s => s.name), tags = $('.sky-tags'), tonight = skyAt(TODAY), moon = $('.sky-moon');
+  const NAMES = Solunar.stars().filter(s => s.name), tags = $('.sky-tags'), moon = $('.sky-moon');
   function names(s, v, o) {
     if (!names.e) names.e = NAMES.map(n => { const b = document.createElement('b'); b.textContent = n.name; b.className = 'sky-star'; tags.append(b); return b });
     const taken = [[G.cx, s.hy - 20, 22]];
@@ -177,7 +181,6 @@ void main(){
 
   function paint(s, v) {
     const p = s.p, P = v.star(37.95, 89.264);
-    land.style.transform = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`;
     /* 北極星 */
     put(T.pole, P[0] + 11, P[1] + mix(3, -9, ramp(p, .26, .29)), fade(p, .10, .135, .515, .535));
     /* 轉了幾度：以天北極為圓心，從東邊往上、逆時針畫 */
@@ -217,9 +220,13 @@ void main(){
   }
 
   let was; const me = Solunar.scene(el, {
-    start() { measure(); gl = engine($('canvas')); el.classList.toggle('no-gl', !gl); addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }) },
+    start() { measure(); gl = engine($('canvas')); el.classList.toggle('no-gl', !gl);
+      /* 靜態的畫面是北方，最後一句就說北極星；畫得出今晚的星空，才換成今晚 */
+      if (gl) { const [h, t] = $('.sky-end').children; h.innerHTML = '今晚 8\u00a0點，<wbr>就是這片星空。'; t.textContent = '站在臺北，面向南方。'; measure() }
+      addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }) },
     frame(p, t, dt) {
-      cap(p); if (!gl) return; const s = state(p);
+      cap(p); const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
+      if (!gl) { flat.style.transform = move; return }
       /* 一年轉得快，星星拖出一點尾巴；手指一停就收回成點 */
       const d = s.u > 0 && s.u < 1 && !Solunar.still.matches && was !== undefined ? min(12, max(0, abs(s.th - was) * 2.5 - .6)) : 0; was = s.th; if (d) { s.len = max(s.len, d); me.redraw() }
       gl.draw(s, dt); paint(s, lens(s));
