@@ -3,9 +3,9 @@
    不考慮海水延遲、月球軌道傾斜與地形，所以時刻和真實港口不同。月球每天相對太陽走 360/29.53≒12.19°。 */
 SIM.tidespin = function (el, o) {
   const W = 360 / 29.53, K = .46, bump = (a, b) => (3 * Co(a - b) ** 2 - 1) / 2;
-  let t = o.t ?? 18, day = o.day ?? 8, E = (o.e ?? 90) - W * t / 24, hide = false;      /* E：當天 0 時月球在太陽東側幾度 */
+  let t = o.t ?? 18, day = o.day ?? 8, E = o.e ?? 90, fix = true, hide = false;      /* E：當天 0 時月球在太陽東側幾度；fix：按月相鈕時月球固定不動 */
   const { st, rd, ct } = shell(el), PH = [['朔', 0, 1], ['上弦', 90, 8], ['望', 180, 15], ['下弦', 270, 23]];
-  const e = x => E + W * x / 24, th = x => (x - 12) * 15, h = x => bump(th(x), e(x)) + K * bump(th(x), 0);
+  const e = x => E + (fix ? 0 : W * x / 24), th = x => (x - 12) * 15, h = x => bump(th(x), e(x)) + K * bump(th(x), 0);
   function peaks() { const r = []; for (let i = -7 * 60; i <= 31 * 60; i++) { const a = h((i - 1) / 60), b = h(i / 60), c = h((i + 1) / 60); if (b > a && b >= c) r.push([i / 60, 1]); else if (b < a && b <= c) r.push([i / 60, 0]) } return r }
   function state(pk) { const n = pk.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); return Math.abs(n[0] - t) < .3 ? (n[1] ? '滿潮' : '乾潮') : h(t + .01) > h(t) ? '漲潮' : '退潮' }
   function draw() {
@@ -36,10 +36,10 @@ SIM.tidespin = function (el, o) {
     rd.innerHTML = `<b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。<br>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。`;
   }
   const s1 = slider(ct, '當地時刻', 0, 24, .25, t, v => `${hName(v)} ${hhmm(v)}`, v => { t = v; draw() });
-  const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; E = (v - 1) * W; c.mark(null); draw() });
-  const go = i => { day = PH[i][2]; E = PH[i][1] - W * t / 24; s2.set(day); draw() };
+  const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; fix = false; E = (v - 1) * W; c.mark(null); draw() });
+  const go = i => { day = PH[i][2]; fix = true; E = PH[i][1]; s2.set(day); draw() };
   const c = chips(ct, PH.map((p, i) => [p[0], i]), go, '月相'); c.mark(o.e === undefined || o.e === 90 ? 1 : null);
-  const pb = playBtn(ct, dt => { t += dt * 3; if (t >= 24) { t -= 24; E += W; day = day % 30 + 1; if (day === 1) E = mod(E + 180, 360) - 180; s2.set(day); c.mark(null) } s1.set(t); draw() });
+  const pb = playBtn(ct, dt => { if (fix) { fix = false; E -= W * t / 24; c.mark(null) } t += dt * 3; if (t >= 24) { t -= 24; E += W; day = day % 30 + 1; if (day === 1) E = mod(E + 180, 360) - 180; s2.set(day); c.mark(null) } s1.set(t); draw() });
   /* 隨機出題 */
   const qz = document.createElement('div'); qz.className = 'quiz'; ct.append(qz); const ctl = [s1.el, s2.el, c.el, ct.querySelector('.play')];
   const btn = x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.textContent = x; b.onclick = start; qz.append(b) };

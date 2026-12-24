@@ -327,7 +327,7 @@ table.many{font-size:.87rem}table.many th,table.many td{padding:.45rem .24rem}ta
 .chaps a+a{border-left:1px solid var(--rule);padding-left:1rem}
 .chaps b{font-weight:400;font-size:2.5rem;line-height:1}
 .chaps small{display:block;font-size:.84rem}
-.chaps [aria-current]{color:var(--ink);background:var(--soft)}.chaps [aria-current] small{color:var(--red)}
+.chaps [data-go]{color:var(--ink);background:var(--soft)}.chaps [data-go] small{color:var(--red)}
 .toc .chaps{margin:.9rem 0 .6rem}.toc .chaps a{padding:.55rem .3rem .55rem .5rem;gap:.5rem;font-size:.94rem}.toc .chaps b{font-size:1.8rem}
 /* 老師強調：和陷阱同一種籤條，換成深海的藍 */
 .teacher{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.1rem;grid-template-rows:auto 1fr;align-items:start}

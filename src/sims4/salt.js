@@ -1,7 +1,7 @@
 /* 第 1、2 節：鹽度 */
 
 /* 兩種水混合。鹽和水的總量都守恆，所以 S＝x·S海＋(1−x)·S河，x 是海水占的重量比例。
-   每一個紅點代表 1 公克鹽（四捨五入到整數）。 */
+   每一個紅點代表 1 公克鹽（四捨五入到整數；河水的點數用總數減海水的點數，混合前後才會一樣多）。 */
 SIM.saltmix = function (el, o) {
   let x = o.x ?? 50, hi = o.hi ?? 33, lo = o.lo ?? 3; const { st, rd, ct } = shell(el);
   const gcd = (a, b) => b ? gcd(b, a % b) : a, num = v => (Math.round(v * 100) / 100).toString();
@@ -10,7 +10,7 @@ SIM.saltmix = function (el, o) {
   function draw() {
     const f = x / 100, S0 = hi * f + lo * (1 - f), a = 1000 * f, b = 1000 - a, sa = a * hi / 1000, sb = b * lo / 1000, x0 = 20, W = 380, sp = x0 + W * f; let s = '';
     s += G.T(x0, 18, `海水 ${a} 公克`, V('sea'), 14, 'start', 1) + G.T(x0, 36, `含鹽 ${num(sa)} 公克`, V('ink'), 13, 'start') + G.T(x0 + W, 18, `河水 ${b} 公克`, V('ink'), 14, 'end', 1) + G.T(x0 + W, 36, `含鹽 ${num(sb)} 公克`, V('ink'), 13, 'end');
-    s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="${V('w1')}"/><rect x="${x0}" y="46" width="${f1(W * f)}" height="52" fill="${V('w2')}"/>` + dots(x0 + 2, 48, W * f - 4, 48, Math.round(sa), 11) + dots(sp + 2, 48, W * (1 - f) - 4, 48, Math.round(sb), 29);
+    s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="${V('w1')}"/><rect x="${x0}" y="46" width="${f1(W * f)}" height="52" fill="${V('w2')}"/>` + dots(x0 + 2, 48, W * f - 4, 48, Math.round(sa), 11) + dots(sp + 2, 48, W * (1 - f) - 4, 48, Math.round(sa + sb) - Math.round(sa), 29);
     if (f > 0 && f < 1) s += G.L(sp, 42, sp, 102, V('ink'), 2);
     s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="none" stroke="${V('ink')}" stroke-width="1.4"/>` + G.A(210, 106, 210, 128, V('ink'), 2, null, 9) + G.T(222, 122, '混合均勻，鹽和水都不會不見', V('ink2'), 12.5, 'start');
     s += `<rect x="${x0}" y="134" width="${W}" height="52" fill="${V('w2')}" fill-opacity="${f1(.25 + .75 * f)}" stroke="${V('ink')}" stroke-width="1.4"/>` + dots(x0 + 2, 136, W - 4, 48, Math.round(sa + sb), 47);

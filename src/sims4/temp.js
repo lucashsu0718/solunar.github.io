@@ -24,8 +24,8 @@
     const i = Math.min(6, Math.floor(lat / 10)), f = lat / 10 - i, f0 = pchip(DEP, BASE[i].map((v, j) => v + (BASE[i + 1][j] - v) * f)), b = Z.map(f0), u = lerp(lat, LAT, summer ? U8 : U2), sun = a => b.map((v, k) => v + a * Math.exp(-Z[k] / 28));
     let a = 0; if (summer) { const want = lerp(lat, LAT, T8); a = want - b[0]; for (let n = 0; n < 12; n++)a += want - mix(sun(a), 9 * u ** 3)[1][0] }
     const [h, t] = mix(sun(a), 9 * (u * wind) ** 3), deep = f0(1500), stop = deep + .15 * (b[0] - deep);
-    /* 斜溫層底：終年的斜溫層，取水溫已降完八成五的深度；冬季不到 10°C 的海域只有夏天薄薄一層 */
-    const zb = b[0] >= 10 ? Math.min(1000, Z[Math.max(1, b.findIndex(v => v <= stop))]) : Math.max(h + 40, 28 * Math.log(Math.max(1.1, a / .5)));
+    /* 斜溫層底：終年的斜溫層，取水溫已降完八成五的深度。愈往北終年的斜溫層愈淺，冬季不到 10°C 的海域漸漸只剩夏天薄薄一層 */
+    const all = Math.min(1000, Z[Math.max(1, b.findIndex(v => v <= stop))]), thin = Math.max(h + 40, 28 * Math.log(Math.max(1.1, a / .5))), k = Math.min(1, Math.max(0, (b[0] - 5) / 6)), zb = Math.max(h + 40, thin + (all - thin) * k * k * (3 - 2 * k));
     return cache[key] = { h, t, u: u * wind, top: t[0], zb, layered: lerp(lat, LAT, summer ? T8 : BASE.map(r => r[0])) >= 10, seasonal: b[0] < 10 }
   };
   const metre = h => h < 60 ? Math.round(h / 5) * 5 : Math.round(h / 10) * 10;
@@ -45,7 +45,7 @@
       if (w.layered) { let p = 0; [['混合層', 0, w.h], ['斜溫層', w.h, w.zb], ['深水層', w.zb, 1200]].forEach(([n, a, b]) => { p = Math.max(p + 17, y((a + b) / 2) + 5, T0 + 9); s += G.T(243, p, n, V('ink'), 13, 'middle', 1) }) } else s += G.T(243, y(600), '不分層', V('ink'), 13, 'middle', 1);
       /* 右：從赤道到北緯 70° */
       const P = Array.from({ length: 36 }, (_, i) => [i * 2, water(i * 2, summer, wind)]).filter(r => r[1].layered), last = P[P.length - 1][0];
-      const soft = P.map((r, i) => { const a = P.slice(Math.max(0, i - 3), i + 4).filter(v => v[1].seasonal === r[1].seasonal), k = Math.min(i, 3, P.length - 1 - i), c = a.length < 2 * k + 1 ? [r] : a; return c.reduce((m, v) => m + v[1].zb, 0) / c.length });      /* 深處用十度一格的典型值，畫線前略為平滑 */
+      const soft = P.map((r, i) => { const a = P.slice(Math.max(0, i - 2), i + 3), k = Math.min(i, 2, P.length - 1 - i), c = a.length < 2 * k + 1 ? [r] : a; return c.reduce((m, v) => m + v[1].zb, 0) / c.length });      /* 深處用十度一格的典型值，畫線前略為平滑 */
       const down = k => P.map((r, i) => [q(r[0]), y(k === 'zb' ? soft[i] : r[1].h)]);
       s += rect(L1, R1, 0, 1200, V('w3')) + G.P([[q(0), T0], ...down('zb'), [q(last), T0]], null, 0, null, V('w2'), null, 1) + G.P([[q(0), T0], ...down('h'), [q(last), T0]], null, 0, null, V('w1'), null, 1) + G.P(down('h'), V('ink2'), 1.1) + G.P(down('zb'), V('ink2'), 1.1);
       if (last < 50) s += G.T((q(last) + R1) / 2 + 1, y(620), '不分層', V('ink'), 12.5, 'middle', 0, V('w3'));
@@ -58,8 +58,8 @@
       let m;
       if (!w.layered) m = '表面水溫不到 10°C，和深處差不多冷，看不出三層。';
       else if (wind > 1.05) m = `風比平常強，暖水被往下攪。混合層從約 ${no} 公尺變成 ${me} 公尺，表面反而變涼。`;
-      else if (wind < .95) m = `風比平常弱，攪拌不深。混合層從約 ${no} 公尺變成 ${me} 公尺，曬熱的水都留在表面。`;
-      else if (lat < 6) m = '赤道風弱，混合層薄。上面暖、下面冷，斜溫層整年都很明顯。';
+      else if (wind < .95) m = `風比平常弱，攪拌不深。混合層從約 ${no} 公尺變成 ${me} 公尺，暖水都留在表面。`;
+      else if (lat < 6) m = summer ? '赤道風弱、四季變化小，混合層的厚度整年差不多，斜溫層也一直很明顯。夏季的中緯度剛曬出一層又薄又暖的水，混合層才會暫時比這裡薄。' : '赤道風弱，混合層薄。上面暖、下面冷，斜溫層整年都很明顯。';
       else if (w.seasonal) m = '這裡冬天表面不到 10°C，夏天才曬出薄薄一層暖水。';
       else if (summer) m = ot > me * 1.5 ? `夏季表面又暖又輕，風也比較小，混合層比冬季（約 ${ot} 公尺）薄得多。` : '低緯度四季變化小，混合層的厚度也差不多。';
       else m = me > ot * 1.5 ? `冬季表面變冷變重，風又大，混合層比夏季（約 ${ot} 公尺）厚得多。` : '低緯度四季變化小，混合層的厚度也差不多。';

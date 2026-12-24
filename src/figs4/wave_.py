@@ -269,7 +269,7 @@ def f_long():
     for k in range(0, 24): s += P([(x + k * 52 - 60, y) for x, y in cr[::3]], SEA, 1.4, o=.75)
     s += area([(0, 0), (420, 0), (420, ys), (0, ys)], SAND) + rect(0, 0, 420, 14, LAND) + L(0, ys, 420, ys, INK, 1.8)
     for x0 in (-70, 40, 150): s += PA([(x + x0, y) for x, y in ry if 146 < y < 268][::4], PATH, 2.4, None, 10)
-    for i in range(6): a = 60 + i * 46; s += A(a, ys + 9, a + 34, ys - 27, PATH, 1.8, None, 7) + A(a + 36, ys - 26, a + 44, ys + 9, INK2, 1.6, '4 3', 7)
+    for i in range(6): a = 60 + i * 46; s += A(a, ys + 9, a + 34, ys - 27, PATH, 1.8, None, 7) + A(a + 38, ys - 26, a + 38, ys + 9, INK2, 1.6, '4 3', 7)
     s += T(210, 34, '浪斜著沖上沙灘，水順著坡直直退回', INK, 13.5, 'middle', False, SAND)
     s += A(60, 112, 350, 112, WARM, 7, None, 20) + T(205, 138, '沿岸流（帶著沙往前走）', WARM, 15, 'middle', True, W1)
     s += T(14, 282, '藍線：波峰線', SEA, 13, 'start', True, W1) + T(406, 282, '紅線：波浪前進方向', PATH, 13, 'end', True, W1)

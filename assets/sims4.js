@@ -141,8 +141,8 @@ SIM.heat = function (el, o) {
     st.innerHTML = svgWrap(420, 282, s, '各緯度吸收的陽光與放出的紅外線');
     rd.innerHTML = p === 100 ? `<p><b>現在的地球</b>：低緯吸收的比放出的多，高緯放出的比吸收的多。大氣和洋流把多的熱送往兩極，收支在南北緯約 ${Math.round(z)}° 剛好平衡。</p>`
       : p === 0 ? '<p><b>完全不搬運</b>：每個緯度只能靠自己平衡，兩條線疊在一起。赤道附近會熱得多，極區會冷得多。</p>'
-        : p < 100 ? `<p><b>搬運只剩現在的 ${p}%</b>：熱留在低緯，赤道更熱、放出更多紅外線；高緯更冷、放出更少。藍線被拉彎，往橘線靠近。</p>`
-          : `<p><b>搬運變成現在的 ${p}%</b>：更多熱送到高緯，赤道和極區的溫差縮小，藍線變得更平。</p>`;
+        : p < 100 ? `<p><b>搬運能力只剩現在的 ${p}%</b>：熱留在低緯，赤道更熱、放出更多紅外線；高緯更冷、放出更少。藍線被拉彎，往橘線靠近。</p>`
+          : `<p><b>搬運能力變成現在的 ${p}%</b>：更多熱送到高緯，赤道和極區的溫差縮小，藍線變得更平。</p>`;
   }
   const s1 = slider(ct, '大氣和海洋搬運熱量的能力', 0, 200, 10, p, v => v === 100 ? '現在' : v === 0 ? '完全不搬' : `現在的 ${v}%`, v => { p = v; c.mark(v); draw() });
   const c = chips(ct, [['完全不搬', 0], ['現在', 100], ['加倍', 200]], v => { p = v; s1.set(v); draw() }); c.mark(p); draw();
@@ -165,7 +165,7 @@ SIM.enso = function (el, o) {
     s += G.P(top, V('sea'), 2.2) + G.P(th, V('ink'), 1.8, '6 4') + poly([[0, ys - 22], [26, ys - 22], [x0, Y(120)], [41, yb], [0, yb]], V('land')) + poly([[420, ys - 28], [396, ys - 28], [x1, Y(280)], [379, yb], [420, yb]], V('land'));
     const cx = X(L0), yl = ys - 27, n = v < .5 ? 3 : 2, a0 = cx + 36, seg = (x1 - 14 - a0) / n, ln = seg * .8 * Math.min(1, .45 + .42 * w);
     for (let i = 0; i < n; i++) { const q = a0 + seg * (i + .5); s += G.A(q + ln / 2, yl, q - ln / 2, yl, V('axis'), 1.4 + 2 * w, null, 7 + 3 * w) }
-    const we = Math.max(0, (v - .3) / .7); if (we > 0) s += G.A(Math.max(x0 + 6, cx - 34 - 96 * we), yl, cx - 34, yl, V('axis'), 1.2 + 1.2 * we, null, 8);
+    const we = Math.max(0, (v - .75) / .25);          /* 強聖嬰時西側才轉為偏西風（課本） */  if (we > 0) s += G.A(Math.max(x0 + 6, cx - 34 - 96 * we), yl, cx - 34, yl, V('axis'), 1.2 + 1.2 * we, null, 8);
     s += G.PA([[cx + 10, 40], [cx + 26, 34], [x1 - 34, 34], [x1 - 20, 42], [x1 - 16, ys - 58]], V('path'), 1.4 + Math.min(1.2, w), null, 8);
     if (we > 0) s += G.PA([[cx - 10, 40], [cx - 26, 34], [x0 + 26, 34], [x0 + 14, 42], [x0 + 10, ys - 58]], V('path'), .9 + .8 * we, null, 7);
     /* 積雨雲 */
@@ -203,10 +203,122 @@ SIM.enso = function (el, o) {
   }
   qz.innerHTML = '<p>看懂了就考考自己：給你三筆觀測，判斷是哪一種年。</p>'; btn('出一題'); draw();
 };
+/* SIM.ensoplace：選一個地方、一種年份，看天氣、氣壓、風、海溫怎麼變；再用同一份資料表隨機出題。
+   年份 y：0 正常、1 聖嬰、-1 反聖嬰。列的格式：[項目, 正常, 聖嬰, 反聖嬰, 題目設定]，文字和第 18 節的表相同。
+   題目設定 {q 題目怎麼問, at 地名, o 選項種類, a:[聖嬰的答案, 反聖嬰的答案], w:[聖嬰的理由, 反聖嬰的理由]}；答案 1 是多／高／強，-1 是少／低／弱，0 是差不多，null 不出題。
+   東西兩側的海溫、氣壓和第 17 節的模擬器同一組約略值；中太平洋取換日線到西經 150° 一帶的約略值。
+   臺灣依中央氣象署「聖嬰現象與氣候」的統計，反聖嬰年只問颱風。 */
+SIM.ensoplace = function (el, o) {
+  let k = o.k ?? 'w', y = o.y ?? 0; const { st, rd, ct } = shell(el);
+  const YN = { 0: '正常年', 1: '聖嬰年', '-1': '反聖嬰年' }, ix = v => v === 0 ? 0 : v === 1 ? 1 : 2;
+  const OPT = { rain: { 1: '變多', '-1': '變少' }, lv: { 1: '變高', '-1': '變低' }, st: { 1: '變強', '-1': '變弱' }, wm: { 1: '偏暖', '-1': '偏冷' }, pos: { 1: '偏東南', '-1': '偏西北' } };
+  const D = {
+    w: {
+      name: '西太平洋', sub: '印尼、澳洲北部', T: [29, 28.2, 29.6], P: [1009, 1011, 1008], say: ['東風把暖水堆在這裡，海面暖，空氣上升，氣壓低、雨多。', '東風變弱，暖水和雨雲往東移。這裡氣壓升高、雨變少，容易乾旱。', '東風更強，暖水堆得更多。這裡氣壓更低、雨更多，容易淹水。'], rows: [
+        ['天氣', '潮溼多雨', '變乾少雨', '更溼多雨', { q: '降雨', at: ['印尼', '澳洲北部'], o: 'rain', a: [-1, 1], w: ['暖水和雨雲往東移，西太平洋的雨變少', '更多暖水堆在西太平洋，空氣上升更旺盛，雨更多'] }],
+        ['氣壓', '低', '變高', '更低', { q: '海面氣壓', at: ['達爾文', '印尼'], o: 'lv', a: [1, -1], w: ['西側的海面變涼一點，空氣上升減弱，氣壓升高', '西側的海面更暖，空氣上升更強，氣壓更低'] }],
+        ['低空風向', '由東向西', '強時轉西風', '由東向西'],
+        ['東風', '平常', '變弱', '更強', { q: '東風', at: ['印尼附近赤道'], o: 'st', a: [-1, 1], w: ['聖嬰年赤道東風減弱，強的時候西側還會轉吹西風', '反聖嬰年赤道東風增強'] }],
+        ['海溫', '高', '變低一點', '更高', { q: '海溫', at: ['印尼附近'], o: 'lv', a: [-1, 1], w: ['東風變弱，暖水不再堆在西邊，海溫下降一點', '東風更強，更多暖水堆到西邊'] }],
+        ['海面高度', '高', '變低', '更高', { q: '海面高度', at: ['印尼附近'], o: 'lv', a: [-1, 1], w: ['東風變弱，推過來的海水變少，西邊的海面降低', '東風更強，更多海水堆到西邊，海面升高'] }],
+        ['空氣', '上升', '上升減弱', '上升更強', { q: '上升氣流', at: ['印尼上空'], o: 'st', a: [-1, 1], w: ['海面變涼一點，雨雲也移走，上升氣流減弱', '海面更暖，空氣上升更旺盛'] }],
+        ['湧升流', '沒有', '沒有', '沒有']]
+    },
+    c: {
+      name: '中太平洋', sub: '換日線附近的赤道', T: [28, 29.5, 26.5], P: [1012, 1010, 1013], say: ['海溫、氣壓、海面高度都介於東西兩側之間。', '暖水和雨雲移到這裡，氣壓降低、雨下得比平常多很多。', '暖水退回西邊，這裡變冷，氣壓升高、雨變少。'], rows: [
+        ['天氣', '雨比西側少', '變溼多雨', '變乾少雨', { q: '降雨', at: ['換日線附近的赤道島嶼', '中太平洋'], o: 'rain', a: [1, -1], w: ['雨雲跟著暖水移到中太平洋，雨比平常多很多', '暖水退回西邊，雨雲也離得更遠，雨變少'] }],
+        ['氣壓', '居中', '變低', '變高', { q: '海面氣壓', at: ['中太平洋'], o: 'lv', a: [-1, 1], w: ['低壓跟著暖水移到中太平洋，氣壓降低', '海面變冷，空氣不易上升，氣壓升高'] }],
+        ['低空風向', '由東向西', '從兩側吹來', '由東向西'],
+        ['東風', '平常', '變弱', '更強', { q: '東風', at: ['中太平洋'], o: 'st', a: [-1, 1], w: ['聖嬰年赤道東風減弱', '反聖嬰年赤道東風增強'] }],
+        ['海溫', '居中', '變高', '變低', { q: '海溫', at: ['中太平洋'], o: 'lv', a: [1, -1], w: ['暖水從西邊移過來，中太平洋變暖', '暖水退回西邊，中太平洋變冷'] }],
+        ['海面高度', '居中', '變高', '變低', { q: '海面高度', at: ['中太平洋'], o: 'lv', a: [1, -1], w: ['暖水移過來，海面升高', '暖水退回西邊，海面降低'] }],
+        ['空氣', '上升不強', '上升變強', '上升減弱', { q: '上升氣流', at: ['中太平洋上空'], o: 'st', a: [1, -1], w: ['海面變暖，雨雲移到這裡，空氣強烈上升', '海面變冷，空氣不易上升'] }],
+        ['雨雲', '在西側', '移到這裡', '更靠西側']]
+    },
+    e: {
+      name: '東太平洋', sub: '祕魯、厄瓜多外海', T: [21, 25.5, 19.3], P: [1015, 1013, 1016], say: ['東風推走表層海水，下層冷水湧升。海面冷，空氣下沉，氣壓高、雨少。', '東風變弱，湧升流減弱。海面變暖、氣壓降低，乾燥的地方下起大雨，漁獲減少。', '東風更強，湧升流更強。海水更冷、氣壓更高，天氣更乾。'], rows: [
+        ['天氣', '乾燥少雨', '變溼多雨', '更乾少雨', { q: '降雨', at: ['祕魯沿海', '厄瓜多沿海'], o: 'rain', a: [1, -1], w: ['東太平洋的海面變暖，空氣容易上升，水氣也變多，雨變多', '東太平洋的海面更冷，空氣下沉更強，雨更少'] }],
+        ['氣壓', '高', '變低', '更高', { q: '海面氣壓', at: ['大溪地', '祕魯外海'], o: 'lv', a: [-1, 1], w: ['東側的海面變暖，高壓減弱，氣壓降低。大溪地代表東側', '東側的海面更冷，高壓增強，氣壓升高。大溪地代表東側'] }],
+        ['低空風向', '由東向西', '由東向西', '由東向西'],
+        ['東風', '平常', '變弱', '更強', { q: '東風', at: ['赤道東太平洋'], o: 'st', a: [-1, 1], w: ['聖嬰年赤道東風減弱', '反聖嬰年赤道東風增強'] }],
+        ['海溫', '低', '變高', '更低', { q: '海溫', at: ['祕魯外海', '厄瓜多外海'], o: 'lv', a: [1, -1], w: ['湧升流減弱，上來的冷水變少，海溫升高', '湧升流更強，上來的冷水更多，海溫更低'] }],
+        ['海面高度', '低', '變高', '更低', { q: '海面高度', at: ['祕魯外海'], o: 'lv', a: [1, -1], w: ['東風變弱，海水不再大量往西堆，東邊的海面升高', '更多海水被推到西邊，東邊的海面更低'] }],
+        ['空氣', '下沉', '下沉減弱', '下沉更強', { q: '下沉氣流', at: ['祕魯外海上空'], o: 'st', a: [-1, 1], w: ['海面變暖，空氣比較容易上升，下沉減弱', '海面更冷，空氣下沉更強'] }],
+        ['湧升流', '強', '變弱', '更強', { q: '湧升流', at: ['祕魯外海'], o: 'st', a: [-1, 1], w: ['東風變弱，推走的表層海水變少，下層冷水上來得少', '東風更強，推走更多表層海水，下層冷水上來得更多'] }],
+        ['漁獲', '多', '變少', '仍然多', { q: '漁獲', at: ['祕魯外海'], o: 'rain', a: [-1, null], w: ['湧升流減弱，帶上來的營養鹽變少，浮游植物和魚群都減少'] }]]
+    },
+    t: {
+      name: '臺灣', sub: '影響是間接的', say: ['冬天吹東北季風，颱風多半在菲律賓東方的海面生成。', '冬天到春天，偏南的暖溼空氣變多，東北季風偏弱，容易暖冬、春雨偏多。', '影響不如聖嬰年明確：氣溫容易偏冷，東部秋雨有偏多的傾向，春雨變化不明顯。'], rows: [
+        ['冬天氣溫', '接近平均', '偏暖', '容易偏冷', { q: '冬天氣溫', at: ['臺灣'], o: 'wm', a: [1, null], w: ['偏南的暖溼空氣變多，東北季風偏弱，容易暖冬'] }],
+        ['東北季風', '接近平均', '偏弱', '常偏強', { q: '東北季風', at: ['臺灣冬天'], o: 'st', a: [-1, null], w: ['菲律賓東方海面的高壓讓偏南風變多，東北季風偏弱'] }],
+        ['春雨', '接近平均', '偏多', '不明顯', { q: '春雨', at: ['臺灣'], o: 'rain', a: [1, null], w: ['高壓的西側吹偏南風，把暖溼空氣送到臺灣，隔年春天容易多雨'] }],
+        ['秋雨', '接近平均', '偏少', '東部易偏多'],
+        ['颱風生成處', '菲律賓東方', '偏東南', '偏西北', { q: '颱風生成位置', at: ['西北太平洋'], o: 'pos', a: [1, -1], w: ['暖水往東散開，颱風在離臺灣較遠的東南方生成', '生成的位置離臺灣和陸地較近，颱風在海上的時間較短'] }],
+        ['侵臺颱風數', '接近平均', '差不多', '差不多', { q: '侵臺颱風數', at: ['一年下來'], o: 'rain', a: [0, 0], w: ['改變的是颱風生成的位置，侵襲臺灣的個數在三種年份幾乎沒有差別', '改變的是颱風生成的位置，侵襲臺灣的個數在三種年份幾乎沒有差別'] }]]
+    }
+  };
+  const I = V('ink'), I2 = V('ink2'), PP = V('paper'), R = (p, n) => D[p].rows.find(r => r[0] === n);
+  const cloud = (x, y0, z, rain) => { let s = ''; for (let i = 0; i < rain; i++) { const a = (i - (rain - 1) / 2) * 9 * z; s += G.L(x + a, y0 + 8 * z, x + a - 6 * z, y0 + 30 * z, V('blue'), 1.8) } const b = [[-20, 0, 11], [-7, -7, 15], [9, -5, 14], [22, 1, 9]]; b.forEach(q => { s += G.C(x + q[0] * z, y0 + q[1] * z, q[2] * z, PP, I2, 2.4) }); b.forEach(q => { s += G.C(x + q[0] * z, y0 + q[1] * z, q[2] * z - 1, PP) }); return s };
+  /* 直立的刻度：平常的位置畫虛線 */
+  const gauge = (x, title, val, now, avg, lo, hi, c) => { const a = 66, b = 240, Y = v => b - (v - lo) / (hi - lo) * (b - a); let s = G.T(x, 50, title, I, 14, 'middle', 1) + `<rect x="${x - 7}" y="${a - 6}" width="14" height="${b - a + 12}" rx="7" fill="${PP}" stroke="${I2}" stroke-width="1.6"/><rect x="${x - 4}" y="${f1(Y(now))}" width="8" height="${f1(b + 3 - Y(now))}" rx="3" fill="${c}"/>`; if (now !== avg) s += G.L(x - 14, Y(avg), x + 14, Y(avg), I, 1.6, '3 3') + G.T(x + 17, Y(avg) + 4, '平常', I2, 11.5, 'start'); return s + val.map((t, i) => G.T(x, 268 + i * 17, t, I, i ? 12 : 15, 'middle', !i)).join('') };
+  function pacific(p, v, mask) {
+    const d = D[p], i = ix(v), T = d.T[i], P = d.P[i], sea = R(p, '海面高度')[4].a, ys = 218 - (v ? 13 * sea[v === 1 ? 0 : 1] : 0), x0 = 92, x1 = 322, yb = 300, w = [1, .4, 1.35][i]; let s = '';
+    s += G.T(8, 20, YN[v] + '的' + d.name, V('path'), 16.5, 'start', 1) + G.T(412, 20, d.sub, I2, 13, 'end');
+    s += gauge(30, '海溫', [f1(T) + '°C'], T, d.T[0], 16, 31, V('warm')) + gauge(364, '氣壓', [String(P), '百帕'], P, d.P[0], 1006, 1018, V('eq'));
+    s += `<rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V('w1')}"/><rect x="${x0}" y="${ys}" width="${x1 - x0}" height="${yb - ys}" fill="${V(T >= 24 ? 'warm' : 'cold')}" opacity="${(T >= 24 ? .25 + (T - 24) / 10 : .1 + (24 - T) / 14).toFixed(2)}"/>` + G.L(x0, ys, x1, ys, V('sea'), 2.4) + `<rect x="${x0}" y="34" width="${x1 - x0}" height="${yb - 34}" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>`;
+    if (v) s += G.L(x0, 218, x1, 218, I, 1.3, '4 4') + G.T(x1 - 6, v && ys < 218 ? 234 : 212, '平常的海面', I, 11.5, 'end', 0, ys < 218 ? null : PP);
+    s += G.T(x0 + 14, yb - 10, '西', I, 15, 'middle', 1) + G.T(x1 - 14, yb - 10, '東', I, 15, 'middle', 1) + G.T(x0 + 8, 53, d.rows[0][1 + i], I, 15, 'start', 1);
+    /* 晴雨 */
+    const rain = { w: [5, 2, 7], c: [2, 6, 0], e: [0, 4, 0] }[p][i], size = { w: [1.05, .75, 1.3], c: [.75, 1.2, .55], e: [0, .95, 0] }[p][i];
+    if (!rain) s += G.sun(158, 92, p === 'e' && v === -1 ? 17 : 14); if (size) s += cloud(size === .55 ? 182 : 162, rain ? 92 : 104, size, rain);
+    /* 上升或下沉 */
+    const up = { w: [3, 1.4, 4.6], c: [1.6, 4, 1], e: [-3, -1.4, -4.6] }[p][i], m = Math.abs(up), h = 16 + 7 * m, my = 104; s += G.A(240, my + (up > 0 ? h / 2 + 4 : -h / 2 - 4), 240, my - (up > 0 ? h / 2 + 4 : -h / 2 - 4), V('path'), 1 + m, null, 7 + 2 * m) + G.T(254, my + 5, '空氣', V('path'), 13, 'start', 1) + G.T(254, my + 21, R(p, '空氣')[1 + i], V('path'), 13, 'start', 1);
+    /* 低空的風 */
+    const yw = 186, ax = V('axis'), arrow = (a, b, z, ds) => G.A(a, yw, b, yw, ax, 1.4 + 2.4 * z, ds, 8 + 4 * z);
+    if (mask) s += G.T(207, yw - 4, '低空的風往哪裡吹？', ax, 14, 'middle', 1);        /* 問風向時不先畫出答案 */
+    else if (p !== 'e' && v === 1) s += arrow(x1 - 10, 232, w) + arrow(x0 + 10, 182, .4, '5 3') + G.T(276, yw - 14, '東風變弱', ax, 13, 'middle', 1, PP) + G.T(x0 + 8, yw - 14, '強時吹西風', ax, 13, 'start', 1, PP);
+    else { const hl = 98 * Math.min(1, .3 + .62 * w); s += arrow(207 + hl, 207 - hl, w) + G.T(207, yw - 15, '東風' + ['', '變弱', '更強'][i] + '，由東向西吹', ax, 13, 'middle', 1, PP) }
+    if (p === 'e') { const c = Array.from({ length: 16 }, (_, j) => { const t = j / 15; return [206 + 92 * (1 - (1 - t) ** 2), 288 - 44 * t ** 2.2] }); s += G.PA(c, V('cold'), 1.2 + 3 * w, null, 8 + 4 * w) + G.T(198, 292, '湧升流' + ['強', '變弱', '更強'][i], I, 13, 'end', 1) }
+    return s;
+  }
+  function taiwan(v) {
+    const i = ix(v), box = (x, t) => `<rect x="${x}" y="32" width="130" height="134" fill="none" stroke="${V('rule')}" stroke-width="1.4"/>` + G.T(x + 65, 50, t, I, 14, 'middle', 1), two = (x, a, b) => G.T(x + 65, b ? 142 : 158, a, I, 13, 'middle', 1) + (b ? G.T(x + 65, 158, b, I, 13, 'middle') : ''), rw = D.t.rows;
+    let s = G.T(8, 20, YN[v] + '的臺灣', V('path'), 16.5, 'start', 1) + G.T(412, 20, '影響是間接的', I2, 13, 'end') + box(8, '冬天') + box(145, '春天') + box(282, '秋天');
+    const h = [34, 48, 22][i]; s += `<rect x="28" y="60" width="13" height="66" rx="6.5" fill="${PP}" stroke="${I2}" stroke-width="1.6"/><rect x="31" y="${124 - h}" width="7" height="${h}" rx="3" fill="${V('warm')}"/>` + (v ? G.L(22, 90, 47, 90, I, 1.5, '3 3') : '') + G.A(124, 60, 86, 102, V('cold'), [3.4, 1.7, 5][i], null, [12, 9, 15][i]) + G.T(122, 122, '東北季風', V('cold'), 12.5, 'end', 1, PP) + two(8, '氣溫' + rw[0][1 + i], '季風' + rw[1][1 + i]);
+    s += cloud(210, 82, .95, [3, 6, 3][i]) + two(145, '春雨' + (v === -1 ? '變化不明顯' : rw[2][1 + i])) + cloud(347, 82, .95, [3, 1, 5][i]) + two(282, '秋雨' + rw[3][1 + i]);
+    const X = l => 12 + (l - 110) * 6.6, Y = f => 312 - (f - 5) * 5.4, id = 'tw' + (++UID), poly = q => G.P(q.map(a => [X(a[0]), Y(a[1])]), I2, .8, null, V('land'), null, 1);
+    s += `<clipPath id="${id}"><rect x="8" y="176" width="404" height="140"/></clipPath><rect x="8" y="176" width="404" height="140" fill="${V('w1')}"/><g clip-path="url(#${id})">` + poly([[108, 32], [122, 32], [121.6, 28.5], [119.6, 25.6], [117, 23.6], [113.5, 22.2], [108, 21.3]]) + poly([[120.1, 23], [120.8, 21.9], [121.4, 22.8], [122, 25], [121.5, 25.3], [120.7, 24.6]]) + poly([[120.3, 16], [120.6, 18.5], [122.2, 18.5], [121.6, 16], [124, 13], [123.4, 12.8], [120.7, 14]]) + poly([[122, 10.4], [123, 11.6], [125.2, 12.4], [125, 10.2], [123.3, 9.4]]) + poly([[122, 7.2], [124, 8.5], [125.6, 9.7], [126.5, 7.4], [125.4, 5.8], [123.6, 6.6]]) + '</g>';
+    const pos = [[138, 17.5], [153, 12], [131, 20.5]], ov = (q, c, op, ds, t) => `<ellipse cx="${f1(X(q[0]))}" cy="${f1(Y(q[1]))}" rx="46" ry="19" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="2"${ds ? ` stroke-dasharray="${ds}"` : ''}/>` + (t ? G.T(X(q[0]), Y(q[1]) + 5, t, I, 13, 'middle', 1, PP) : '');
+    s += G.T(404, 194, '颱風生成的位置', I, 14, 'end', 1, PP) + G.T(X(121.6) + 8, Y(24.4) + (v === -1 ? -4 : 4), '臺灣', I, 13, 'start', 1, PP) + G.T(X(119) - 4, Y(11), '菲律賓', I, 12, 'end', 0, PP);
+    if (v) s += ov(pos[0], I2, .15, '4 3') + G.T(X(pos[0][0]) + (v === 1 ? -14 : 24), Y(pos[0][1]) + (v === 1 ? 0 : 14), '平常', I, 12.5, 'middle', 0, PP); s += ov(pos[i], V('warm'), .45, null, YN[v]);
+    if (v === 1) s += G.T(X(153), Y(12) + 34, '偏東南，離臺灣較遠', I, 12.5, 'middle', 1, PP); if (v === -1) s += G.T(X(145), Y(20.5) + 2, '偏西北，離臺灣較近', I, 12.5, 'start', 1, PP);
+    return s;
+  }
+  const picture = (p, v, hint, mask) => { st.innerHTML = svgWrap(420, 318, p === 't' ? taiwan(v) : pacific(p, v, mask), YN[v] + '的' + D[p].name + (hint || '')) };
+  function draw() {
+    picture(k, y); const d = D[k], i = ix(y);
+    rd.innerHTML = `<p><b>${YN[y]}的${d.name}</b>（${d.sub}）。${d.say[i]}</p><table class="ro"><tr><th>項目</th><th>正常年</th>${y ? `<th>${YN[y]}</th>` : ''}</tr>${d.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td>${y ? `<td>${r[1 + i]}</td>` : ''}</tr>`).join('')}</table>`;
+  }
+  const c1 = chips(ct, [['西太平洋', 'w'], ['中太平洋', 'c'], ['東太平洋', 'e'], ['臺灣', 't']], v => { k = v; draw() }, '地方'), c2 = chips(ct, [['正常', 0], ['聖嬰', 1], ['反聖嬰', -1]], v => { y = v; draw() }, '年份'); el.insertBefore(ct, rd);      /* 按鈕和題目緊貼著圖，讀數排在最下面 */
+  const show = () => { c1.mark(k); c2.mark(y); draw() }, hide = h => { c1.el.hidden = c2.el.hidden = h };
+  /* 題庫：每一列各出聖嬰、反聖嬰一題；另外加東西互比、風向 */
+  const BANK = []; for (const p in D) D[p].rows.forEach(r => { const t = r[4]; if (t) [1, -1].forEach((v, j) => { if (t.a[j] !== null) t.at.forEach(a => BANK.push({ p, v, g: p + r[0], t: `${YN[v]}，${a}的${t.q}和正常年相比？`, op: [[OPT[t.o][1], 1], [OPT[t.o][-1], -1], ['差不多', 0]], a: t.a[j], w: t.w[j] })) }) });
+  [0, 1, -1].forEach(v => { const i = ix(v), W = D.w, E = D.e; [['海面氣壓', 'P', '東側海面較冷，氣壓通常比西側高'], ['海溫', 'T', '東側有冷水湧升，海溫比西側低']].forEach(([n, f, w]) => BANK.push({ p: 'e', v, g: 'cmp', t: `同樣是${YN[v]}，祕魯外海的${n}和印尼相比？`, op: [['比較高', 1], ['比較低', -1], ['差不多', 0]], a: Math.sign(E[f][i] - W[f][i]), w: `這題是東西互比。${w}（約 ${E[f][i]} 和 ${W[f][i]}${f === 'P' ? ' 百帕' : '°C'}）${v === 1 ? '，聖嬰年只是差距縮小' : v === -1 ? '，反聖嬰年差距更大' : ''}` })) });
+  for (const p of 'wce') [0, 1, -1].forEach(v => { if (R(p, '低空風向')[1 + ix(v)] === '由東向西') BANK.push({ p, v, g: 'dir', t: `${YN[v]}，${{ e: '赤道東太平洋', w: '印尼附近赤道', c: '中太平洋' }[p]}的低空盛行風往哪裡吹？`, op: [['由東向西', 1], ['由西向東', -1]], a: 1, w: ['正常年的赤道太平洋吹東風', '聖嬰年的東風只是變弱，赤道東太平洋的風向沒有改變', '反聖嬰年的東風更強，方向不變'][ix(v)] + '。東風是從東邊來的風，由東向西吹' }) });
+  const qz = document.createElement('div'); qz.className = 'quiz'; ct.append(qz); let ok = 0, all = 0, last = '';
+  const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.textContent = t; b.onclick = f; qz.append(b) };
+  function ask() {
+    /* 先抽地方再抽題，四個地方出現的機會一樣；同一類不連續出現 */
+    let q; do { const p = 'wcet'[Math.floor(Math.random() * 4)], l = BANK.filter(b => b.p === p); q = l[Math.floor(Math.random() * l.length)] } while (q.g === last); last = q.g;
+    hide(true); rd.innerHTML = ''; picture(q.p, 0, '，作答前的提示', q.g === 'dir'); qz.innerHTML = `<p>上圖是正常年。<b>${q.t}</b></p>`; const row = document.createElement('div'); row.className = 'chips';
+    q.op.forEach(([t, a]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { const yes = a === q.a, right = q.op.find(x => x[1] === q.a)[0]; all++; if (yes) ok++; hide(false); k = q.p; y = q.v; show(); qz.innerHTML = `<p>${q.t}</p><p class="${yes ? 'ok' : 'no'}"><b>${yes ? '答對了，' + right : `不是「${t}」，是「${right}」`}</b>。${q.w}。</p><p>目前答對 ${ok}／${all} 題。</p>`; btn('下一題', ask) }; row.append(b) }); qz.append(row);
+  }
+  qz.innerHTML = '<p>看熟了就考考自己：一次問一個地方、一個項目。</p>'; btn('開始快問快答', ask); show();
+};
 /* 第 1、2 節：鹽度 */
 
 /* 兩種水混合。鹽和水的總量都守恆，所以 S＝x·S海＋(1−x)·S河，x 是海水占的重量比例。
-   每一個紅點代表 1 公克鹽（四捨五入到整數）。 */
+   每一個紅點代表 1 公克鹽（四捨五入到整數；河水的點數用總數減海水的點數，混合前後才會一樣多）。 */
 SIM.saltmix = function (el, o) {
   let x = o.x ?? 50, hi = o.hi ?? 33, lo = o.lo ?? 3; const { st, rd, ct } = shell(el);
   const gcd = (a, b) => b ? gcd(b, a % b) : a, num = v => (Math.round(v * 100) / 100).toString();
@@ -215,7 +327,7 @@ SIM.saltmix = function (el, o) {
   function draw() {
     const f = x / 100, S0 = hi * f + lo * (1 - f), a = 1000 * f, b = 1000 - a, sa = a * hi / 1000, sb = b * lo / 1000, x0 = 20, W = 380, sp = x0 + W * f; let s = '';
     s += G.T(x0, 18, `海水 ${a} 公克`, V('sea'), 14, 'start', 1) + G.T(x0, 36, `含鹽 ${num(sa)} 公克`, V('ink'), 13, 'start') + G.T(x0 + W, 18, `河水 ${b} 公克`, V('ink'), 14, 'end', 1) + G.T(x0 + W, 36, `含鹽 ${num(sb)} 公克`, V('ink'), 13, 'end');
-    s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="${V('w1')}"/><rect x="${x0}" y="46" width="${f1(W * f)}" height="52" fill="${V('w2')}"/>` + dots(x0 + 2, 48, W * f - 4, 48, Math.round(sa), 11) + dots(sp + 2, 48, W * (1 - f) - 4, 48, Math.round(sb), 29);
+    s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="${V('w1')}"/><rect x="${x0}" y="46" width="${f1(W * f)}" height="52" fill="${V('w2')}"/>` + dots(x0 + 2, 48, W * f - 4, 48, Math.round(sa), 11) + dots(sp + 2, 48, W * (1 - f) - 4, 48, Math.round(sa + sb) - Math.round(sa), 29);
     if (f > 0 && f < 1) s += G.L(sp, 42, sp, 102, V('ink'), 2);
     s += `<rect x="${x0}" y="46" width="${W}" height="52" fill="none" stroke="${V('ink')}" stroke-width="1.4"/>` + G.A(210, 106, 210, 128, V('ink'), 2, null, 9) + G.T(222, 122, '混合均勻，鹽和水都不會不見', V('ink2'), 12.5, 'start');
     s += `<rect x="${x0}" y="134" width="${W}" height="52" fill="${V('w2')}" fill-opacity="${f1(.25 + .75 * f)}" stroke="${V('ink')}" stroke-width="1.4"/>` + dots(x0 + 2, 136, W - 4, 48, Math.round(sa + sb), 47);
@@ -300,8 +412,8 @@ SIM.saltlat = function (el, o) {
     const i = Math.min(6, Math.floor(lat / 10)), f = lat / 10 - i, f0 = pchip(DEP, BASE[i].map((v, j) => v + (BASE[i + 1][j] - v) * f)), b = Z.map(f0), u = lerp(lat, LAT, summer ? U8 : U2), sun = a => b.map((v, k) => v + a * Math.exp(-Z[k] / 28));
     let a = 0; if (summer) { const want = lerp(lat, LAT, T8); a = want - b[0]; for (let n = 0; n < 12; n++)a += want - mix(sun(a), 9 * u ** 3)[1][0] }
     const [h, t] = mix(sun(a), 9 * (u * wind) ** 3), deep = f0(1500), stop = deep + .15 * (b[0] - deep);
-    /* 斜溫層底：終年的斜溫層，取水溫已降完八成五的深度；冬季不到 10°C 的海域只有夏天薄薄一層 */
-    const zb = b[0] >= 10 ? Math.min(1000, Z[Math.max(1, b.findIndex(v => v <= stop))]) : Math.max(h + 40, 28 * Math.log(Math.max(1.1, a / .5)));
+    /* 斜溫層底：終年的斜溫層，取水溫已降完八成五的深度。愈往北終年的斜溫層愈淺，冬季不到 10°C 的海域漸漸只剩夏天薄薄一層 */
+    const all = Math.min(1000, Z[Math.max(1, b.findIndex(v => v <= stop))]), thin = Math.max(h + 40, 28 * Math.log(Math.max(1.1, a / .5))), k = Math.min(1, Math.max(0, (b[0] - 5) / 6)), zb = Math.max(h + 40, thin + (all - thin) * k * k * (3 - 2 * k));
     return cache[key] = { h, t, u: u * wind, top: t[0], zb, layered: lerp(lat, LAT, summer ? T8 : BASE.map(r => r[0])) >= 10, seasonal: b[0] < 10 }
   };
   const metre = h => h < 60 ? Math.round(h / 5) * 5 : Math.round(h / 10) * 10;
@@ -321,7 +433,7 @@ SIM.saltlat = function (el, o) {
       if (w.layered) { let p = 0; [['混合層', 0, w.h], ['斜溫層', w.h, w.zb], ['深水層', w.zb, 1200]].forEach(([n, a, b]) => { p = Math.max(p + 17, y((a + b) / 2) + 5, T0 + 9); s += G.T(243, p, n, V('ink'), 13, 'middle', 1) }) } else s += G.T(243, y(600), '不分層', V('ink'), 13, 'middle', 1);
       /* 右：從赤道到北緯 70° */
       const P = Array.from({ length: 36 }, (_, i) => [i * 2, water(i * 2, summer, wind)]).filter(r => r[1].layered), last = P[P.length - 1][0];
-      const soft = P.map((r, i) => { const a = P.slice(Math.max(0, i - 3), i + 4).filter(v => v[1].seasonal === r[1].seasonal), k = Math.min(i, 3, P.length - 1 - i), c = a.length < 2 * k + 1 ? [r] : a; return c.reduce((m, v) => m + v[1].zb, 0) / c.length });      /* 深處用十度一格的典型值，畫線前略為平滑 */
+      const soft = P.map((r, i) => { const a = P.slice(Math.max(0, i - 2), i + 3), k = Math.min(i, 2, P.length - 1 - i), c = a.length < 2 * k + 1 ? [r] : a; return c.reduce((m, v) => m + v[1].zb, 0) / c.length });      /* 深處用十度一格的典型值，畫線前略為平滑 */
       const down = k => P.map((r, i) => [q(r[0]), y(k === 'zb' ? soft[i] : r[1].h)]);
       s += rect(L1, R1, 0, 1200, V('w3')) + G.P([[q(0), T0], ...down('zb'), [q(last), T0]], null, 0, null, V('w2'), null, 1) + G.P([[q(0), T0], ...down('h'), [q(last), T0]], null, 0, null, V('w1'), null, 1) + G.P(down('h'), V('ink2'), 1.1) + G.P(down('zb'), V('ink2'), 1.1);
       if (last < 50) s += G.T((q(last) + R1) / 2 + 1, y(620), '不分層', V('ink'), 12.5, 'middle', 0, V('w3'));
@@ -334,8 +446,8 @@ SIM.saltlat = function (el, o) {
       let m;
       if (!w.layered) m = '表面水溫不到 10°C，和深處差不多冷，看不出三層。';
       else if (wind > 1.05) m = `風比平常強，暖水被往下攪。混合層從約 ${no} 公尺變成 ${me} 公尺，表面反而變涼。`;
-      else if (wind < .95) m = `風比平常弱，攪拌不深。混合層從約 ${no} 公尺變成 ${me} 公尺，曬熱的水都留在表面。`;
-      else if (lat < 6) m = '赤道風弱，混合層薄。上面暖、下面冷，斜溫層整年都很明顯。';
+      else if (wind < .95) m = `風比平常弱，攪拌不深。混合層從約 ${no} 公尺變成 ${me} 公尺，暖水都留在表面。`;
+      else if (lat < 6) m = summer ? '赤道風弱、四季變化小，混合層的厚度整年差不多，斜溫層也一直很明顯。夏季的中緯度剛曬出一層又薄又暖的水，混合層才會暫時比這裡薄。' : '赤道風弱，混合層薄。上面暖、下面冷，斜溫層整年都很明顯。';
       else if (w.seasonal) m = '這裡冬天表面不到 10°C，夏天才曬出薄薄一層暖水。';
       else if (summer) m = ot > me * 1.5 ? `夏季表面又暖又輕，風也比較小，混合層比冬季（約 ${ot} 公尺）薄得多。` : '低緯度四季變化小，混合層的厚度也差不多。';
       else m = me > ot * 1.5 ? `冬季表面變冷變重，風又大，混合層比夏季（約 ${ot} 公尺）厚得多。` : '低緯度四季變化小，混合層的厚度也差不多。';
@@ -400,9 +512,9 @@ SIM.saltlat = function (el, o) {
    不考慮海水延遲、月球軌道傾斜與地形，所以時刻和真實港口不同。月球每天相對太陽走 360/29.53≒12.19°。 */
 SIM.tidespin = function (el, o) {
   const W = 360 / 29.53, K = .46, bump = (a, b) => (3 * Co(a - b) ** 2 - 1) / 2;
-  let t = o.t ?? 18, day = o.day ?? 8, E = (o.e ?? 90) - W * t / 24, hide = false;      /* E：當天 0 時月球在太陽東側幾度 */
+  let t = o.t ?? 18, day = o.day ?? 8, E = o.e ?? 90, fix = true, hide = false;      /* E：當天 0 時月球在太陽東側幾度；fix：按月相鈕時月球固定不動 */
   const { st, rd, ct } = shell(el), PH = [['朔', 0, 1], ['上弦', 90, 8], ['望', 180, 15], ['下弦', 270, 23]];
-  const e = x => E + W * x / 24, th = x => (x - 12) * 15, h = x => bump(th(x), e(x)) + K * bump(th(x), 0);
+  const e = x => E + (fix ? 0 : W * x / 24), th = x => (x - 12) * 15, h = x => bump(th(x), e(x)) + K * bump(th(x), 0);
   function peaks() { const r = []; for (let i = -7 * 60; i <= 31 * 60; i++) { const a = h((i - 1) / 60), b = h(i / 60), c = h((i + 1) / 60); if (b > a && b >= c) r.push([i / 60, 1]); else if (b < a && b <= c) r.push([i / 60, 0]) } return r }
   function state(pk) { const n = pk.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); return Math.abs(n[0] - t) < .3 ? (n[1] ? '滿潮' : '乾潮') : h(t + .01) > h(t) ? '漲潮' : '退潮' }
   function draw() {
@@ -433,10 +545,10 @@ SIM.tidespin = function (el, o) {
     rd.innerHTML = `<b>農曆${LUN[day]}（${phaseName(m)}）${hhmm(t)}：${now}</b>。${why}。<br>潮差是大潮時的 ${Math.round(amp * 100)}%，${kind[0].length > 2 ? '正在' : '是'}<b>${kind[0]}</b>：${kind[1]}。`;
   }
   const s1 = slider(ct, '當地時刻', 0, 24, .25, t, v => `${hName(v)} ${hhmm(v)}`, v => { t = v; draw() });
-  const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; E = (v - 1) * W; c.mark(null); draw() });
-  const go = i => { day = PH[i][2]; E = PH[i][1] - W * t / 24; s2.set(day); draw() };
+  const s2 = slider(ct, '農曆日期', 1, 30, 1, day, v => LUN[v] + '　' + phaseName((v - 1) * W + W / 2), v => { day = v; fix = false; E = (v - 1) * W; c.mark(null); draw() });
+  const go = i => { day = PH[i][2]; fix = true; E = PH[i][1]; s2.set(day); draw() };
   const c = chips(ct, PH.map((p, i) => [p[0], i]), go, '月相'); c.mark(o.e === undefined || o.e === 90 ? 1 : null);
-  const pb = playBtn(ct, dt => { t += dt * 3; if (t >= 24) { t -= 24; E += W; day = day % 30 + 1; if (day === 1) E = mod(E + 180, 360) - 180; s2.set(day); c.mark(null) } s1.set(t); draw() });
+  const pb = playBtn(ct, dt => { if (fix) { fix = false; E -= W * t / 24; c.mark(null) } t += dt * 3; if (t >= 24) { t -= 24; E += W; day = day % 30 + 1; if (day === 1) E = mod(E + 180, 360) - 180; s2.set(day); c.mark(null) } s1.set(t); draw() });
   /* 隨機出題 */
   const qz = document.createElement('div'); qz.className = 'quiz'; ct.append(qz); const ctl = [s1.el, s2.el, c.el, ct.querySelector('.play')];
   const btn = x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.textContent = x; b.onclick = start; qz.append(b) };

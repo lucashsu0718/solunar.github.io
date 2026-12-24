@@ -20,6 +20,6 @@ def home(n, total, book, chapters, link):
 <div class="say"><p class="big">水遇上日和月，就是潮。</p><p>月亮拉動海面，風推動洋流，冷和鹹讓海水下沉。學測地球科學第 4 章，{n} 節觀念、{total} 題練習，每個選項都有詳解。</p></div>
 {chapters}
 <div class="until"><p class="big"></p><div class="tides"></div><p class="now"></p></div>
-<div class="start"><p>近三年的學測，潮汐考了兩次（113、115），聖嬰和洋流考了一次（114）。時間不多，先練這兩塊。</p><a class="cta" href="#s17" data-go="17">先練聖嬰</a><a class="cta" href="#s9" data-go="9">先練潮汐</a><a class="cta two" id="resume" href="#s1" data-go="1" hidden></a><span id="total"></span></div>
+<div class="start"><p>近三年的學測，潮汐考了兩次（113、115），聖嬰和洋流考了一次（114）。時間不多，先練這兩塊。正常、聖嬰、反聖嬰三種年份，各地的天氣、氣壓、風向、海溫差在哪裡，{link("18", "第 18 節")}一個地方一個地方對照。</p><a class="cta" href="#s17" data-go="17">先練聖嬰</a><a class="cta" href="#s9" data-go="9">先練潮汐</a><a class="cta two" id="resume" href="#s1" data-go="1" hidden></a><span id="total"></span></div>
 {book}
 <footer class="foot"><p>作答紀錄只存在這台裝置，不會上傳。開過一次之後，沒有網路也能用。</p><p>「學測」題出自大考中心歷屆試題，附圖重繪；標「老師講義」的是上課講義裡的題目；「課本改編」「學測改編」「新編」的文字與圖表為自製。{link("D", "資料來源")}</p></footer></section>"""

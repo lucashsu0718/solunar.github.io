@@ -94,7 +94,7 @@ def f_scale():
     def bar(a, b, t, yy, c, an='middle', tx=None): x, u = X(a), X(b); u = max(u, x + 7); return f'<rect x="{n(x)}" y="{y - 10}" width="{n(u - x)}" height="10" fill="{c}"/>' + L((x + u) / 2, y - 12, (x + u) / 2, yy + 6, c, 1.2) + T(tx if tx else (x + u) / 2, yy, t, INK, 13.5, an, True)
     s += bar(1, 10, '風浪', 92, AXIS) + bar(10, 25, '湧浪', 58, BLUE) + bar(12.42 * 3600, 24.84 * 3600, '潮汐', 58, EQ) + bar(3 * d, 12 * d, '颱風', 92, INK2) + bar(60 * d, 250 * d, '表層洋流', 24, SUN) + bar(2 * yr, 7 * yr, '聖嬰', 58, WARM) + bar(1000 * yr, 2000 * yr, '溫鹽環流', 92, COLD, 'middle', 384)
     return svg(420, 158, s, '各種海洋與大氣現象的時間尺度，由短到長：風浪、湧浪、潮汐、颱風、表層洋流、聖嬰、溫鹽環流')
-F['en_scale'] = (f_scale, '時間尺度，橫軸每一格不是固定長度，愈往右放大愈多。波浪以秒計，溫鹽環流以千年計，相差幾十億倍。')
+F['en_scale'] = (f_scale, '時間尺度。橫軸每一格代表的時間不一樣長，愈往右愈長。波浪以秒計，溫鹽環流以千年計，相差十億倍以上。')
 
 # ------------------------------------------------------------------ 17 聖嬰
 def f_normal():
@@ -182,7 +182,7 @@ def f_taiwan():
     a = Geo('pacific', (103, 2, 157, 40), 0, 22, 206); s += a.draw(); x, y = a(133, 15); tw = a(121, 23.7)
     s += f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="40" ry="31" fill="{WARM}" fill-opacity=".25"/>' + PA(arc(x, y, 38, 100, -150), WARM, 2.4, None, 9) + PA([(x - 41, y + 14), (x - 45, y - 6), (tw[0] + 4, tw[1] + 12)], WARM, 2.8, None, 9)
     s += T(x + 2, y - 2, '高壓', INK, 13.5, 'middle', True, PAPER) + T(x + 2, y + 14, '（反氣旋）', INK, 12, 'middle', False, PAPER)
-    s += A(*a(116, 36), *a(119.6, 27.5), COLD, 2.2, '5 3', 9) + T(a(121, 34)[0], a(121, 34)[1], '東北季風變弱', INK, 12.5, 'start', True, PAPER) + C(*tw, 4.5, PATH, PAPER, 1.5) + T(tw[0] + 7, tw[1] + 3, '臺灣', INK, 12.5, 'start', True, PAPER)
+    s += A(*a(127.5, 32), *a(122.6, 26.8), COLD, 2.2, '5 3', 9) + T(a(121, 34)[0], a(121, 34)[1], '東北季風變弱', INK, 12.5, 'start', True, PAPER) + C(*tw, 4.5, PATH, PAPER, 1.5) + T(tw[0] + 7, tw[1] + 3, '臺灣', INK, 12.5, 'start', True, PAPER)
     s += T(103, 15, '冬天到春天', INK, 14, 'middle', True) + T(103, 22 + a.h + 18, '暖溼的偏南風變多', INK, 13)
     # 颱風季
     b = Geo('pacific', (108, 2, 186, 57), 214, 22, 206, a.h / 55 / (206 / 78)); s += b.draw(); p, q, tb = b(134, 19), b(157, 10), b(121, 23.7)
