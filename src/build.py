@@ -278,7 +278,7 @@ def main():
     if '--no-font' not in sys.argv: layout.headline_font(content + toc)
     page = layout.frame(content, toc, config.desc(n, len(qs)), url); (ROOT / 'index.html').write_text(page, 'utf8')
     # 離線要用的檔案：樣式與程式的網址帶版本號，內容變了才會重新下載
-    versioned = ('solunar.css', 'solunar-sans.woff2', 'solunar-tc.woff2', 'sims.js', 'solunar.js', 'app.js'); plain = ('moon.webp', 'earth.webp', 'icon.svg', 'licenses.txt')
+    versioned = ('solunar.css', 'solunar-sans.woff2', 'solunar-tc.woff2', 'sims.js', 'solunar.js', 'app.js'); plain = ('moon.webp', 'phases.webp', 'earth.webp', 'icon.svg', 'licenses.txt')
     files = ['./', *map(url, versioned), *(f'assets/{x}' for x in plain), 'manifest.webmanifest']
     sw = (SRC / 'sw.js').read_text('utf8'); stamp = hashlib.sha1((page + sw + ''.join(map(ver, plain))).encode()).hexdigest()[:10]
     (ROOT / 'sw.js').write_text(sw.replace('__VERSION__', stamp).replace('__FILES__', json.dumps(files)), 'utf8')

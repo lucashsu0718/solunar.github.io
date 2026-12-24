@@ -11,7 +11,7 @@ const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'te
 const serve = () => new Promise(ok => {
   const s = http.createServer((q, r) => {
     let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
-    fs.readFile(u.startsWith('/solunar/') ? path.join(ROOT, path.normalize(u.slice(6))) : '', (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[u.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : d) });
+    fs.readFile(u.startsWith('/solunar/') ? path.join(ROOT, path.normalize(u.slice(8))) : '', (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[u.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : d) });
   }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/solunar/`, close: () => new Promise(k => { s.close(k); s.closeAllConnections() }) }));
 });
 
@@ -72,7 +72,7 @@ const LIB = () => {
   /* 一層一層把顏色疊上去，讀出最後看到的顏色 */
   const paint = (layers, a = 1) => { const k = layers.join() + a; if (!done.has(k)) { layers.forEach((c, i) => { g.globalAlpha = i === layers.length - 1 ? a : 1; g.fillStyle = c; g.fillRect(0, 0, 1, 1) }); g.globalAlpha = 1; done.set(k, [...g.getImageData(0, 0, 1, 1).data]) } return done.get(k) };
   const lum = c => { const [r, G, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * G + .0722 * b }, ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
-  const COLOR = /rgba?\([^)]*\)|color\([^)]*\)/g, clear = c => /, 0\)|\/ 0\)|^transparent$/.test(c);
+  const COLOR = /rgba?\([^)]*\)|color\([^)]*\)/g, clear = c => /^rgba\(.*, 0\)$|\/ 0\)$|^transparent$/.test(c);
   /* 一個元素背後的底色。漸層取每一個色標，各算一次 */
   function behind(e, own) {
     let st = [own ? [own] : []]; const full = c => c && /^rgb\(/.test(c);
@@ -139,7 +139,7 @@ const GROUPS = {
           K.answer(q, 'right'); if (!q.classList.contains('right') || rec()?.r !== 1) no('答對沒有判對');
           /* 進度：目錄、目次、這一節的開頭、最下面的成績 */
           const k = i + 1, N = Q.length, now = [$(`.toc .pg[data-n="${id}"]`).textContent, $(`.lv[data-n="${id}"]`).style.getPropertyValue('--f'), $('.art small', S).textContent.replace(/\s/g, ''), $('.score', S).textContent].join('｜');
-          const want = [`${k}/${N}`, (k / N).toFixed(3), k < N ? `做了${k}/${N}題` : `${N}題全部做完`, `這一節做了 ${k} 題，答對 ${k} 題。`].join('｜'); if (now !== want) count.push(`${q.id.slice(1)} 應為 ${want}，實際 ${now}`);
+          const want = [`${k}/${N}`, (k / N).toFixed(3), k < N ? `做了${k}/${N}題` : `${N}題做完，月圓了`, `這一節做了 ${k} 題，答對 ${k} 題。`].join('｜'); if (now !== want) count.push(`${q.id.slice(1)} 應為 ${want}，實際 ${now}`);
         });
       }
       return { n, type, bad, count, claim: +$('meta[name=description]').content.match(/(\d+) 題/)[1], total: $('#total').textContent, saved: Object.keys(K.log().q).length };
@@ -170,10 +170,10 @@ const GROUPS = {
 
   async nav(t) {
     const p = await open('#s9'), at = async (s, y) => [await cur(p), await top(p), s, y].join(); t.ok('網址 #s9 直接打開第 9 節', await cur(p) === '9' && await top(p) === 0, await at());
-    for (const q of ['18-1', '2-18']) { await p.goto('about:blank'); await p.goto(site.url + '?only=none#q' + q); await wait(120); const r = await p.evaluate(q => { const e = document.getElementById('q' + q); return [K.cur(), K.seen(e), Math.round(e.getBoundingClientRect().top)] }, q); t.ok(`網址 #q${q} 直接打開那一題`, r[0] === q.split('-')[0] && r[1] && r[2] > 40 && r[2] < 200, r.join()) }
+    for (const q of ['18-1', '16-12']) { await p.goto('about:blank'); await p.goto(site.url + '?only=none#q' + q); await wait(120); const r = await p.evaluate(q => { const e = document.getElementById('q' + q); return [K.cur(), K.seen(e), Math.round(e.getBoundingClientRect().top)] }, q); t.ok(`網址 #q${q} 直接打開那一題`, r[0] === q.split('-')[0] && r[1] && r[2] > 40 && r[2] < 200, r.join()) }
     await p.goto('about:blank'); await p.goto(site.url + '?only=none#s99'); t.ok('不存在的節會回到首頁', await cur(p) === '0');
     /* 前後節：從第 1 節一路按到錯題本，再一路按回首頁 */
-    const seq = await p.evaluate(() => { const all = K.ids(), a = [], b = []; K.go('1'); for (let i = 0; i < 40 && K.cur() !== 'W'; i++) { a.push(K.cur()); K.$('.on .pn .nx').click() } a.push(K.cur()); K.go('D'); for (let i = 0; i < 40 && K.cur() !== '0'; i++) { b.push(K.cur()); K.$('.on .pn a').click() } return [all.slice(1).join(), a.join(), b.reverse().join() + ',W'] }); t.ok('上一節、下一節把每一節都串起來', seq[0] === seq[1] && seq[0] === seq[2], seq.join(' ／ '));
+    const seq = await p.evaluate(() => { const all = K.ids(), a = [], b = []; K.go('1'); for (let i = 0; i < 40 && K.cur() !== 'W'; i++) { a.push(K.cur()); K.$('.on .pn .nx').click() } a.push(K.cur()); K.go('C'); for (let i = 0; i < 40 && K.cur() !== '0'; i++) { b.push(K.cur()); K.$('.on .pn a').click() } return [all.slice(1).join(), a.join(), b.reverse().join() + ',W'] }); t.ok('上一節、下一節把每一節都串起來', seq[0] === seq[1] && seq[0] === seq[2], seq.join(' ／ '));
     /* 像平常一樣從首頁點進一節，再往下捲。瀏覽器第一次「上一頁」的行為和之後不同，所以每次都重新載入 */
     const read = async (id, y) => { await p.goto('about:blank'); await p.goto(site.url + '?only=none'); await p.evaluate(([id, y]) => { K.$(`.idx a[data-go="${id}"]`).click(); scrollTo(0, y) }, [id, y]); await wait(60); return top(p) }, near = async y => Math.abs(await top(p) - y) < 3;
     const y3 = await read('3', 1e6); await p.click('.on .pn .nx'); const n = [await cur(p), await top(p)]; await p.goBack(); await wait(120); t.ok('換節從最上面開始，按上一頁回到原來捲到的地方', n.join() === '4,0' && await cur(p) === '3' && y3 > 2000 && await near(y3), [n, await cur(p), y3, await top(p)].join('／'));
@@ -197,14 +197,14 @@ const GROUPS = {
 
   async search(t) {
     const p = await open('#s5'); await p.click('#btnToc'); const type = async v => { await p.fill('#find', v); return p.evaluate(() => [K.$$('#hits button').length, K.$('#hits').hidden ? '' : K.$('#hits p').textContent, K.$('#tocList').hidden]) };
-    const h = await type('沃克環流'), list = await p.$$eval('#hits button', b => b.map(x => x.textContent)); t.ok('搜尋「沃克環流」找得到', h[0] > 0 && h[2] && list.every(x => x.includes('沃克環流')), h.join());
+    const h = await type('北極星'), list = await p.$$eval('#hits button', b => b.map(x => x.textContent)); t.ok('搜尋「北極星」找得到', h[0] > 0 && h[2] && list.every(x => x.includes('北極星')), h.join());
     /* 每一筆結果都點一次：要跳到那個地方、看得見、有標出來 */
-    const bad = await p.evaluate(async () => { const o = [], tick = () => new Promise(r => requestAnimationFrame(() => r())); let n = 0; for (const w of ['沃克環流', '湧升流']) for (let i = 0; ; i++) { if (K.$('#toc').hidden) K.$('#btnToc').click(); const f = K.$('#find'); f.value = w; f.dispatchEvent(new Event('input')); const b = K.$$('#hits button')[i]; if (!b) break; const name = b.textContent.slice(0, 24); n++; b.click(); await tick(); const e = K.$('.on .found'), r = e?.getBoundingClientRect(); if (!e || !K.seen(e) || r.top < 48 || r.top > innerHeight - 40 || !e.textContent.includes(w)) o.push(name); if (!K.$('#toc').hidden) o.push('抽屜沒關'); e?.classList.remove('found') } K.$('#tocX').click(); return { n, o } }); t.ok(`${bad.n} 筆結果都跳得到，並且標出來`, !bad.o.length, few(bad.o)); await wait(80);
-    await p.click('#btnToc'); const a = await type('ctd'), b = await type('ＣＴＤ '); t.ok('大小寫、全形半形、空白都不影響', a[0] > 0 && a[0] === b[0], `${a[0]}／${b[0]}`);
+    const bad = await p.evaluate(async () => { const o = [], tick = () => new Promise(r => requestAnimationFrame(() => r())); let n = 0; for (const w of ['北極星', '視星等']) for (let i = 0; ; i++) { if (K.$('#toc').hidden) K.$('#btnToc').click(); const f = K.$('#find'); f.value = w; f.dispatchEvent(new Event('input')); const b = K.$$('#hits button')[i]; if (!b) break; const name = b.textContent.slice(0, 24); n++; b.click(); await tick(); const e = K.$('.on .found'), r = e?.getBoundingClientRect(); if (!e || !K.seen(e) || r.top < 48 || r.top > innerHeight - 40 || !e.textContent.includes(w)) o.push(name); if (!K.$('#toc').hidden) o.push('抽屜沒關'); e?.classList.remove('found') } K.$('#tocX').click(); return { n, o } }); t.ok(`${bad.n} 筆結果都跳得到，並且標出來`, !bad.o.length, few(bad.o)); await wait(80);
+    await p.click('#btnToc'); const a = await type('au'), b = await type('ＡＵ '); t.ok('大小寫、全形半形、空白都不影響', a[0] > 0 && a[0] === b[0], `${a[0]}／${b[0]}`);
     const none = await type('量子糾纏'); t.ok('找不到時有說明', none[0] === 0 && /找不到/.test(none[1]), none[1]);
-    const ime = await type('沃克ㄏㄨㄢˊ'); t.ok('注音還沒選字時，先用已經選好的字找', ime[0] > 0, ime[1]);
+    const ime = await type('北極ㄒㄧㄥ'); t.ok('注音還沒選字時，先用已經選好的字找', ime[0] > 0, ime[1]);
     await p.focus('#find'); await p.keyboard.press('Escape'); const c = [await p.inputValue('#find'), await p.evaluate(() => K.$('#hits').hidden && !K.$('#tocList').hidden), await drawer(p)].join(); await p.keyboard.press('Escape'); await wait(80); t.ok('Escape 先清掉搜尋，再關抽屜', c === ',true,true' && !await drawer(p), c);
-    await p.click('#btnToc'); await type('湧升流'); await p.click('#tocX'); await wait(80); await p.click('#btnToc'); t.ok('重新打開抽屜時搜尋是空的', await p.inputValue('#find') === ''); return p;
+    await p.click('#btnToc'); await type('視星等'); await p.click('#tocX'); await wait(80); await p.click('#btnToc'); t.ok('重新打開抽屜時搜尋是空的', await p.inputValue('#find') === ''); return p;
   },
 
   async theme(t) {
@@ -222,9 +222,9 @@ const GROUPS = {
       const bad = [], A = K.$$('[data-go]'); A.forEach(a => { const { go, q } = a.dataset; if (!K.sec(go)) bad.push('沒有這一節 ' + go); if (q && !K.sec(go)?.contains(document.getElementById('q' + q))) bad.push('沒有這一題 ' + q); if (a.id !== 'barGo' && a.id !== 'resume' && a.getAttribute('href') !== (q ? '#q' + q : '#s' + go)) bad.push(`${K.brief(a)} 的 href 和 data-go 不同`) });
       K.$$('[data-to]').forEach(a => { if (!document.getElementById(a.dataset.to)) bad.push('首頁沒有這一段 ' + a.dataset.to) }); K.$$('a:not([data-go])').forEach(a => { const h = a.getAttribute('href') || ''; if (!/^https:\/\//.test(h)) bad.push('奇怪的連結 ' + h); if (a.target && !/noopener/.test(a.rel)) bad.push('少了 noopener ' + h) }); return { n: A.length, bad: K.uniq(bad) };
     }); t.ok(`${r.n} 個站內連結都有目標`, !r.bad.length, few(r.bad));
-    const c = await p.evaluate(() => { K.go('B'); const i = K.$$('#sB .chk-list input'); [0, 3, 5].forEach(k => i[k].click()); i[3].click(); return i.length }); await p.reload(); const k = await p.evaluate(() => K.$$('#sB .chk-list input').map((x, i) => x.checked ? i : -1).filter(i => i >= 0).join()); t.ok(`檢核表 ${c} 項，打勾會記住`, k === '0,5', k);
-    await p.evaluate(() => K.go('D')); await p.click('.lic summary'); await p.waitForFunction(() => K.$('.lic pre').textContent.length > 1000, null, { timeout: 5000 }).catch(() => { }); t.ok('授權全文打得開', (await p.textContent('.lic pre')).length > 1000);
-    const tq = await p.evaluate(() => { K.go('A'); const a = K.$('#sA .tq'); a.click(); return [K.cur(), a.dataset.go, K.seen(document.getElementById('q' + a.dataset.q))].join() }); t.ok('老師強調總整理的題號連到那一題', /^(\w+),\1,true$/.test(tq), tq); return p;
+    const c = await p.evaluate(() => { K.go('A'); const i = K.$$('#sA .chk-list input'); [0, 3, 5].forEach(k => i[k].click()); i[3].click(); return i.length }); await p.reload(); const k = await p.evaluate(() => K.$$('#sA .chk-list input').map((x, i) => x.checked ? i : -1).filter(i => i >= 0).join()); t.ok(`檢核表 ${c} 項，打勾會記住`, k === '0,5', k);
+    await p.evaluate(() => K.go('C')); await p.click('.lic summary'); await p.waitForFunction(() => K.$('.lic pre').textContent.length > 1000, null, { timeout: 5000 }).catch(() => { }); t.ok('授權全文打得開', (await p.textContent('.lic pre')).length > 1000);
+    return p;
   },
 
   async nojs(t) {
@@ -235,30 +235,30 @@ const GROUPS = {
     t.ok(`關掉 JavaScript：${r.n} 節全部攤開`, !r.sec.length && r.msg, r.sec.join()); t.ok('關掉 JavaScript：答案和說明都看得到', !r.why && !r.ans, `${r.why} 段說明、${r.ans} 個答案看不到`); t.ok(`關掉 JavaScript：${r.sims} 個模擬器都有第一張圖`, !r.sim.length, r.sim.join()); t.ok('關掉 JavaScript：首頁的字都在', !r.home.length, few(r.home)); t.ok('關掉 JavaScript：沒有按了沒反應的按鈕、沒有左右溢出', !r.dead.length && !r.over.length, few([...r.dead, ...r.over])); return p;
   },
 
-  /* 下載回來直接點兩下打開（file://）：瀏覽器不讓 WebGL 讀圖片，首頁改用定格的圖，聖嬰的圖要跟著字幕換。字型載不進來不算錯，會用系統字型 */
+  /* 下載回來直接點兩下打開（file://）：瀏覽器不讓 WebGL 讀圖片，要用圖片的場景改用定格的圖，其他場景照常動。字型載不進來不算錯，會用系統字型 */
   async disk(t) {
-    const p = await open('', { url: 'file://' + path.join(ROOT, 'index.html'), q: '' }), year = () => p.evaluate(() => K.$('[data-e=year]').textContent), told = () => p.evaluate(() => K.$('.enso-still svg').getAttribute('aria-label').split('的')[0]), got = [];
-    for (const [at, want] of [[.3, '正常年'], [.62, '聖嬰年'], [.86, '反聖嬰年']]) {
-      await p.evaluate(f => { const e = K.$('.enso'); scrollTo({ top: scrollY + e.getBoundingClientRect().top + (e.offsetHeight - innerHeight) * f, behavior: 'instant' }) }, at);
-      for (let i = 0; i < 40 && await year() !== want; i++) await wait(50); got.push(await year() + await told());
+    const p = await open('', { url: 'file://' + path.join(ROOT, 'index.html'), q: '' }), n = await p.evaluate(() => K.$$('.scene').length), seen = [], bad = [];
+    for (let i = 0; i < n; i++) {
+      await p.evaluate(i => { const e = K.$$('.scene')[i]; scrollTo({ top: scrollY + e.getBoundingClientRect().top + (i ? (e.offsetHeight - innerHeight) * .43 : 0), behavior: 'instant' }) }, i); await wait(500);      /* 場景捲到附近才會啟動 */
+      const r = await p.evaluate(i => { const e = K.$$('.scene')[i], on = x => x && K.seen(x) && +getComputedStyle(x).opacity > .1; return { name: e.className.replace(/scene|dark|no-gl| /g, ''), still: e.matches('.no-gl') && on(K.$('.still', e)), live: !e.matches('.no-gl') && on(K.$('canvas', e)), text: K.$$('.beat,.copy', e).some(on) } }, i);
+      seen.push(r.name + (r.still ? '定格' : '會動')); if (r.still === r.live || !r.text) bad.push(JSON.stringify(r));
     }
-    const n = await p.evaluate(() => K.$$('.scene:has(canvas)').length), r = { n, gl: 0 }; for (let i = 0; i < n; i++) if (!await p.waitForFunction(i => { const e = K.$$('.scene:has(canvas)')[i]; scrollTo({ top: scrollY + e.getBoundingClientRect().top + 9, behavior: 'instant' }); return e.matches('.no-gl') && K.seen(K.$('.still', e)) }, i, { timeout: 3000 }).catch(() => 0)) r.gl++;      /* 場景捲到附近才會啟動 */
-    t.ok(`從電腦直接打開：${r.n} 個場景換成定格的圖`, r.n > 0 && !r.gl, `${r.gl} 個沒換`);
-    t.ok('從電腦直接打開：聖嬰的圖跟著字幕換', got.join() === '正常年正常年,聖嬰年聖嬰年,反聖嬰年反聖嬰年', got.join()); t.ok('從電腦直接打開：可以作答', await p.evaluate(() => { K.go('1'); const q = K.$('#s1 .q'); K.answer(q, 'right'); return q.classList.contains('done') }));
+    t.ok(`從電腦直接打開：${n} 個場景都有畫面和字（${seen.join('、')}）`, n > 0 && !bad.length, few(bad));
+    t.ok('從電腦直接打開：可以作答', await p.evaluate(() => { K.go('1'); const q = K.$('#s1 .q'); K.answer(q, 'right'); return q.classList.contains('done') }));
     p.errs = p.errs.filter(e => !/font|ERR_FAILED/.test(e)); return p;
   },
 
   async offline(t) {
     const s = await serve(), p = await open('', { url: s.url, serviceWorkers: 'allow', q: 'assets/licenses.txt' });
     /* 同一個網域還有別的網站：先放兩個別人的快取，和一個自己的舊版本 */
-    await p.evaluate(async () => { for (const n of ['solunar-1', 'other', 'solunar-old']) await (await caches.open(n)).put('x', new Response('1')) });
+    await p.evaluate(async () => { for (const n of ['tides-1', 'other', 'solunar-old']) await (await caches.open(n)).put('x', new Response('1')) });
     await p.goto(s.url + '?only=none'); for (let i = 0; i < 100 && !await p.evaluate(async () => !!navigator.serviceWorker.controller && !(await caches.keys()).includes('solunar-old')); i++) await wait(100);
-    const k = await p.evaluate(() => caches.keys()); t.ok('快取只清自己的舊版本，不動別的網站', k.includes('solunar-1') && k.includes('other') && !k.includes('solunar-old') && k.filter(n => n.startsWith('solunar-')).length === 1 && k.length === 3, k.join());
-    const miss = await p.evaluate(async () => { const c = await caches.open((await caches.keys()).find(n => n.startsWith('solunar-'))), have = (await c.keys()).map(r => new URL(r.url).pathname.split('/').pop()), src = [document.documentElement.outerHTML, ...await Promise.all(K.$$('script[src],link[rel=stylesheet]').map(e => fetch(e.src || e.href).then(r => r.text())))].join(); return K.uniq([...src.matchAll(/(?:asset\(['"]|assets\/)([\w-]+\.(?:webp|png|jpg|svg|woff2|js|css|txt|mp4))/g)].map(m => m[1])).filter(n => !have.includes(n) && !/^(icon-|share)/.test(n)) }); t.ok('頁面用到的檔案都在離線清單裡', !miss.length, miss.join());
+    const k = await p.evaluate(() => caches.keys()); t.ok('快取只清自己的舊版本，不動別的網站', k.includes('tides-1') && k.includes('other') && !k.includes('solunar-old') && k.filter(n => n.startsWith('solunar-')).length === 1 && k.length === 3, k.join());
+    const miss = await p.evaluate(async () => { const c = await caches.open((await caches.keys()).find(n => n.startsWith('solunar-'))), have = (await c.keys()).map(r => new URL(r.url).pathname.split('/').pop()), src = [document.documentElement.outerHTML, ...await Promise.all(K.$$('script[src],link[rel=stylesheet]').map(e => fetch(e.src || e.href).then(r => r.text())))].join(); return K.uniq([...src.matchAll(/(?:asset\(['"]|assets\/|url\()([\w-]+\.(?:webp|png|jpg|svg|woff2|js|css|txt|mp4))/g)].map(m => m[1])).filter(n => !have.includes(n) && !/^(icon-|share)/.test(n)) }); t.ok('頁面用到的檔案都在離線清單裡', !miss.length, miss.join());
     await s.close(); p.errs.length = 0; const go = async h => { await p.goto('about:blank'); await p.goto(s.url + h); await wait(150); return cur(p) };
     const a = [await go('?only=none'), await go('?only=none#s9'), await go('?only=none#q18-1'), await go('index.html#sC')].join(); t.ok('斷線後打得開首頁、第 9 節、某一題', a === '0,9,18,C', a);
-    const m = await p.evaluate(async () => { const pic = n => { const i = new Image(); i.src = 'assets/' + n; return i.decode().then(() => i.naturalWidth > 0, () => false) }, font = async f => (await document.fonts.load(f, '潮T')).some(x => x.status === 'loaded'); K.go('17'); const sim = !!K.$('#s17 .sim .stage svg') && !!K.$('#s17 .sim .ctl'); return { 字型: await font('700 16px "Solunar Sans"') && await font('700 16px "Solunar TC"'), 月球: await pic('moon.webp'), 地球: await pic('earth.webp') && await pic('earth-h.webp'), 樣式: getComputedStyle(K.$('.bar')).position === 'fixed', 模擬器: sim } }); t.ok('斷線後字型、月球、地球、樣式、模擬器都在', Object.values(m).every(Boolean), JSON.stringify(m));
-    await p.evaluate(() => { K.go('D'); K.$('.lic summary').click() }); await wait(300); t.ok('斷線後授權全文打得開', (await p.textContent('.lic pre')).length > 1000); await p.reload(); t.ok('斷線後重新整理也行', await cur(p) === 'D'); return p;
+    const m = await p.evaluate(async () => { const pic = n => { const i = new Image(); i.src = 'assets/' + n; return i.decode().then(() => i.naturalWidth > 0, () => false) }, font = async f => (await document.fonts.load(f, '月s')).some(x => x.status === 'loaded'); K.go('12'); const sim = !!K.$('#s12 .sim .stage svg') && !!K.$('#s12 .sim .ctl'); return { 字型: await font('700 16px "Solunar Sans"') && await font('700 16px "Solunar TC"'), 月球: await pic('moon.webp') && await pic('phases.webp'), 地球: await pic('earth.webp'), 樣式: getComputedStyle(K.$('.bar')).position === 'fixed', 模擬器: sim } }); t.ok('斷線後字型、月球、地球、樣式、模擬器都在', Object.values(m).every(Boolean), JSON.stringify(m));
+    await p.evaluate(() => { K.go('C'); K.$('.lic summary').click() }); await wait(300); t.ok('斷線後授權全文打得開', (await p.textContent('.lic pre')).length > 1000); await p.reload(); t.ok('斷線後重新整理也行', await cur(p) === 'C'); return p;
   },
 
   /* 每一節在四種寬度：答案全部攤開（對、錯、只看詳解各三分之一） */
@@ -266,7 +266,7 @@ const GROUPS = {
     const one = async w => {
       const p = await open('', { viewport: { width: w, height: w > 800 ? 900 : 844 }, hasTouch: w < 800 }), all = { over: [], table: [], cut: [], edge: [], small: [], lone: [], fig: [] };
       const add = r => Object.keys(r).forEach(k => all[k].push(...r[k])); for (const id of await p.evaluate(() => K.ids().slice(1))) add(await p.evaluate(([id, w]) => { const S = K.unfold(id), r = K.layout(S), n = id + ' '; r.fig = w === 390 ? K.$$('svg', S).flatMap(s => K.figure(s).map(x => (s.dataset.f || s.closest('.sim')?.dataset.sim) + ' ' + x)) : []; Object.keys(r).forEach(k => r[k] = r[k].map(x => '第 ' + n + x)); return r }, [id, w]));
-      add(await p.evaluate(() => K.layout(K.$('.bar')))); await p.click('#btnToc'); add(await p.evaluate(() => { K.still(); return K.layout(K.$('#toc')) })); await p.fill('#find', '海'); add(await p.evaluate(() => K.layout(K.$('#toc'))));
+      add(await p.evaluate(() => K.layout(K.$('.bar')))); await p.click('#btnToc'); add(await p.evaluate(() => { K.still(); return K.layout(K.$('#toc')) })); await p.fill('#find', '月'); add(await p.evaluate(() => K.layout(K.$('#toc'))));
       t.ok(`寬 ${w}：每一節和抽屜都沒有左右溢出`, !all.over.length, few(all.over)); t.ok(`寬 ${w}：沒有被切掉、貼到邊緣的字`, !all.cut.length && !all.edge.length, few([...all.cut, ...all.edge])); if (w < 800) t.ok(`寬 ${w}：按鈕和連結都夠大（44px）`, !all.small.length, few(all.small)); if (w < 400) t.ok(`寬 ${w}：標題最後一行不會只剩一個字`, !all.lone.length, few(all.lone));
       if (w === 390) t.ok('每一張圖的字都在畫布裡，沒有重疊', !all.fig.length, few(all.fig)); if (all.table.length) t.note(`寬 ${w} 要左右捲的表格：${few(all.table)}`); return p.errs;
     }; return { errs: (await Promise.all([360, 390, 768, 1440].map(one))).flat() };
@@ -278,9 +278,13 @@ const GROUPS = {
       const p = await open('', { q: '', viewport: { width: w, height: w > 800 ? 900 : w < 390 ? 640 : 844 }, hasTouch: w < 800 }), bad = await p.evaluate(async () => { const o = new Set(), tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 1.3) { scrollTo(0, y); await tick(); if (document.documentElement.scrollWidth > innerWidth) o.add('整頁寬 ' + document.documentElement.scrollWidth) } const r = K.layout(K.sec('0')); r.over.forEach(x => o.add(x)); if (innerWidth < 400) r.lone.forEach(x => o.add('標題剩一個字 ' + x)); return [...o] });
       t.ok(`首頁寬 ${w}：從頭捲到尾沒有左右溢出`, !bad.length, few(bad)); errs.push(...p.errs); await p.context().close();
     }; await one(360); await one(390); await one(768); await one(1440);
-    /* 今天的海：考前、考試當天、考完、離考試還很久，都要畫得出來 */
-    const p = await open(), out = []; for (const d of ['2026-12-24', '2027-01-21', '2027-01-22', '2027-01-25', '2026-07-01', '2028-02-29']) { await p.clock.setFixedTime(new Date(d + 'T10:00:00+08:00')); await p.reload(); const r = await p.evaluate(() => [K.$('.until .big').textContent, K.$$('.solunar li').length, /NaN|undefined/.test(K.$('.until').innerHTML), K.$('.until .now').textContent.slice(0, 9)]); if (!r[0] || r[1] < 1 || r[2] || !/農曆/.test(r[3])) out.push(d + ' ' + r.join()); else out.ok = (out.ok || []).concat(`${d.slice(2)} ${r[0]}`) }
-    t.ok('今天的海：不同日期都畫得出來', !out.length, few(out.length ? out : out.ok)); return { errs: [...errs, ...p.errs] };
+    /* 月曆：考前、考試當天、考完、離考試還很久，都要畫得出來；每一天都點一次 */
+    const p = await open(), out = [], ok = []; for (const d of ['2026-12-24', '2027-01-21', '2027-01-22', '2027-01-25', '2026-07-01', '2028-02-29']) {
+      await p.clock.setFixedTime(new Date(d + 'T10:00:00+08:00')); await p.reload();
+      const r = await p.evaluate(() => { const B = K.$$('.moons button'), bad = []; B.forEach(b => { b.click(); const t = K.$('.day-t').textContent; if (!/農曆/.test(t) || !/升起|落下/.test(t) || !/\d 月 \d/.test(K.$('.day-h').textContent) || !K.$('.day-c svg') || K.$$('.moons [aria-pressed=true]').length !== 1) bad.push(b.getAttribute('aria-label')) }); return { big: K.$('.until .big').textContent, n: B.length, today: K.$$('.moons .td').length, exam: K.$$('.moons .xm').length, bad, nan: /NaN|undefined/.test(K.$('.until').innerHTML) } });
+      (!r.big || r.n < 3 || r.today !== 1 || r.bad.length || r.nan || /學測/.test(r.big) !== r.exam > 0 ? out : ok).push(`${d.slice(2)} ${r.big}${r.n} 天${r.bad.join()}`);
+    }
+    t.ok('月曆：不同日期都畫得出來，每一天都點得開', !out.length, few(out)); return { errs: [...errs, ...p.errs] };
   },
 
   /* 模擬器：每個滑桿拉到兩端和中間，每個按鈕按一次，考考自己每個選項都答一次 */
@@ -296,7 +300,7 @@ const GROUPS = {
         /* 播放：畫面會動，再按一次會停。電腦忙的時候第一格會晚一點，最多等 2 秒 */
         const play = $('.play', E); if (play) { const a = pic(); play.click(); for (let i = 0; i < 40 && pic() === a; i++) await new Promise(r => setTimeout(r, 50)); if (pic() === a) dead.push('播放'); await look('播放中'); if (play.textContent === '暫停') play.click(); const c = pic(); await new Promise(r => setTimeout(r, 90)); if (pic() !== c) dead.push('暫停') }
         /* 考考自己 */
-        for (let i = 0; i < 4 && $('.go', E); i++) { $('.go', E).click(); const b = $$('.quiz .chips button', E); if (!b.length) { dead.push('考考自己'); break } await look('出題'); b[i % b.length].click(); if (!$('.quiz :is(.ok,.no)', E)) dead.push('考考自己沒有批改'); await look('批改') }
+        for (let i = 0; i < 4 && $('.go', E); i++) { $('.go', E).click(); const rows = $$('.quiz .chips', E); if (!rows.length) { dead.push('考考自己'); break } await look('出題'); rows.forEach(x => x.children[i % x.children.length].click()); if (!$('.quiz :is(.ok,.no)', E)) dead.push('考考自己沒有批改'); await look('批改') }
         return { n, bad: K.uniq(bad), dead: K.uniq(dead), dim };
       }, [id, name]); steps += r.n; bad.push(...r.bad.map(x => name + ' ' + x)); dead.push(...r.dead.map(x => name + ' ' + x)); Object.entries(r.dim).forEach(([k, v]) => dim[`${name} ${k} ${v}`] = 1);
     }
@@ -310,7 +314,7 @@ const GROUPS = {
         const r = await p.evaluate(async id => { const a = K.contrast((K.go(id), K.sec(id))), S = K.unfold(id), b = K.contrast(S), L = await Promise.all(K.$$('svg', S).filter(K.seen).map(async s => [(s.dataset.f || s.closest('.sim')?.dataset.sim) + ' ', await K.labels(s)])); return { n: b.n, m: L.reduce((x, y) => x + y[1].n, 0), low: { ...a.low, ...b.low, ...Object.assign({}, ...L.map(([f, x]) => Object.fromEntries(Object.entries(x.low).map(([k, v]) => [f + k, v])))) } } }, id);
         n += r.n; m += r.m; Object.entries(r.low).forEach(([k, v]) => { const key = k.replace(/「.*?」(?=::|$)/, x => k.includes(' ') ? x : ''); if (!(low[key]?.[0] <= v)) low[key] = [v, id, k] });
       }
-      await p.click('#btnToc'); for (const q of ['', '海', '量子糾纏']) { await p.fill('#find', q); await p.evaluate(() => K.still()); Object.entries((await p.evaluate(() => K.contrast(K.$('#toc')))).low).forEach(([k, v]) => low[k] = [v, '目錄', k]) } await p.click('#tocX'); Object.entries((await p.evaluate(() => K.contrast(K.$('.bar')))).low).forEach(([k, v]) => low[k] = [v, '導覽列', k]);
+      await p.click('#btnToc'); for (const q of ['', '月', '量子糾纏']) { await p.fill('#find', q); await p.evaluate(() => K.still()); Object.entries((await p.evaluate(() => K.contrast(K.$('#toc')))).low).forEach(([k, v]) => low[k] = [v, '目錄', k]) } await p.click('#tocX'); Object.entries((await p.evaluate(() => K.contrast(K.$('.bar')))).low).forEach(([k, v]) => low[k] = [v, '導覽列', k]);
       const L = Object.values(low).sort((a, b) => a[0] - b[0]); t.ok(`${theme === 'dark' ? '夜間' : '日間'}：${n} 段內文、${m} 個圖上的字都看得清楚（4.5:1，大字 3:1）`, !L.length, few(L.map(x => `${x[0].toFixed(2)} 第 ${x[1]} 節 ${x[2]}`), 8)); return p.errs;
     }; return { errs: (await Promise.all(['light', 'dark'].map(one))).flat() };
   },
