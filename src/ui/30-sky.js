@@ -157,10 +157,10 @@ void main(){
   const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), cap = Solunar.captions(el), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
   let G, gl, W, H;
   function measure() {
-    W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = wide ? 76 : 56, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
+    W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
-    G = { cx: W / 2, hy, bar, wide, zoom: .8, big: W >= 960 ? 1.25 : 1, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [read.offsetLeft, read.offsetTop + 10, read.offsetLeft + read.offsetWidth, read.offsetTop + read.offsetHeight - 10] };
+    G = { cx: W / 2, hy, bar, wide, zoom: .8, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [read.offsetLeft, read.offsetTop + 10, read.offsetLeft + read.offsetWidth, read.offsetTop + read.offsetHeight - 10] };
     el.style.setProperty('--sky-hy', hy + 'px');
   }
 
@@ -202,7 +202,7 @@ void main(){
     put(read, 0, 0, s.read);
     if (s.read) { const [b, i] = read.children, [x, y] = i.children; if (p < .6) { say(b, Math.round(s.lat) + '°'); say(x, '緯度'); say(y, s.lat > 80 ? '北極' : s.lat < 8 ? '赤道' : abs(s.lat - LAT) < 4 ? '臺北' : '\u00a0') } else { say(b, month(s.th) + '\u00a0月'); say(x, '每晚 9 點'); say(y, '面向南方') } }
     /* 方位：站在地平線上，離開畫面的就停在邊上 */
-    const way = ramp(p, .125, .155), edge = G.wide ? 40 : 26; [0, 90, 180, 270].forEach((a, i) => { const d = gap(a, s.az), x = G.cx + 2 * s.k * tan(clamp(d, -170, 170) * rad / 2); put(T['nesw'[i]], clamp(x, edge, W - edge), s.hy + (G.wide ? 36 : 25), way * (1 - ramp(abs(d), 110, 150))) });
+    const way = ramp(p, .125, .155), edge = G.wide ? 40 : 26; [0, 90, 180, 270].forEach((a, i) => { const d = gap(a, s.az), x = G.cx + 2 * s.k * tan(clamp(d, -170, 170) * rad / 2); put(T['nesw'[i]], clamp(x, edge, W - edge), s.hy + G.foot, way * (1 - ramp(abs(d), 110, 150))) });
     /* 四季的星座 */
     FIG.forEach((f, i) => {
       const o = s.lit[i], e = L['f' + i]; if (!show(e, o)) return put(T['f' + i], 0, 0, 0);

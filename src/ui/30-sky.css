@@ -35,12 +35,20 @@
 .sky-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
 .sky-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
 .sky-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--accent)}
-@media (min-width:60rem){
- .sky .beat{left:0;right:0;margin-inline:auto;max-width:72rem;padding-inline:var(--gut);text-align:center}      /* 寬螢幕：字幕排在人的正下方，標題一行 */
+/* 橫的畫面：字幕排在人的正下方，標題一行，天空才夠高 */
+@media (min-width:60rem),(min-width:35rem) and (max-height:30rem){
+ .sky .beat{left:0;right:0;margin-inline:auto;max-width:72rem;padding-inline:var(--gut);text-align:center}
  .sky-end ul{display:flex;justify-content:center;gap:0 2.4rem;max-width:none;margin-top:.9rem}.sky-end li{border:0}.sky-end a.more{align-items:center}.sky-end a.more i{width:auto;margin-right:.55em}.sky-end a.more::after{margin-left:.25em}
+}
+@media (min-width:60rem){
  .sky-read{left:max(var(--gut),50% - 38rem + var(--gut))}
  .sky-tags b{font-size:1rem}.sky-tags .sky-way{font-size:1.4rem}.sky-tags .sky-name{font-size:1.35rem}.sky-tags [data-t=turn] em{font-size:2.4rem}
  .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
+}
+@media (min-width:35rem) and (max-height:30rem){      /* 手機橫放 */
+ .sky .beat{bottom:.9rem}.sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
+ .sky-end ul{margin-top:.1rem;gap:0 1.6rem}.sky-end a.more{font-size:.9rem}
+ .sky-read b{font-size:2.6rem}.sky-read i{margin-bottom:.1em}
 }
 /* 沒有 JavaScript：先看星跡，字幕接在山脊下面 */
 .nojs .sky{--sky-hy:min(38rem,118vw)}.nojs .sky .pin{padding-top:0}.nojs .sky-still{position:relative}.nojs .sky .safe{position:relative;z-index:1;padding-top:1rem}.nojs .sky-hud,.nojs .sky-read,.nojs .sky-tags{display:none}
