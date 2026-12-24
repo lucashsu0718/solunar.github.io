@@ -5,7 +5,8 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  const store = res => { if (res.ok) { const copy = res.clone(); caches.open(NAME).then(c => c.put(r.mode === 'navigate' ? './' : r, copy)) } return res };
-  if (r.mode === 'navigate') e.respondWith(fetch(r).then(store).catch(() => caches.match('./')));
+  const key = r.mode === 'navigate' ? u.origin + u.pathname.replace(/index\.html$/, '') : r;      /* 每一章的網頁各存各的，不管網址後面帶什麼 */
+  const store = res => { if (res.ok) { const copy = res.clone(); caches.open(NAME).then(c => c.put(key, copy)) } return res };
+  if (r.mode === 'navigate') e.respondWith(fetch(r).then(store).catch(() => caches.match(key).then(hit => hit || caches.match('./'))));
   else e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(store)));
 });

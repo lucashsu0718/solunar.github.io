@@ -5,6 +5,8 @@
   /* 圖和模擬器 */
   --sun:#e8a33a; --day:#f4e2b8; --onday:#7a3b00; --path:#b52a12; --axis:#0b6b66; --ground:#5b6b41; --eq:#5d4a9c; --ecl:#855207; --blue:#2b5f8f;
   --dusk:#1b2225; --dusk2:#5a676b; --glow:#c4331a; --ok:#c4331a; --bad:#5a676b;
+  /* 海：主題色、淺中深的水、暖流與寒流、沙、陸地 */
+  --sea:#1c5a78; --w1:#cde4e8; --w2:#9cc6d0; --w3:#5b96a8; --warm:#d2571f; --cold:#2468a6; --sand:#dccb9f; --land:#b4bd95;
   /* 首頁的日與月，兩種配色都一樣 */
   --light:#e6edee; --night:#131a2b; --moon:#e9edf2;
 }
@@ -12,11 +14,13 @@
   --paper:#131a2b; --ink:#e6eaef; --ink2:#98a3b8; --rule:#36415a; --soft:#1b2439; --mark:#2a3654; --red:#ff7a5c;
   --sun:#f2b84b; --day:#5d5233; --onday:#ffeebc; --path:#ff7a5c; --axis:#6fd3c6; --ground:#a6b987; --eq:#b7a4f5; --ecl:#efbd62; --blue:#8dbcf0;
   --dusk:#e6eaef; --dusk2:#98a3b8; --ok:#ff8d72; --bad:#98a3b8;
+  --sea:#7cc3dd; --w1:#22404f; --w2:#1b3648; --w3:#14293b; --warm:#ff9b6b; --cold:#86b9f2; --sand:#8b7b56; --land:#596942;
 }}
 :root[data-theme=dark]{
   --paper:#131a2b; --ink:#e6eaef; --ink2:#98a3b8; --rule:#36415a; --soft:#1b2439; --mark:#2a3654; --red:#ff7a5c;
   --sun:#f2b84b; --day:#5d5233; --onday:#ffeebc; --path:#ff7a5c; --axis:#6fd3c6; --ground:#a6b987; --eq:#b7a4f5; --ecl:#efbd62; --blue:#8dbcf0;
   --dusk:#e6eaef; --dusk2:#98a3b8; --ok:#ff8d72; --bad:#98a3b8;
+  --sea:#7cc3dd; --w1:#22404f; --w2:#1b3648; --w3:#14293b; --warm:#ff9b6b; --cold:#86b9f2; --sand:#8b7b56; --land:#596942;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -316,3 +320,25 @@ table.many{font-size:.87rem}table.many th,table.many td{padding:.45rem .24rem}ta
  .op{min-height:0;padding:.1rem 0}.why{margin:.05rem 0 .3rem}.q{margin-bottom:.9rem;padding-bottom:.4rem}
  a{color:inherit;text-decoration:none}
 }
+
+/* ---- 章的切換：一章一個字 ---- */
+.chaps{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule)}
+.chaps a{display:flex;align-items:center;gap:.7rem;padding:.9rem .4rem .9rem var(--gut);text-decoration:none;white-space:normal;line-height:1.45;color:var(--ink2)}
+.chaps a+a{border-left:1px solid var(--rule);padding-left:1rem}
+.chaps b{font-weight:400;font-size:2.5rem;line-height:1}
+.chaps small{display:block;font-size:.84rem}
+.chaps [aria-current]{color:var(--ink);background:var(--soft)}.chaps [aria-current] small{color:var(--red)}
+.toc .chaps{margin:.9rem 0 .6rem}.toc .chaps a{padding:.55rem .3rem .55rem .5rem;gap:.5rem;font-size:.94rem}.toc .chaps b{font-size:1.8rem}
+/* 老師強調：和陷阱同一種籤條，換成深海的藍 */
+.teacher{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.1rem;grid-template-rows:auto 1fr;align-items:start}
+.teacher h3{display:contents;font-size:1.16rem}
+.teacher h3 b{grid-row:1/3;align-self:stretch;writing-mode:vertical-rl;background:#1c5a78;color:#fff;font-weight:400;font-size:1.02rem;padding:1rem .5rem;letter-spacing:.2em;line-height:1.4;min-height:8.5rem}
+.teacher h3 span{font-size:1.16rem;line-height:1.5;padding-top:.15rem}
+.teacher>:is(ul,p){grid-column:2}.teacher ul{list-style:none;padding:0}
+.teacher li{padding-bottom:.7rem;border-bottom:1px solid var(--rule);margin:0 0 .7rem}.teacher li:last-child{border:0;margin:0;padding:0}
+/* 老師強調總整理 */
+.ti{margin:0 0 2.6rem}.ti h3{font-size:1.2rem;border-bottom:1px solid var(--ink);padding-bottom:.4rem;margin-bottom:.8rem}.ti h3 a{text-decoration:none;white-space:normal}
+.ti h4{font-weight:400;margin:1.2rem 0 .2rem;color:var(--sea,var(--blue));font-size:1.06rem}
+.ti ul{margin:0;padding-left:1.2em}.ti li{margin:.35em 0;line-height:1.8}
+.tqs{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1.1rem 0 0}.tqs span{color:var(--ink2);font-size:.94rem;margin-right:.2rem}
+.tq{border:1px solid var(--rule);padding:.3rem .7rem;text-decoration:none;font-size:.94rem;line-height:1.6}.tq.ok{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tq.no{border-color:var(--red);color:var(--red)}
