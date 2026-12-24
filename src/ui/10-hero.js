@@ -77,7 +77,7 @@ void main(){
       new ResizeObserver(() => { geo = null; me.redraw() }).observe(pin); g.onload = () => me.redraw(); g.set({ K: STAR }).texture('moon', Solunar.asset('moon.webp'));
     },
     frame(p, t, dt) {
-      cap(p); copy.style.opacity = (1 - ramp(p, .24, .38)).toFixed(3); copy.style.visibility = p > .38 ? 'hidden' : 'visible'; word.style.setProperty('--hero-k', ramp(p, .16, .3).toFixed(3));
+      cap(p); copy.style.opacity = (1 - ramp(p, .27, .37)).toFixed(3); copy.style.visibility = p > .37 ? 'hidden' : 'visible'; word.style.setProperty('--hero-i', (1 - .78 * ramp(p, .13, .27)).toFixed(3)); word.style.setProperty('--hero-k', (ramp(p, .16, .27) - .8 * ramp(p, .28, .37)).toFixed(3));
       const bright = !night && p > .56; if (bright !== day) { day = bright; el.classList.toggle('dark', !bright); Solunar.bar(bright ? 'light' : 'dark') }
       if (!g) return; if (!geo) measure();
       const m = .003 + .19 * p + .55 * Math.max(0, p - .2) ** 2, wide = ramp(p, .27, .42);
