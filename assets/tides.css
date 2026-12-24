@@ -1,0 +1,198 @@
+/* Tides：第四章的樣式。這個檔是配色、字級、導覽列、按鈕，以及首頁每一段共用的版面；
+   首頁的每一段各有自己的檔（10-hero.css…），各節內頁在 9x-*.css。規則寫在 README.md。 */
+
+/* ---------- 配色：冷色的黑、白、銀、石墨，加一個潮水藍 ---------- */
+:root{color-scheme:light;
+ --bg:#fff;--bg2:#f3f5f7;--bg3:#e6eaee;--card:#fff;--fg:#0e1318;--fg2:#56616d;--fg3:#87919c;--line:rgba(14,19,24,.16);--hair:rgba(14,19,24,.08);
+ --tide:#0a66d6;--tide-s:#e7f1fd;--hot:#d9530a;--hot-s:#fdeee4;--cool:#0a66d6;--cool-s:#e7f1fd;--ok:#16824a;--ok-s:#e6f5ec;--bad:#cf2f2a;--bad-s:#fdecea;
+ --silver:linear-gradient(180deg,#0e1318 20%,#5d6976);--seaglow:linear-gradient(100deg,#0a66d6,#19a4d8);
+ --bar:rgba(255,255,255,.76);--shadow:0 1px 2px rgba(14,19,24,.05),0 12px 32px -12px rgba(14,19,24,.16);
+ /* 內頁的圖和模擬器（SVG、sims.js、sims4.js）用的顏色，名稱沿用全站的 */
+ --paper:#fff;--ink:#0e1318;--ink2:#56616d;--rule:#c9d1d9;--soft:#eef1f4;--mark:#dfe5ea;--red:#d64218;
+ --sun:#e8a33a;--day:#f6e7c1;--onday:#7a3b00;--path:#c63a17;--axis:#0b7a72;--ground:#5b6b41;--eq:#5d4a9c;--ecl:#855207;--blue:#1f5f9f;--dusk:#0e1318;--dusk2:#56616d;--glow:#d64218;
+ --sea:#17689c;--w1:#d6e8f5;--w2:#a9cfe8;--w3:#5f9fca;--warm:#d9530a;--cold:#1f6fc4;--sand:#e0cfa3;--land:#b9c29a;--light:#eef1f4;--night:#0b0e11;--moon:#e9edf2;
+ --sans:"Tides Sans","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+ --display:"Tides Sans","Tides TC","SF Pro Display",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+ --ease:cubic-bezier(.22,.61,.21,1);--gut:clamp(1.25rem,5vw,2.75rem);--r:1.5rem;--bar-h:3rem}
+:root[data-theme=dark],.dark{color-scheme:dark;
+ --bg:#000;--bg2:#0b0e11;--bg3:#161a1f;--card:#12161a;--fg:#f3f6f9;--fg2:#9ba6b2;--fg3:#6c7783;--line:rgba(235,242,250,.2);--hair:rgba(235,242,250,.1);
+ --tide:#56b2ff;--tide-s:#0d2740;--hot:#ff8a3c;--hot-s:#3a1c08;--cool:#56b2ff;--cool-s:#0d2740;--ok:#3ecf7c;--ok-s:#0c2a18;--bad:#ff6a5e;--bad-s:#3a1210;
+ --silver:linear-gradient(180deg,#fff 25%,#8e9aa7);--seaglow:linear-gradient(100deg,#8fdcff,#3d8bff);
+ --paper:#12161a;--ink:#f3f6f9;--ink2:#9ba6b2;--rule:#343c45;--soft:#1a2026;--mark:#28313a;--red:#ff7a5c;
+ --sun:#f2b84b;--day:#5d5233;--onday:#ffeebc;--path:#ff7a5c;--axis:#6fd3c6;--ground:#a6b987;--eq:#b7a4f5;--ecl:#efbd62;--blue:#8dbcf0;--dusk:#f3f6f9;--dusk2:#9ba6b2;--glow:#ff7a5c;
+ --sea:#7cc3ea;--w1:#1d3a52;--w2:#183248;--w3:#12283c;--warm:#ff9b6b;--cold:#86b9f2;--sand:#8b7b56;--land:#596942;
+ --bar:rgba(8,10,13,.72);--shadow:0 0 0 1px rgba(235,242,250,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+ --bg:#000;--bg2:#0b0e11;--bg3:#161a1f;--card:#12161a;--fg:#f3f6f9;--fg2:#9ba6b2;--fg3:#6c7783;--line:rgba(235,242,250,.2);--hair:rgba(235,242,250,.1);
+ --tide:#56b2ff;--tide-s:#0d2740;--hot:#ff8a3c;--hot-s:#3a1c08;--cool:#56b2ff;--cool-s:#0d2740;--ok:#3ecf7c;--ok-s:#0c2a18;--bad:#ff6a5e;--bad-s:#3a1210;
+ --silver:linear-gradient(180deg,#fff 25%,#8e9aa7);--seaglow:linear-gradient(100deg,#8fdcff,#3d8bff);
+ --paper:#12161a;--ink:#f3f6f9;--ink2:#9ba6b2;--rule:#343c45;--soft:#1a2026;--mark:#28313a;--red:#ff7a5c;
+ --sun:#f2b84b;--day:#5d5233;--onday:#ffeebc;--path:#ff7a5c;--axis:#6fd3c6;--ground:#a6b987;--eq:#b7a4f5;--ecl:#efbd62;--blue:#8dbcf0;--dusk:#f3f6f9;--dusk2:#9ba6b2;--glow:#ff7a5c;
+ --sea:#7cc3ea;--w1:#1d3a52;--w2:#183248;--w3:#12283c;--warm:#ff9b6b;--cold:#86b9f2;--sand:#8b7b56;--land:#596942;
+ --bar:rgba(8,10,13,.72);--shadow:0 0 0 1px rgba(235,242,250,.06)}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:4.5rem;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.7 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
+main{display:block;overflow-x:clip}
+main>section{display:none}main>section.on{display:block}
+img,svg,canvas{display:block;max-width:100%}
+a{color:var(--tide);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--tide);outline-offset:3px;border-radius:.35rem}
+::selection{background:color-mix(in srgb,var(--tide) 28%,transparent)}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- 字級。.d 是「標題的字」：中文用 Tides TC 的粗體，建置時只收這些字 ---------- */
+h1,h2,h3,h4,.d{font-family:var(--display);font-weight:700;letter-spacing:-.012em;word-break:keep-all;line-break:strict;text-wrap:balance;margin:0}
+.eyebrow{font:600 clamp(1.02rem,.9rem + .7vw,1.4rem)/1.3 var(--display);letter-spacing:0;color:var(--tide);margin:0 0 .7em}
+.h-xl{font-size:clamp(2.6rem,1.5rem + 5.6vw,5.6rem);line-height:1.08;letter-spacing:-.02em}
+.h-l{font-size:clamp(2.1rem,1.4rem + 3.4vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
+.h-m{font-size:clamp(1.45rem,1.2rem + 1.2vw,2rem);line-height:1.22}
+.lead{font:600 clamp(1.12rem,1rem + .62vw,1.5rem)/1.5 var(--sans);color:var(--fg2);margin:1.1em 0 0;text-wrap:pretty}
+.lead b,.lead strong{color:var(--fg);font-weight:600}
+.note{font-size:.82rem;line-height:1.6;color:var(--fg3)}
+.ink{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{background:var(--seaglow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case"}
+
+/* ---------- 按鈕 ---------- */
+.btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.4em;border:0;border-radius:99rem;background:var(--fg);color:var(--bg);font:600 1.0625rem/1.2 var(--sans);padding:.86em 1.5em;text-decoration:none;transition:transform .25s var(--ease),background-color .25s,opacity .25s;-webkit-tap-highlight-color:transparent}
+.btn:hover,.pill:hover{text-decoration:none;opacity:.86}.btn:active,.pill:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.blue{background:var(--tide);color:#fff}.dark .btn.blue,:root[data-theme=dark] .btn.blue{color:#00121f}
+.more{display:inline-flex;align-items:center;gap:.25em;font-weight:600;color:var(--tide)}
+.more::after{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-left:.1em;transition:translate .25s var(--ease)}
+.more:hover{text-decoration:none}.more:hover::after{translate:.2em 0}
+
+/* ---------- 導覽列：半透明，黏在上面 ---------- */
+.bar{position:fixed;inset:0 0 auto;z-index:50;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top);transition:background-color .4s,border-color .4s}
+.bar-in{height:var(--bar-h);display:flex;align-items:center;gap:.35rem;width:min(100%,78rem);margin:auto;padding:0 max(.9rem,env(safe-area-inset-right)) 0 max(var(--gut),env(safe-area-inset-left))}
+.brand{font:700 1.28rem/1 var(--display);letter-spacing:-.035em;color:var(--fg);padding:.5rem .3rem .5rem 0}
+.brand:hover{text-decoration:none}
+.now-at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:var(--fg2);padding-left:.55rem}
+.bar button{background:none;border:0;font-size:.82rem;color:var(--fg);opacity:.86;padding:.65rem .6rem;border-radius:.6rem}
+.bar button:hover{opacity:1}
+#btnTheme{font-size:0;width:2.4rem;height:2.4rem;padding:0;display:grid;place-items:center}
+#btnTheme::before{content:"";width:1.05rem;height:1.05rem;border-radius:50%;box-shadow:inset -.34rem -.2rem 0 0 currentColor;transform:rotate(-20deg)}
+:root[data-theme=dark] #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}}
+.bar .pill{font-size:.78rem;padding:.5em 1em;margin-left:.25rem}
+body:not(.at-home) #barGo{display:none}
+.read{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.read i{display:block;height:100%;background:var(--tide);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.at-home .read{display:none}
+/* 首頁的導覽列永遠是深色的，底下的畫面多半是夜裡的海 */
+.at-home .bar{--bar:rgba(8,10,13,.64);--fg:#f3f6f9;--fg2:#9ba6b2;--bg:#000;--hair:rgba(235,242,250,.1);--tide:#56b2ff;color:var(--fg)}
+
+/* ---------- 首頁共用：一段（band）、黏住的場景（scene）、字幕（beat）、進場（rise） ---------- */
+.home{background:var(--bg);color:var(--fg)}
+.wrap{width:min(100% - var(--gut)*2,61rem);margin-inline:auto}
+.wrap.w{width:min(100% - var(--gut)*2,76rem)}
+.band{position:relative;padding:clamp(5.5rem,4rem + 9vw,11rem) 0;background:var(--bg);color:var(--fg)}
+.band.alt{background:var(--bg2)}
+.band>.wrap>header{margin-bottom:clamp(2.5rem,6vw,4.5rem)}
+.scene{position:relative;height:var(--len,300vh);background:var(--bg);color:var(--fg)}
+.pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;contain:paint}
+.pin>canvas,.pin>.stage{position:absolute;inset:0;width:100%;height:100%}
+.pin>.safe{position:absolute;inset:0 0 auto;height:100vh;height:100svh;pointer-events:none}      /* 手機網址列收起來時畫面會變高；字放在一定看得到的這一塊 */
+.safe>*{pointer-events:auto}
+.beat{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(2.2rem,8vh,5.5rem);max-width:34rem;opacity:0;visibility:hidden;will-change:opacity,transform}
+.beat.top{bottom:auto;top:calc(var(--bar-h) + clamp(1.6rem,6vh,4rem))}
+.beat.mid{left:0;right:0;margin-inline:auto;text-align:center;padding-inline:var(--gut);max-width:46rem}
+.beat h2,.beat h3{font-size:clamp(2rem,1.3rem + 3.6vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
+.beat p{font:600 clamp(1.05rem,.98rem + .5vw,1.32rem)/1.5 var(--sans);color:var(--fg2);margin:.7em 0 0;text-wrap:pretty}
+.beat p b{color:var(--fg);font-weight:600}
+@media (min-width:60rem){.beat{left:max(var(--gut),50% - 38rem + var(--gut))}.beat.r{left:auto;right:max(var(--gut),50% - 38rem + var(--gut))}.beat.mid{left:0;right:0}}
+.still{display:none}.no-gl .still{display:block}.no-gl>.pin>canvas{display:none}
+.js .rise{opacity:0;transform:translate3d(0,2rem,0);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js .rise.in{opacity:1;transform:none}
+/* 沒有 JavaScript：場景不黏住，字幕一句一句排下來 */
+.nojs .scene{height:auto}.nojs .pin{position:relative;height:auto;min-height:60vh;padding:6rem 0 3rem}
+.nojs .pin>.safe{position:static;height:auto}.nojs .beat{position:static;opacity:1;visibility:visible;margin:2.2rem var(--gut)}
+.nojs .pin>canvas{display:none}.nojs .still{display:block}
+.nojs-msg{display:none;margin:0;padding:1rem var(--gut);background:var(--bg2);color:var(--fg2);font-size:.9rem}
+.nojs .nojs-msg{display:block}.nojs .bar button,.nojs #barGo{display:none}
+@media (prefers-reduced-motion:reduce){.js .rise{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media print{.bar,.toc,.shade,.home .scene canvas{display:none!important}}
+/* 開場：畫面由 10-hero.js 的著色器畫，這裡只排字 */
+.hero{--bg:#000;background:#000}
+.hero .copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(1rem,3.5vh,2.2rem)) var(--gut) calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));will-change:opacity}
+.hero .eyebrow{color:#aebccb;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero .base{margin-top:auto}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .btn{background:#fff;color:#05080b}
+.hero .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{bottom:auto;top:42%}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:cue 2.4s var(--ease) 2.5s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
+.hero .still{position:absolute;inset:0;background:radial-gradient(60vmax 60vmax at 62% 22%,#22364c 0,#0b1522 38%,#03070c 70%) top/100% 56% no-repeat,linear-gradient(#0c1a28,#010306) bottom/100% 44% no-repeat}
+.hero .still i{position:absolute;left:62%;top:22%;width:min(46vw,15rem);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:url(moon.webp) center/cover,#dfe6ee;box-shadow:0 0 5rem 1rem rgba(160,200,255,.22)}
+.hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .beat{display:none}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+/* 開場之後的一段話：往下滑，字一句一句亮起來 */
+.intro{padding-top:clamp(3rem,10vw,7rem)}
+.say{font-size:clamp(1.9rem,1.2rem + 3.6vw,3.9rem);line-height:1.24;letter-spacing:-.016em;margin:0;color:var(--fg);text-wrap:wrap}
+.say em{font-style:normal}
+.js .say span{color:#2c343c;transition:color .5s var(--ease)}
+.js .say span.on{color:var(--fg)}
+.js .say em span.on{color:transparent;background:var(--seaglow);-webkit-background-clip:text;background-clip:text}
+.nojs .say em{color:var(--tide)}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:clamp(1.6rem,6vw,5rem);margin:clamp(3.5rem,9vw,7rem) 0 1.6rem}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats dt{font-weight:600;font-size:clamp(.9rem,.82rem + .4vw,1.15rem);color:var(--fg2);margin-top:.5rem;max-width:7em;line-height:1.35}
+/* 目次：像規格表，一個單元一欄 */
+.idx-g{display:grid;gap:clamp(2.2rem,5vw,3.5rem) clamp(2rem,4vw,4rem)}
+@media (min-width:44rem){.idx-g{grid-template-columns:1fr 1fr}}
+@media (min-width:72rem){.idx-g{grid-template-columns:1fr 1fr 1fr}}
+.idx-u header{border-top:1px solid var(--fg);padding-top:.9rem;margin-bottom:.4rem}
+.idx-u header b{font:600 .82rem/1 var(--display);color:var(--fg3);letter-spacing:.04em}
+.idx-u h3{font-size:1.5rem;line-height:1.25;margin-top:.35rem}
+.idx-u header p{margin:.15rem 0 0;color:var(--fg2);font-size:.95rem}
+.idx-u ol{list-style:none;margin:0;padding:0}
+.idx-u li{border-top:1px solid var(--hair)}
+.idx-u a{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:center;gap:.2rem .5rem;padding:.78rem 0;color:var(--fg);min-height:3.2rem}
+.idx-u a:hover{text-decoration:none;color:var(--tide)}
+.idx-u .n{font:600 .82rem/1 var(--display);color:var(--fg3);font-variant-numeric:tabular-nums}
+.idx-u .t{font-weight:600;line-height:1.4;word-break:keep-all}
+.idx-u em{font-style:normal;font-weight:600;font-size:.7rem;color:var(--tide);border:1px solid currentColor;border-radius:99rem;padding:.08em .6em;margin-left:.5em;white-space:nowrap;vertical-align:.12em}
+.idx-u .wn{font-size:.82rem;color:var(--bad);font-weight:600}
+/* 進度：一小管水，做幾成漲幾成 */
+.lv{--f:0;display:block;width:.5rem;height:1.5rem;border-radius:99rem;background:linear-gradient(0deg,var(--tide) calc(var(--f)*100%),var(--bg3) 0);box-shadow:inset 0 0 0 1px var(--hair)}
+#total{display:block;font-size:.95rem;font-weight:500;margin-top:.5rem;color:var(--fg3)}
+/* 到學測那天的潮汐，和最下面的換章、說明 */
+.until .wrap>header{margin-bottom:clamp(1.5rem,4vw,2.5rem)}
+.tides{margin:0 calc(var(--gut)*-1) 1.4rem}
+.tides ol{list-style:none;margin:0;padding:0;position:relative;height:4.6rem}
+.tides li{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;white-space:nowrap;color:var(--fg)}
+.tides li b{display:block;font-weight:500;color:var(--fg3);font-variant-numeric:tabular-nums}
+.tides .ph{--k:0;display:block;width:1.5rem;height:1.5rem;margin:0 auto .35rem;border-radius:50%;background:#e9eef4}
+.tides .ph.k0{background:#1a2026;box-shadow:inset 0 0 0 1.5px #55616d}
+.tides .ph.k1{background:linear-gradient(90deg,#1a2026 50%,#e9eef4 0);box-shadow:inset 0 0 0 1.5px #55616d}
+.tides .ph.k3{background:linear-gradient(90deg,#e9eef4 50%,#1a2026 0);box-shadow:inset 0 0 0 1.5px #55616d}
+.tides svg{display:block;width:100%;height:clamp(9rem,26vw,15rem);overflow:visible}
+.tides .sea{fill:url(#tg)}.tides .ln{fill:none;stroke:#bfe4ff;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.tides .hot{fill:none;stroke:var(--hot);stroke-width:2.6;vector-effect:non-scaling-stroke}
+.tides p{display:flex;justify-content:space-between;margin:.5rem var(--gut) 0;font-size:.8rem;color:var(--fg3);font-variant-numeric:tabular-nums}
+.tides .xm{color:var(--hot);font-weight:600}
+.until .cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:2.2rem 0 0}
+.until .lead{max-width:34rem}
+.foot{padding:clamp(3rem,7vw,5rem) 0 calc(3rem + env(safe-area-inset-bottom));background:var(--bg2)}
+.foot .note{max-width:46rem;margin:1rem 0 0}
+.chaps{display:grid;gap:.7rem;margin:1rem 0 2rem}
+@media (min-width:40rem){.chaps{grid-template-columns:1fr 1fr}}
+.chaps a{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.25rem;border-radius:var(--r);background:var(--card);color:var(--fg);box-shadow:var(--shadow);transition:transform .3s var(--ease)}
+.chaps a:hover{text-decoration:none;transform:translateY(-2px)}
+.chaps b{font:700 2.2rem/1 var(--display);width:1.2em;text-align:center;color:var(--fg3)}
+.chaps a[aria-current] b{color:var(--tide)}
+.chaps span{display:flex;flex-direction:column;font-weight:600;line-height:1.35}
+.chaps small{font-size:.76rem;font-weight:500;color:var(--fg3)}
+/* 各節內頁（暫時的最小樣式，稍後換掉） */
+main>section:not(.home){padding:calc(var(--bar-h) + 2rem) var(--gut) 4rem;max-width:46rem;margin:auto}

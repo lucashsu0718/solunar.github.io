@@ -295,13 +295,14 @@ def chapters():
 
 def opener(i, unit, title, hook):
     """各節開頭：直排的篇名與一句話，左邊的月亮或水尺由 moon.js、tide.js 依進度畫"""
+    if hasattr(CH, 'opener'): return CH.opener(i, unit, title, hook)
     no = f'<span>第{CN[int(i)]}節</span>' if i.isdigit() else ''
     return f'<header class="open"><div class="art" aria-live="polite"></div><p class="run"><span>{unit}</span>{no}</p><h1>{title}</h1><p class="hook">{hook}</p></header>'
 
 def body(secs):
     seq = list(secs); done = {i: practice(S) for i, S in secs.items()}
     qs = [q for S in secs.values() for i in S['items'] for q in i['qs']]
-    n = sum(1 for i in secs if i.isdigit()); out = CH.home(n, len(qs), book(secs), chapters(), link)
+    n = sum(1 for i in secs if i.isdigit()); out = CH.home(n=n, total=len(qs), book=book(secs), chapters=chapters(), link=link, secs=secs, grouped=grouped(secs), label=label)
     name = lambda j: '回首頁' if j == '0' else '錯題本' if j == 'W' else secs[j]['h1']
     for k, (i, S) in enumerate(secs.items()):
         pv = seq[k - 1] if k else '0'; nx = seq[k + 1] if k + 1 < len(seq) else 'W'
@@ -314,8 +315,8 @@ def body(secs):
     return out, qs
 
 def ming_font(page):
-    """全站的明體只收用到的字，檔案才會小。出現新字時，拿完整字型重新挑一次"""
-    text = page + ''.join(p.read_text('utf8') for p in sorted(ASSETS.glob('*.js')))
+    """全站的明體只收用到的字，檔案才會小。出現新字時，拿完整字型重新挑一次。有自己字型的章（第四章）不算在內"""
+    text = page + ''.join((ASSETS / x).read_text('utf8') for x in dict.fromkeys(x for ch in CHAPTERS if not hasattr(ch, 'fonts') for x in (*ch.SCRIPTS, 'app.js')))
     need = {c for c in text if c > ' '}; seen = SRC / 'ming.chars'; old = set(seen.read_text('utf8')) if seen.exists() else set()
     if need <= old and (ASSETS / 'ming.woff2').exists(): return
     full = SRC / FONT.rsplit('/', 1)[1]
@@ -334,13 +335,14 @@ def render(ch, dump):
     global CH
     CH = ch; importlib.import_module(ch.FIGS); secs = load(); content, qs = body(secs)
     dump += [{k: q[k] for k in ('id', 'uid', 'src', 'typ', 'ans', 'core', 'ops', 'stem', 'notes')} | {'ch': ch.ID} for q in qs]
-    n = sum(1 for i in secs if i.isdigit()); title = f'solunar｜{ch.NAME}'; desc = ch.desc(n, len(qs))
+    n = sum(1 for i in secs if i.isdigit()); title = getattr(ch, 'TITLE', f'solunar｜{ch.NAME}'); desc = ch.desc(n, len(qs))
     count = '、'.join(f'{i}:{sum(len(x["qs"]) for x in S["items"])}' for i, S in secs.items() if S['items'])
     print(f'第 {ch.ID} 章：{n} 節，{len(qs)} 題（{count}）')
     return dict(ch=ch, content=content, toc=toc(secs), nav=chapters(), title=title, desc=desc)
 
 def frame(ch, content, toc, nav, title, desc):
     url = lambda name: f'{ch.BASE}assets/{name}?v={ver(name)}'
+    if hasattr(ch, 'frame'): return ch.frame(content=content, toc=toc, nav=nav, title=title, desc=desc, url=url, share=SHARE + ch.SHARE)   # 這一章有自己的外觀
     css = ''.join(f'\n<link rel="stylesheet" href="{url(x)}">' for x in ('style.css', *ch.STYLES))
     js = ''.join(f'<script defer src="{url(x)}"></script>\n' for x in ch.SCRIPTS)
     data = f' data-base="{ch.BASE}" data-key="{ch.KEY}"' if ch.BASE else ''
@@ -380,13 +382,17 @@ def frame(ch, content, toc, nav, title, desc):
 def main():
     for d, name in ((SRC / 'sims4', 'sims4.js'),):       # 第四章的模擬器按主題分檔，這裡接成一個
         (ASSETS / name).write_text(''.join(p.read_text('utf8').rstrip() + '\n' for p in sorted(d.glob('*.js'))), 'utf8')
+    for ch in CHAPTERS: getattr(ch, 'prepare', lambda: None)()          # 這一章自己的樣式與程式先接好
     dump = []; pages = [render(ch, dump) for ch in CHAPTERS]
     uids = [q['uid'] for q in dump]; assert len(set(uids)) == len(uids), '不同章有兩題內容完全相同'
-    if '--no-font' not in sys.argv: ming_font(''.join(p[k] for p in pages for k in ('content', 'toc', 'nav', 'title', 'desc')) + '目錄首頁關閉搜尋觀念，例如夜間日間')
+    if '--no-font' not in sys.argv:
+        ming_font(''.join(p[k] for p in pages if not hasattr(p['ch'], 'fonts') for k in ('content', 'toc', 'nav', 'title', 'desc')) + '目錄首頁關閉搜尋觀念，例如夜間日間')
+        for p in pages: getattr(p['ch'], 'fonts', lambda page: None)(''.join(p[k] for k in ('content', 'toc', 'nav')))
     done = {}
     for p in pages:
         out = ROOT / p['ch'].PATH / 'index.html'; out.parent.mkdir(exist_ok=True); done[p['ch'].PATH] = frame(**p); out.write_text(done[p['ch'].PATH], 'utf8')
-    plain = ['moon.webp', 'phases.webp', 'icon.svg', 'licenses.txt']; names = dict.fromkeys(x for ch in CHAPTERS for x in ('style.css', *ch.STYLES, *ch.SCRIPTS, 'app.js', 'ming.woff2'))
+    plain = ['moon.webp', 'phases.webp', 'icon.svg', 'licenses.txt', *(x for ch in CHAPTERS for x in getattr(ch, 'IMAGES', ()))]
+    names = dict.fromkeys(x for ch in CHAPTERS for x in (*getattr(ch, 'BASE_FILES', ('style.css', 'ming.woff2')), *ch.STYLES, *ch.SCRIPTS, 'app.js'))
     core = [*('./' + x for x in done), *(f'assets/{x}?v={ver(x)}' for x in names), *(f'assets/{x}' for x in plain), 'manifest.webmanifest']
     sw = (SRC / 'sw.js').read_text('utf8'); stamp = hashlib.sha1((''.join(done.values()) + sw + ''.join(map(ver, plain))).encode()).hexdigest()[:10]
     (ROOT / 'sw.js').write_text(sw.replace('__VERSION__', stamp).replace('__FILES__', json.dumps(core)), 'utf8')

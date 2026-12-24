@@ -1,0 +1,19 @@
+/* 開場：畫面由 10-hero.js 的著色器畫，這裡只排字 */
+.hero{--bg:#000;background:#000}
+.hero .copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(1rem,3.5vh,2.2rem)) var(--gut) calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));will-change:opacity}
+.hero .eyebrow{color:#aebccb;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero .base{margin-top:auto}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .btn{background:#fff;color:#05080b}
+.hero .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{bottom:auto;top:42%}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:cue 2.4s var(--ease) 2.5s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
+.hero .still{position:absolute;inset:0;background:radial-gradient(60vmax 60vmax at 62% 22%,#22364c 0,#0b1522 38%,#03070c 70%) top/100% 56% no-repeat,linear-gradient(#0c1a28,#010306) bottom/100% 44% no-repeat}
+.hero .still i{position:absolute;left:62%;top:22%;width:min(46vw,15rem);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:url(moon.webp) center/cover,#dfe6ee;box-shadow:0 0 5rem 1rem rgba(160,200,255,.22)}
+.hero .still b{position:absolute;left:0;right:0;top:56%;translate:0 -100%;text-align:center;font:700 min(34vw,17rem)/.78 var(--display);letter-spacing:-.045em;background:linear-gradient(#fff,#55657a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:absolute;height:100%}.nojs .hero .beat{display:none}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}

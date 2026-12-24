@@ -12,7 +12,7 @@ let cur='0';const left={};/* 每一節離開時捲到哪裡；按上一頁會回
 const goTo=(el,mid)=>{const r=el.getBoundingClientRect(),top=scrollY+r.top;scrollTo(0,Math.max(0,mid?top-(innerHeight-r.height)/2:top-84))};
 
 /* ---------- navigation ---------- */
-const toc=$('#toc'),wide=()=>matchMedia('(min-width:68rem)').matches;
+const toc=$('#toc'),wide=()=>!('drawer'in root.dataset)&&matchMedia('(min-width:68rem)').matches;/* data-drawer：目錄在寬螢幕也是抽屜 */
 function openToc(v){if(wide()){toc.hidden=false;return}toc.hidden=!v;document.body.style.overflow=v?'hidden':'';if(v){if(find.value){find.value='';search()}{const c=$('#tocList a[aria-current]');if(c)toc.scrollTop=Math.max(0,c.offsetTop-innerHeight/2)}$('#tocX').focus({preventScroll:true})}else $('#btnToc').focus({preventScroll:true})}
 function show(id,o={}){
  if(!ids.includes(id))id='0';left[cur]=scrollY;cur=id;if(id==='W')wrongBook();
@@ -32,7 +32,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!
 const fromHash=()=>{const m=location.hash.match(/^#([sq])(\w+)(-\d+)?$/);return m?[m[2],{push:false,q:m[1]==='q'&&m[3]?m[2]+m[3]:undefined}]:['0',{push:false}]};
 addEventListener('popstate',e=>{if(e.state)show(e.state.id,{push:false,back:true});else{const[id,o]=fromHash();show(id,{...o,back:!o.q})}});
 /* 首頁的直排目次翻到上次讀的那一節 */
-function turnTo(id){const b=$('.book'),a=id&&$(`a[data-go="${id}"]`,b);if(!a||b.dataset.on===id)return;b.dataset.on=id;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.width)b.scrollLeft+=(r.left+r.right-q.left-q.right)/2}
+function turnTo(id){const b=$('.book'),a=b&&id&&$(`a[data-go="${id}"]`,b);if(!a||b.dataset.on===id)return;b.dataset.on=id;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.width)b.scrollLeft+=(r.left+r.right-q.left-q.right)/2}
 $('#btnToc').addEventListener('click',()=>openToc(true));$('#tocX').addEventListener('click',()=>openToc(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden&&!wide())openToc(false)});
 matchMedia('(min-width:68rem)').addEventListener('change',e=>{toc.hidden=!e.matches;document.body.style.overflow=''});
@@ -43,8 +43,8 @@ function line(){const h=document.documentElement.scrollHeight-innerHeight;strip.
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(line)},{passive:true});addEventListener('resize',line);
 
 /* ---------- theme ---------- */
-const bt=$('#btnTheme'),dark=()=>{const t=mem.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
-function theme(){if(mem.theme)root.dataset.theme=mem.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=(mem.theme?mem.theme==='dark':i)?'#131a2b':'#e6edee'});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
+const TC=(root.dataset.tc||'#e6edee,#131a2b').split(','),bt=$('#btnTheme'),dark=()=>{const t=mem.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function theme(){if(mem.theme)root.dataset.theme=mem.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=TC[+(mem.theme?mem.theme==='dark':!!i)]});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
 bt.addEventListener('click',()=>{mem.theme=dark()?'light':'dark';saveTheme();theme()});theme();
 {const e=skyNow().e;/* 夜間的字標，o 是今天的月相 */$$('.o-moon').forEach(g=>{const c=$('circle',g);g.innerHTML=G.moon(+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r'),e,0,'#3d4a68','#e9edf2')})}
 

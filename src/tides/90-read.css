@@ -1,0 +1,2 @@
+/* 各節內頁（暫時的最小樣式，稍後換掉） */
+main>section:not(.home){padding:calc(var(--bar-h) + 2rem) var(--gut) 4rem;max-width:46rem;margin:auto}

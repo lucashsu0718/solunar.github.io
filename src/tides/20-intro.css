@@ -1,0 +1,12 @@
+/* 開場之後的一段話：往下滑，字一句一句亮起來 */
+.intro{padding-top:clamp(3rem,10vw,7rem)}
+.say{font-size:clamp(1.9rem,1.2rem + 3.6vw,3.9rem);line-height:1.24;letter-spacing:-.016em;margin:0;color:var(--fg);text-wrap:wrap}
+.say em{font-style:normal}
+.js .say span{color:#2c343c;transition:color .5s var(--ease)}
+.js .say span.on{color:var(--fg)}
+.js .say em span.on{color:transparent;background:var(--seaglow);-webkit-background-clip:text;background-clip:text}
+.nojs .say em{color:var(--tide)}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:clamp(1.6rem,6vw,5rem);margin:clamp(3.5rem,9vw,7rem) 0 1.6rem}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats dt{font-weight:600;font-size:clamp(.9rem,.82rem + .4vw,1.15rem);color:var(--fg2);margin-top:.5rem;max-width:7em;line-height:1.35}

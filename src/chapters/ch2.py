@@ -13,7 +13,7 @@ def gauge(i): return f'<i class="ph pg" data-n="{i}" role="img"></i>'
 
 def desc(n, total): return f'學測地球科學第 2 章總複習：{n} 節觀念、{total} 題練習，每個選項都有詳解。做完一節的題目，那一節的月亮就圓。'
 
-def home(n, total, book, chapters, link):
+def home(n, total, book, chapters, link, **_):
     return f"""<section id="s0" class="on" data-t="首頁">
 <header class="hero"><div class="day"><span class="sun"></span></div><div class="night"><canvas class="moon" width="720" height="720"></canvas></div><p class="ming" aria-hidden="true"><span>明</span><span>明</span></p><h1>從地球看宇宙</h1></header>
 <p class="nojs-msg">這個瀏覽器沒有啟動互動功能，題目詳解會全部攤開。用 Chrome 或 Safari 開啟，就能作答、操作模擬器和收錯題。</p>
