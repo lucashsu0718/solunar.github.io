@@ -434,7 +434,7 @@ void main(){
     put(T.alt, G.cx - 13, (P[1] + s.hy) / 2 - 12, up * clamp((s.hy - P[1] - 80) / 30)); if (up) say(T.alt, '仰角 ' + Math.round(s.lat) + '°');
     /* 大數字：緯度，後來是月份 */
     put(read, 0, 0, s.read);
-    if (s.read) { const [b, i] = read.children, [x, y] = i.children; if (p < .6) { say(b, Math.round(s.lat) + '°'); say(x, '緯度'); say(y, s.lat > 80 ? '北極' : s.lat < 8 ? '赤道' : abs(s.lat - LAT) < 4 ? '臺北' : '\u00a0') } else { say(b, month(s.th) + '\u00a0月'); say(x, '每晚 9 點'); say(y, '面向南方') } }
+    if (s.read) { const [b, i] = read.children, [x, y] = i.children; if (p < .6) { say(b, Math.round(s.lat) + '°'); say(x, '緯度'); say(y, s.lat > 87 ? '北極' : s.lat < 3 ? '赤道' : abs(s.lat - LAT) < 2 ? '臺北' : '\u00a0') } else { say(b, month(s.th) + '\u00a0月'); say(x, '每晚 9 點'); say(y, '面向南方') } }
     /* 方位：站在地平線上，離開畫面的就停在邊上 */
     const way = ramp(p, .125, .155), edge = G.wide ? 40 : 26; [0, 90, 180, 270].forEach((a, i) => { const d = gap(a, s.az), x = G.cx + 2 * s.k * tan(clamp(d, -170, 170) * rad / 2); put(T['nesw'[i]], clamp(x, edge, W - edge), s.hy + G.foot, way * (1 - ramp(abs(d), 110, 150))) });
     /* 四季的星座 */
