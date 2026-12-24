@@ -26,3 +26,20 @@
  .bento-g>.bento-occ{grid-column:1/5;grid-row:4/6}.bento-g>.bento-win{grid-column:5/9;grid-row:4}.bento-g>.bento-hun{grid-column:9/13;grid-row:4}.bento-g>.bento-hue{grid-column:5/13;grid-row:5}
  .bento-g>.bento-gal{grid-column:1/13;grid-row:6}
 }
+/* 圖：SVG 的原點放在畫面裡的一個關鍵點，1 單位＝1px × --k */
+.bento-art svg{--k:1;position:absolute;max-width:none;overflow:visible;width:calc(100px*var(--k));height:calc(100px*var(--k))}
+.bento-art text{font:600 calc(14px/var(--k))/1 var(--sans)}
+.bento-st{fill:none;stroke:#dfe8f1;stroke-linecap:round}
+.bento-t.dark{background:#000}
+.bento-ar{fill:none;stroke:#dfe8f1;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.8}
+.bento-orb{fill:none;stroke:#c8d4e2;stroke-opacity:.34;stroke-width:1.1}
+.bento-sy{fill:none;stroke:url(#bento-d0);stroke-width:.6;stroke-opacity:.7}
+.bento-com svg{--k:.58;left:53%;top:18.6rem}
+@media (min-width:60rem){.bento-com svg{--k:1;left:47%;top:343px}.bento-com h3{font-size:2.6rem;max-width:8em}}
+.bento-gl{fill:none;stroke:#ffe6b8;stroke-linecap:round}
+.bento-gm{fill:none;stroke:#dfe8f1;stroke-opacity:.7;stroke-width:calc(1px/var(--k))}
+.bento-gal text{fill:#dfe8f1}
+.bento-gal .bento-t{min-height:24rem}
+.bento-gal svg{--k:.303;left:50%;top:15rem}
+.bento-g-a{transform:translateY(38px)}.bento-g-b{transform:translateY(98px)}
+@media (min-width:60rem){.bento-g-a,.bento-g-b{transform:none}.bento-gal svg{--k:1;left:50%;top:268px}.bento-gal h3{font-size:3rem}}
