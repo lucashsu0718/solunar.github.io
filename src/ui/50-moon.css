@@ -1,6 +1,7 @@
 /* 月亮：畫面由 50-moon.js 的著色器畫；這裡排字幕，和疊在畫面上的標籤 */
 .moon{--bg:#000;background:#000}
 .moon .beat span{white-space:nowrap}
+.moon .beat p{text-wrap:balance}
 .moon-day{font:700 clamp(1.05rem,.95rem + .6vw,1.35rem)/1.3 var(--display);color:var(--accent);margin:0 0 .5em}
 .moon-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font:500 clamp(.8125rem,.76rem + .24vw,1rem)/1 var(--sans);fill:#b9c5d1}
 .moon-map g{opacity:0;visibility:hidden}
@@ -8,6 +9,11 @@
 .moon-map .moon-sun{fill:var(--accent)}.moon-map [data-k=ray]{stroke:url(#moon-ray)}
 .nojs .moon-map,.no-gl .moon-map{display:none}
 .moon .safe>.moon-note{position:absolute;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);margin:0;font:400 .8125rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
-.moon-ring{position:absolute;inset:0}
-.moon-ring .ph{position:absolute;--s:1.7rem;left:calc(50% + cos(var(--k)*-12deg)*min(40vw,9rem) - .85rem);top:calc(16rem + sin(var(--k)*-12deg)*min(40vw,9rem) - .85rem)}
-@media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}}
+/* 替代畫面：三十個月相排成一圈。直的螢幕放在字幕上方，橫的放在右邊；沒有 JavaScript 時排在字幕前面，不和字重疊 */
+.moon-ring{--rr:min(37vw,23vh);--s:calc(var(--rr)*.19);--cx:50%;--cy:calc(var(--rr) + 5.6rem);position:absolute;inset:0}
+.moon-ring .ph{position:absolute;left:calc(var(--cx) + cos(var(--k)*-12deg)*var(--rr) - var(--s)/2);top:calc(var(--cy) + sin(var(--k)*-12deg)*var(--rr) - var(--s)/2)}
+@media (min-width:60rem),(orientation:landscape){.moon-ring{--rr:min(33vh,22vw);--cx:72%;--cy:54%}}
+.nojs .moon-ring{--rr:min(36vw,10rem);--cx:50%;--cy:calc(var(--rr) + 1.2rem);position:relative;height:calc(var(--rr)*2 + 3.4rem)}
+@media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}
+.nojs .moon .safe>.moon-note{left:var(--gut)}
+.nojs .moon-ring{--rr:15rem;--cx:70%;--cy:24rem;position:absolute;height:auto}}
