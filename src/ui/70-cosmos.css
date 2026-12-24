@@ -24,4 +24,3 @@
 .cosmos-still{position:absolute;left:var(--gut);top:calc(var(--bar-h) + clamp(12px,3vh,34px));width:calc(100% - 2*var(--gut));height:calc(100svh - var(--bar-h) - clamp(12px,3vh,34px) - clamp(2.2rem,8vh,5.5rem) - 11.2rem)}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-still{left:50%;width:calc(50% - max(var(--gut),50vw - 40rem));height:calc(100svh - var(--bar-h) - 2*clamp(12px,5vh,64px));top:calc(var(--bar-h) + clamp(12px,5vh,64px))}}
 .nojs .cosmos-still{position:static;width:min(100% - 2*var(--gut),26rem);height:auto;margin:0 var(--gut)}
-@media (min-width:60rem){.nojs .cosmos-still{margin-left:max(var(--gut),50% - 38rem + var(--gut))}}

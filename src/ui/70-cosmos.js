@@ -234,7 +234,7 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       }
       /* 光：星系愈擠愈亮，亮的範圍從中間往外漫開，直到充滿畫面；放出來以後，照溫度一路冷下來，從 3000 K 冷到 3 K，先慢後快 */
       const cool = clamp((p - .852) / .1), K = 3000 * 10 ** (-3 * cool ** 3.4), out = ramp(p, .862, .942), z = Math.exp(mix(Math.log(Math.max(W, PH) * 5), Math.log(L.map), out));
-      const rise = clamp((p - .745) / .052), I = mix(Math.exp(5.1 * rise - 3.2) * ramp(p, .745, .758), Math.exp(3.776 - 6380 / K), ramp(p, .832, .858)), wideAs = L.far * Math.exp(mix(-2.8, .05, ramp(p, .755, .83)) - .62 * ramp(p, .856, .898));
+      const rise = clamp((p - .745) / .052), I = mix(Math.exp(5.1 * rise - 3.2) * ramp(p, .745, .758), Math.exp(3.776 - 6380 / K), ramp(p, .832, .858)), wideAs = L.far * Math.exp(mix(-2.8, -.16, ramp(p, .755, .83)) - .42 * ramp(p, .856, .898));
       /* 顏色：一開始是星光加起來的暖白；後來照黑體的樣子，愈強愈白，弱下去先變金、變橙，最後只剩暗紅 */
       const ember = ramp(p, .775, .82); set(floor.pal, 0, .62 * (.234 / .62) ** ember, mix(1.10, 1.566, ember), .30 * (.0245 / .30) ** ember, mix(1.25, 2.335, ember));
       set(floor.map, 0, cx, cy, p > .744 ? z : 0, mix(.5, 0, ramp(p, .885, .945))); set(floor.lum, 0, I, p > .86 ? Math.min(wideAs, z * .85) : wideAs, mix(.03, .08, ramp(p, .866, .895)) + 2.3 * ramp(p, .897, .919), ramp(p, .906, .942));
@@ -245,7 +245,7 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       set(deck.S, 0, W, PH); set(deck.V, 0, cx, cy, L.U, 6 * mix(2.2, 1, ramp(p, .33, .43))); set(deck.A, 0, a, past); deck.C[0] = c; set(M, 0, ex, ey, 0, -ey * co); set(M, 4, ex * co, si, ey * si, -ex * si); M[8] = co;
       if (wide) set(deck.Y, 0, L.text[0], L.text[1], 90, quiet); else set(deck.Y, 0, 9999, L.b + 20, 80, quiet); set(deck.N, 0, L.num[0], L.num[1], 90, ramp(p, .692, .71));
       set(deck.G, 0, ramp(p, .34, .42) * melt * mix(1, .66, ramp(p, .52, .56) * (1 - ramp(p, .68, .72))), small, run, run * (back ? mix(.26, .62, ramp(a, .05, .5)) : .62)); deck.warm = ramp(p, .765, .797);
-      marks(p, shift, glide, fly, cx, cy, age, K, num); drawn = field(deck) ? 1 : 0; if (!drawn) me.redraw();
+      marks(p, shift, glide, fly, cx, cy, age, K, num); const ok = field(deck) ? 1 : 0; if (ok !== drawn) { drawn = ok; me.redraw() }
       if (under) { spot[0] = W / 2; spot[1] = 24; Solunar.bar(bright(spot) > .33 ? 'light' : 'dark') }
     }
   });
@@ -277,6 +277,10 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
   /* 字的顏色：暗底用原本的銀，中間亮度用純白，亮底換成深色。flip 是白字和深色字對比一樣高的那個亮度 */
   function tint(e, x, y, flip) { spot[0] = x; spot[1] = y; const l = bright(spot), k = l > flip ? 'lit' : l > .05 ? 'mid' : ''; if (e.tone !== k) e.dataset.on = e.tone = k }
 
-  /* 導覽列：這一段壓在導覽列底下時，由這裡照光的亮度決定深淺；一離開，下一段會自己設定 */
-  if (!me) return; new IntersectionObserver(es => { under = es[es.length - 1].isIntersecting; if (under) me.redraw() }, { rootMargin: '-24px 0px -96% 0px' }).observe(el); addEventListener('bartone', () => { if (under) me.redraw() });
+  /* 導覽列：黏住的這段期間，由照到那裡的光決定深淺。上下兩端任何一端進了畫面就放手，先還原成這一段本來的深色，下一段進來時會自己設定 */
+  if (!me) return; const held = [false, false];
+  ['0px 0px -99.9% 0px', '-99.9% 0px 0px 0px'].forEach((m, k) => new IntersectionObserver(es => {
+    held[k] = es[es.length - 1].isIntersecting; const on = held[0] && held[1]; if (on === under) return; under = on; if (on) return me.redraw();
+    const r = el.getBoundingClientRect(); if (r.top < 25 && r.bottom > innerHeight * .04) Solunar.bar('dark');
+  }, { rootMargin: m }).observe(el)); addEventListener('bartone', () => { if (under) me.redraw() });
 });
