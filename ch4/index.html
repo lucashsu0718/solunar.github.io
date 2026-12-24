@@ -19,12 +19,12 @@
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="../assets/tides-sans.woff2?v=0c9c1d58" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Tides Sans";src:url(../assets/tides-sans.woff2?v=0c9c1d58) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Tides TC";src:url(../assets/tides-tc.woff2?v=ac09a483) format("woff2");font-weight:600 900;font-display:swap}</style>
-<link rel="stylesheet" href="../assets/tides.css?v=7cac87c1">
+<style>@font-face{font-family:"Tides Sans";src:url(../assets/tides-sans.woff2?v=0c9c1d58) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Tides TC";src:url(../assets/tides-tc.woff2?v=3b34866b) format("woff2");font-weight:600 900;font-display:swap}</style>
+<link rel="stylesheet" href="../assets/tides.css?v=681d5a79">
 <script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('solunar')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script defer src="../assets/sims.js?v=cf137cb0"></script>
 <script defer src="../assets/sims4.js?v=06a3b72a"></script>
-<script defer src="../assets/tides.js?v=78a9ba8d"></script>
+<script defer src="../assets/tides.js?v=5f231acf"></script>
 <script defer src="../assets/app.js?v=72a857d1" onerror="document.documentElement.className='nojs'"></script>
 </head>
 <body class="at-home">
@@ -57,6 +57,236 @@
 <div class="rise" style="--i:2"><dt>個可以動手的模擬器</dt><dd class="num" data-count="15">15</dd></div>
 </dl>
 <p class="note rise">每一題的每個選項都有詳解。內容以課本為準，老師強調的重點和題目都收進來了。</p>
+</div>
+</section>
+<section class="scene dark tide" style="--len:760vh" aria-labelledby="tide-h">
+<div class="pin">
+<canvas aria-hidden="true"></canvas>
+<!-- 沒有 WebGL 或沒有 JavaScript 時的畫面：從北極正上方看的簡圖，長度以地球半徑為 1。陸地是從 earth.webp 描出來的北半球輪廓 -->
+<svg class="still" viewBox="0 0 390 470" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="tide-sea"><stop offset=".55" stop-color="#1b5c9c" stop-opacity=".55"/><stop offset=".9" stop-color="#2f7fc6" stop-opacity=".62"/><stop offset="1" stop-color="#9fd2ff" stop-opacity=".9"/></radialGradient>
+<radialGradient id="tide-air"><stop offset=".78" stop-color="#3f97f0" stop-opacity=".42"/><stop offset="1" stop-color="#3f97f0" stop-opacity="0"/></radialGradient>
+<linearGradient id="tide-night"><stop offset=".12" stop-color="#01040a" stop-opacity=".86"/><stop offset=".72" stop-color="#01040a" stop-opacity="0"/></linearGradient>
+<radialGradient id="tide-sun"><stop offset="0" stop-color="#fff6e8"/><stop offset=".3" stop-color="#ffe7c4" stop-opacity=".5"/><stop offset="1" stop-color="#ffe0b8" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse data-f="sun" cx="195" cy="0" rx="230" ry="56" fill="url(#tide-sun)" opacity="0"/>
+<g data-f="all" transform="translate(172 292) scale(104)">
+<circle data-f="orbit" r="2.5" fill="none" stroke="#8fb6dd" stroke-width=".011" opacity="0"/>
+<g data-f="moon" transform="translate(1.017 -2.284)"><circle r=".27" fill="#cdd6df"/><path d="M-.12-.17a.09.08 0 1 0 .01.16a.1.09 0 1 0 .02-.16M.05-.16a.06.06 0 1 0 .1.06a.06.06 0 1 0-.1-.06M-.15.05a.05.07 0 1 0 .1.02a.05.05 0 1 0-.1-.02" fill="#94a0ac"/></g>
+<g data-f="sea" transform="rotate(-66)"><ellipse rx="1.55" ry="1.23" fill="url(#tide-air)"/><ellipse rx="1.333" ry="1.06" fill="#0a2644"/></g>
+<g data-f="land" transform="rotate(55) scale(.005)"><circle r="200" fill="#0d3a68"/><path d="M37 -193l-5 3-24 4-14 0-8-2-3-3-9 0-5-2-5 2-17 1-9 4 0 2 9 1 2 2-30 16-6 7-5 9 1 4 5 3 5-1-1 6 6 0 0 4-11 7-8-2-3-3-4 5 8 4-3 13-4 4-1 4 1 16 5 7-2 2-5-2 0 1 7 4 9-8 4-1 2 2 2 17-12 17 4 9-4 6 2 5-4-1-9-18-7-3-4 0 0 2 5 9 4 4 4 1 4 4 0 12 5 14 5 0 5 3-4 8 4 3 11-16 1-6-2-3 5-8 5-2 3-6 14-6-3-6 4-8 7 4 4-1 2-4 9-1 2 7 8 2 4-5 16-10 1-3 3 2 5-1 3 3 4-5 2-7 6 6 4-1 7 5 10 0 2 3 8-1 1-4 2 0 5 10-7 8-4-8-2 0 2 15-2 4 9 8 16 3 10 9 9-1 0-3-4-4 9-7-3-3-9-2-4 3-6 0-10-2-2-5 4-1 7 2 5-3 1-3-5-6 1-3 3 1 4 5 5-2 3 4 7 1 3 6 4 12-2 2-5 2 8 1 13 16 3 7 8-4 4 1 0 18 11 2 5-7-2-12-14-13-1-7-3-6 6-20-2 0-1 5-4 7-5-2 5-17 4-3 3-8-2-1-4 2-4-4 0-5 4-6-1-5-10-15 5-3 7 2 8 12 6 21 7 6 1 24-7 5 7 32-2 11 5 11 4 3 3 14 4 9 9 2 6-13 4-15 1-46-4-28-12-34-18-32-13-17-20-19-6-2 16 14 8 14 0 16-2 8-3-4-2-31-6-5-26-17-15-4 7 11 10 5 4 11 0 2-2 1-8-13-11-10-23-13-9-9-7-4-3-6-8-7zM-81 19l-1 2 2 6-2 2-2 0-4-5-7 3-1 12-2 3 11 3 1 4 6 4 4 17 3 3 0 13 11 1-1 2-6 0-3 3-3 9 5 6 0 4-5 3-9 12 0 13 7 8 3 10 3-2 3 1 3 7 19 20 25 8 4-2-5-2-4-4 5-8 7-2 12 1 6-2 14 0 11 5-4-6 0-3 13-10-1-5 10-12 2-6 8-7 5-2-9-5-6 4-1-2 5-7 12-6 5-7-2-2-13-2-10-8-2 7-4-1-2-2-2-3-6-2-7 1 2 10 5 6-4 7 1 6-2 2-8-7-18-6-4-6 0-4 13-16 2 6 3-3-4-4 5-5-1-9 5-1 7 5 0 10 8 4 5 0 3-4-7-7 6-1 0-3-9-3-3-5-7-2-6-5-5 0-3 4-2-3-1 6 5 7-3 6-7-13 0-2 3-4-2-2-2 2-2 9 1 8-2 0 0-4-1-1-2 5-4 0-4-3 5-4-2-4 0-8-3 2-2-1-4-7-5-4-4 4-1 3 5 1-1 10 4 5 4 1-1 3-5-1-2-6-11-11-11-7-7-21-3-3-8-4-6 7-2-6zM29 8l-2 3-6 0-2 2-2 8-3 4-1 5 2 4-2 5 5 5 7-2 11 9 4 0 1 4 2-1 2 2 2 7 8 5 9 3 7-3-7-14 1-8-2-6 1-10-5-2 1-4-6-1-5-5-12-4zM98 172l-35 15-10 2-4 4 25-8zM8 -102l7 4-8 0 1 4-3 3-9-3-6 3-5-1-2 2-3-2-3-5 5 1 12-6 8 4zM110 -99l2-1 4 2 8 14 10 11 0 2-5 3-11-2-2-4 1-6-5 1-4-4 0-1 4-3zM94 -128l6 2 4 7-5 4-1 9-5 2-7-2-2-3 6-3-1-9zM5 24l-5 5 2 5-3-2-2 2 1 6 4 1 0 2 0 4 7-2 3-16-1-5zM-70 59l3 1 4 6-4 2 2 5-4 5 3 3-3-1-1-13 3-4zM52 -85l3 3-2 9 4 6-4 2 0 2-2 0-5-9 1-7zM122 -3l-16 11 2 2 4-1 5-3 6 2 3-1-1-8zM-40 -92l1-1 1 2-4 5 3 3 0 3-5 2-1-3-5-3 0-1 5 0zM-119 -113l-5 8 4 9 2-1-2-5 2-8zM0 187l-3 3-9 0 8 3 10 0-2-2 3-3zM-56 -85l2-1 2 3-4 5-5 0-4-2zM80 22l-2 8 4 1 2-6z" fill="#8c9f98" stroke="#8c9f98" stroke-width="2" stroke-linejoin="round"/></g>
+<g data-f="top" transform="rotate(-66)"><ellipse rx="1.333" ry="1.06" fill="url(#tide-sea)"/></g>
+<g data-f="dark" transform="rotate(-150)"><circle r="1" fill="url(#tide-night)"/><circle data-f="dim" cx="0.261" cy="2.486" r=".272" fill="url(#tide-night)"/></g>
+</g>
+<g class="tide-names"><text x="238" y="144">滿潮</text><text x="106" y="440">滿潮</text><text x="48" y="237">乾潮</text><text x="298" y="348">乾潮</text><text x="328" y="54">月球</text></g>
+</svg>
+<svg class="tide-hud" aria-hidden="true" focusable="false">
+<g data-g="side"><text>滿潮</text><text>滿潮</text><text>乾潮</text><text>乾潮</text></g>
+<g data-g="lag"><path class="fill"/><path class="line"/><path class="line dash"/><circle class="line dash"/><text>12°</text></g>
+<g data-g="range"><circle class="line dash"/><path class="line on"/><text>潮差</text><text>滿潮</text><text><tspan>乾</tspan><tspan>潮</tspan></text></g>
+<g data-g="axis"><path class="line"/><path class="line"/><text>太陽</text></g>
+<g data-g="phase"><text></text></g>
+<g data-g="month"><text>朔</text><text>上弦</text><text>望</text><text>下弦</text><text class="s">大潮</text><text class="s">小潮</text><text class="s">大潮</text><text class="s">小潮</text></g>
+<g data-g="tw"><path class="line on"/><circle r="9" class="halo"/><circle r="4"/></g>
+</svg>
+<div class="safe">
+<p class="tide-tag" aria-hidden="true">臺灣<b></b></p>
+<p class="tide-clock" aria-hidden="true">從第一次滿潮起<b data-d="小時分"></b></p>
+<div class="beat" data-at="0 .12"><h2 id="tide-h">月球把海<wbr>拉長了。</h2><p>面對和背對<span>月球</span>的<span>兩側</span>都<span>鼓起來，</span>是<b>滿潮</b>。<span>和它們</span><span>相差 90°</span> 的<span>兩側</span>是<b>乾潮</b>。</p></div>
+<div class="beat" data-at=".155 .375"><h3>轉一圈，<wbr>兩次滿潮。</h3><p>兩個突起一直對著<span>月球，</span><span>地球</span>在<span>裡面</span><span>自轉，</span><span>一天</span>約有<span>兩次滿潮、</span><span>兩次乾潮。</span></p></div>
+<div class="beat" data-at=".405 .57"><h3>每天晚<wbr> <span>50 分鐘。</span></h3><p><span>月球</span>也在<span>公轉，</span><span>一天</span><span>往前</span>約 12°。<span>地球</span><span>多轉</span><span>這段</span>才<span>追上，</span><span>前後</span> <b>24 小時 50 分</b>。</p></div>
+<div class="beat" data-at=".615 .755"><h3>排成一直線，<wbr>大潮。</h3><p>太陽也拉出兩個<span>較小的</span><span>突起。</span><span>朔、望時</span><span>和月球的</span><span>同方向，</span><span>互相加強，</span><span>潮差<b>最大</b>。</span></p></div>
+<div class="beat" data-at=".80 .915"><h3>排成直角，<wbr>小潮。</h3><p>上弦、<span>下弦時，</span><span>太陽</span>的<span>突起</span><span>落在</span><span>月球的</span><span>低處，</span><span>互相抵銷，</span><span>潮差<b>最小</b>。</span></p></div>
+<div class="beat tide-end" data-at=".94 1"><h3>一個月，<wbr>輪兩回。</h3><p>一輪月相，兩次排成直線，<span>兩次排成直角。</span></p><ul><li><a class="more" href="#s9" data-go="9"><i>9</i>潮汐的成因與週期</a></li><li><a class="more" href="#s10" data-go="10"><i>10</i>大潮與小潮</a></li><li><a class="more" href="#s11" data-go="11"><i>11</i>潮差、潮間帶與潮汐的應用</a></li></ul></div>
+<p class="tide-note">示意圖，大小、距離和快慢都未按比例。</p>
+</div>
+</div>
+</section>
+<section class="scene enso" style="--len:680vh" aria-labelledby="enso-h">
+<div class="pin">
+<canvas aria-hidden="true"></canvas>
+<canvas class="enso-air" aria-hidden="true"></canvas>
+<div class="still enso-still"><svg viewBox="0 0 390 392" role="img" aria-label="正常年的赤道太平洋。東風把暖水推向西邊，西邊是低壓、多雨。東邊有湧升流，是高壓、少雨。斜溫層西邊深、東邊淺。"><defs><linearGradient id="enso-a" gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="340" y2="0"><stop offset="0" stop-color="#fb701f"/><stop offset="0.1" stop-color="#fb7422"/><stop offset="0.2" stop-color="#fe9b42"/><stop offset="0.4" stop-color="#f9d89f"/><stop offset="0.5" stop-color="#75c9f0"/><stop offset="0.6" stop-color="#42a0e9"/><stop offset="0.8" stop-color="#2589e5"/><stop offset="0.9" stop-color="#1e83e4"/><stop offset="1" stop-color="#1d82e4"/></linearGradient><linearGradient id="enso-b" gradientUnits="userSpaceOnUse" x1="12" y1="223" x2="119.6" y2="377"><stop offset="0" stop-color="#fb701f"/><stop offset="0.1" stop-color="#fb7422"/><stop offset="0.2" stop-color="#fe9b42"/><stop offset="0.4" stop-color="#f9d89f"/><stop offset="0.5" stop-color="#75c9f0"/><stop offset="0.6" stop-color="#42a0e9"/><stop offset="0.8" stop-color="#2589e5"/><stop offset="0.9" stop-color="#1e83e4"/><stop offset="1" stop-color="#1d82e4"/></linearGradient><linearGradient id="enso-c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d4db4"/><stop offset=".45" stop-color="#07307f"/><stop offset="1" stop-color="#051c50"/></linearGradient><radialGradient id="enso-d" cx=".34" cy=".2" r=".95"><stop stop-color="#fbfcfe"/><stop offset=".55" stop-color="#cfd8e2"/><stop offset="1" stop-color="#8c9bae"/></radialGradient><radialGradient id="enso-e"><stop stop-color="#0e1a2c" stop-opacity=".34"/><stop offset="1" stop-color="#0e1a2c" stop-opacity="0"/></radialGradient><filter id="enso-f" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="enso-g"><path d="M29.1 223L320.3 241L317 259.5L314.8 278L313.1 296.5L311.4 315L309.9 333.5L308.5 352L38.9 352L37.6 330.5L36.2 309L34.7 287.5L33.1 266L31.4 244.5Z"/></clipPath></defs><ellipse cx="180" cy="362" rx="180.4" ry="20" fill="url(#enso-e)" class="enso-sh"/><path class="enso-l1" d="M12 223L340 241L340 352L12 352Z"/><path fill="url(#enso-b)" d="M12 223L340 241L370.3 161L114.5 147Z"/><g clip-path="url(#enso-g)"><path fill="url(#enso-c)" d="M12 223L340 241L340 352L12 352Z"/><path fill="url(#enso-a)" filter="url(#enso-f)" d="M-8 203L360 221L359.7 249.4L274.4 263L176 278.7L77.6 294.4L-7.7 307.9Z"/></g><path class="enso-l3" d="M12 223L12 217L32.9 195.1L52 184.2L72.4 166.4L91.2 159.4L108.6 146.3L127.3 144.6L137.1 150.8L112.1 167.3L81.9 185L57.4 205.7L29.1 223Z"/><path class="enso-l3" d="M320.3 241L324.1 220.3L335.1 198.9L339.4 179.8L346 159.7L352.4 150.7L357.5 141.6L361.4 147.3L366.5 139L370.3 145.4L365.4 152.9L360.5 174.1L354.6 182.8L348 209.4L340 234L340 241Z"/><path class="enso-l2" d="M340 241L340 234L348 209.4L354.6 182.8L360.5 174.1L365.4 152.9L370.3 145.4L370.3 247.6L340 352Z"/><path class="enso-l3" d="M123.7 161.2q3.5 -7.5 8 -6t8.5 6q-8 4 -16.5 0z"/><path class="enso-l3" d="M120.6 174q2.5 -5.4 5.8 -4.3t6.1 4.3q-5.8 2.9 -11.9 0z"/><path class="enso-l3" d="M81.4 192.9q2.2 -4.8 5.1 -3.8t5.4 3.8q-5.1 2.6 -10.6 0z"/><path fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.4" d="M29.1 223L320.3 241"/><g class="enso-i"><path d="M158.2 34H298.3Q338.3 34 338.3 74V181"/><path d="M244.4 28l7 6l-7 6M332.3 174l6 7l6-7"/><path d="M181.6 178.8Q160.2 176.8 153.8 140.2m-5 6l5-6l6 4"/></g><path class="enso-r" d="M76.4 140.2l-3 9M79.4 160.2l-3 9M83.8 146.6l-3 9M86.8 163.4l-3 9M91.2 153l-3 9M94.2 166.6l-3 9M98.6 141.8l-3 9M101.6 169.8l-3 9M106 148.2l-3 9M109 161.8l-3 9M113.4 154.6l-3 9M116.4 165l-3 9M120.8 143.4l-3 9M123.8 168.2l-3 9M128.2 149.8l-3 9M131.2 160.2l-3 9M135.6 156.2l-3 9M138.6 163.4l-3 9M143 145l-3 9M146 166.6l-3 9"/><g fill="url(#enso-d)"><ellipse cx="95.4" cy="37.4" rx="20.4" ry="9.5"/><ellipse cx="121.7" cy="33.8" rx="27.7" ry="11.4"/><ellipse cx="148" cy="33.8" rx="23.4" ry="8"/><ellipse cx="168.4" cy="34.5" rx="14.6" ry="4.7"/><ellipse cx="111.5" cy="52" rx="20.4" ry="14.6"/><ellipse cx="130.5" cy="47.7" rx="19" ry="13.1"/><ellipse cx="101.3" cy="75.4" rx="21.9" ry="19"/><ellipse cx="124.6" cy="71" rx="23.4" ry="20.4"/><ellipse cx="89.6" cy="101.7" rx="21.9" ry="20.4"/><ellipse cx="139.2" cy="103.1" rx="19" ry="19"/><ellipse cx="117.3" cy="95.8" rx="26.3" ry="24.8"/><ellipse cx="69.1" cy="126.5" rx="16.1" ry="11.7"/><ellipse cx="161.1" cy="128" rx="11.7" ry="9.5"/><ellipse cx="89.6" cy="122.1" rx="21.9" ry="17.5"/><ellipse cx="143.6" cy="123.6" rx="20.4" ry="16.1"/><ellipse cx="117.3" cy="120.7" rx="24.8" ry="19"/></g><path class="enso-w" d="M185.9 208L148.6 205.9m5-4.4l-5 4.4l5.6 3.4M248 211.4L210.7 209.4m5-4.4l-5 4.4l5.6 3.4M310.1 214.8L272.8 212.8m5-4.4l-5 4.4l5.6 3.4M224.8 184.4L190.3 182.5m5-4.4l-5 4.4l5.6 3.4M282.3 187.6L247.8 185.7m5-4.4l-5 4.4l5.6 3.4M334 190.4L299.5 188.5m5-4.4l-5 4.4l5.6 3.4M235.8 164.3L203.5 162.5m5-4.4l-5 4.4l5.6 3.4M289.6 167.2L257.3 165.4m5-4.4l-5 4.4l5.6 3.4M338 169.9L305.7 168.1m5-4.4l-5 4.4l5.6 3.4"/><path class="enso-w" stroke-width="2" d="M37.6 306.7L311.1 263.2"/><path class="enso-w" stroke-width="2.2" d="M258.4 346.2Q257.4 288.3 251.4 254.3m-5 6l5-6l6 5M280.4 347.4Q279.4 287.6 273.4 253.6m-5 6l5-6l6 5M302.4 348.6Q301.4 286.9 295.4 252.9m-5 6l5-6l6 5"/><rect class="enso-p" x="93.4" y="173.8" width="42" height="22" rx="11"/><text x="114.4" y="189.5" text-anchor="middle">低壓</text><rect class="enso-p" x="317.3" y="188" width="42" height="22" rx="11"/><text x="338.3" y="203.7" text-anchor="middle">高壓</text><text x="245.7" y="147.8" text-anchor="middle">東風</text><text x="77.6" y="261.6" class="enso-k" text-anchor="middle">暖水</text><text x="123.5" y="312" class="enso-o">斜溫層</text><text x="241.6" y="344" class="enso-o" text-anchor="end">湧升流</text><text x="12" y="382"><tspan class="enso-q">西</tspan> 印尼、澳洲</text><text x="340" y="382" text-anchor="end"><tspan class="enso-q">東</tspan> 祕魯、厄瓜多</text><text x="176" y="382" class="enso-q" text-anchor="middle">正常年</text></svg></div>
+<div class="safe">
+<div class="enso-tabs" role="group" aria-label="現在是哪一種年份，按了會捲過去"><i aria-hidden="true"></i><button type="button" data-p=".85" data-v="-1">反聖嬰年</button><button type="button" data-p=".34" data-v="0" aria-current="true">正常年</button><button type="button" data-p=".53" data-v="1">聖嬰年</button></div>
+<div class="enso-tags" aria-hidden="true"><b data-tag="wind">東風</b><b data-tag="low" class="enso-pill">低壓</b><b data-tag="high" class="enso-pill">高壓</b><b data-tag="warm">暖水</b><b data-tag="line" class="enso-sea">斜溫層</b><b data-tag="up" class="enso-sea">湧升流</b><b data-tag="ghost" class="enso-sea">正常年</b></div>
+<dl class="enso-read"><div><dt><i>西</i>印尼、澳洲</dt><dd><b class="num" data-n="w">29.0</b><span data-t="w">低壓，潮溼多雨</span></dd></div><div class="enso-gap"><dt>東西海溫差</dt><dd><b class="num" data-n="d">8.0</b><span data-t="d">約略值</span></dd></div><div><dt><i>東</i>祕魯、厄瓜多</dt><dd><b class="num" data-n="e">21.0</b><span data-t="e">高壓，乾燥少雨</span></dd></div></dl>
+<div class="beat top" data-at="0 .1"><p class="eyebrow d">聖嬰與反聖嬰</p><h2 id="enso-h">太平洋的<wbr>蹺蹺板。</h2><p>先看懂正常年。聖嬰讓東西差異縮小，反聖嬰讓東西差異放大。</p></div>
+<div class="beat" data-at=".14 .26"><h3>正常年，<wbr>東風往西推。</h3><p>東風從東邊來，往西邊吹。暖水被它推到西邊，堆得又厚又高。</p></div>
+<div class="beat" data-at=".28 .41"><h3>西邊溼熱，<wbr>東邊乾冷。</h3><p>西邊空氣受熱上升，是低壓，多雨。<br>東邊冷水湧升，空氣下沉，是高壓，少雨。</p></div>
+<div class="beat" data-at=".46 .58"><h3>聖嬰年，<wbr>暖水往東散。</h3><p>東風變弱，堆不住暖水。低壓和雨雲跟著移到中太平洋，西邊變乾，東邊變溼。</p></div>
+<div class="beat" data-at=".6 .71"><h3>差異縮小，<wbr>沒有對調。</h3><p>聖嬰年的西邊還是比東邊暖，氣壓還是比東邊低。只有強的時候，西側才會轉為偏西風。</p></div>
+<div class="beat" data-at=".78 .89"><h3>反聖嬰年，<wbr>再推一步。</h3><p>反聖嬰是正常年的加強版。東風更強，西邊更暖更溼，東邊更冷更乾，湧升流更旺盛。</p></div>
+<div class="beat" data-at=".92 1"><h3>沒有固定週期。</h3><p>聖嬰約 2～7 年發生一次，不能用上一次的年份去推下一次。</p><p class="enso-go"><a class="more" href="#s17" data-go="17">第 17 節　聖嬰與反聖嬰：<wbr>太平洋的蹺蹺板</a></p><p class="note">往下滑，接著一個地方一個地方比。</p></div>
+</div>
+</div>
+</section>
+<section class="band alt ensolab" id="ensolab" aria-labelledby="ensolab-h">
+<svg class="ensolab-defs" width="0" height="0" aria-hidden="true"><defs>
+<symbol id="ensolab-cloud" viewBox="0 0 56 56"><path d="M17 36h23a8.5 8.5 0 0 0 1.2-16.9A13 13 0 0 0 16.5 17 9.6 9.6 0 0 0 17 36Z"/></symbol>
+<symbol id="ensolab-sun" viewBox="0 0 56 56"><circle cx="28" cy="28" r="9.5"/><path d="M28 9v5M28 42v5M9 28h5M42 28h5M14.6 14.6l3.5 3.5M37.9 37.9l3.5 3.5M14.6 41.4l3.5-3.5M37.9 18.1l3.5-3.5"/></symbol>
+<symbol id="ensolab-ty" viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M16 25C15 14 24 7 38 9M32 23c1 11-8 18-22 16"/></symbol>
+<filter id="ensolab-blur" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>
+<linearGradient id="ensolab-gw"><stop stop-color="#ff5a1f"/><stop offset=".7" stop-color="#ff8a3c"/><stop offset="1" stop-color="#ffb46b" stop-opacity=".75"/></linearGradient>
+<linearGradient id="ensolab-gc"><stop stop-color="#7cc8ff" stop-opacity=".55"/><stop offset=".45" stop-color="#4aa8ff"/><stop offset="1" stop-color="#2f7dff"/></linearGradient>
+<mask id="ensolab-sea" maskUnits="userSpaceOnUse" x="0" y="0" width="940" height="492"><path fill="#fff" d="M0 0H940V492H0Z"/><path stroke="#000" stroke-width="3" d="M960 -24L960 -18L944 -5L960 -12L960 9L946 18L950 26L932 31L941 31L930 31L926 43L922 39L924 46L921 53L918 41L918 47L915 47L922 62L894 88L899 115L898 125L892 121L886 101L879 95L854 94L854 100L849 101L831 98L814 109L811 142L821 163L828 167L846 160L848 150L864 147L856 181L875 180L883 184L881 209L889 222L902 218L916 224L926 209L941 202L944 203L941 208L942 221L945 217L943 210L951 203L959 212L960 213L960 516L933 516L934 512L932 499L943 470L949 395L942 380L920 364L901 319L894 313L893 304L901 292L895 289L896 283L914 253L909 226L902 223L896 233L872 217L872 209L862 196L844 193L826 179L817 182L782 166L772 157L770 139L754 122L754 118L739 102L730 86L726 85L726 95L753 136L750 139L739 128L738 120L724 110L729 104L722 98L714 78L697 68L678 34L680 3L676 -13L684 -12L687 -7L686 -18L673 -24ZM203 -24L200 -14L191 -2L175 16L168 19L162 16L138 37L148 55L145 65L132 70L130 56L135 55L124 47L127 40L121 37L105 43L111 34L108 31L88 44L99 53L104 49L112 55L96 67L110 86L106 92L110 97L109 107L94 129L80 139L54 148L52 154L50 154L50 148L42 146L30 157L29 161L45 184L46 206L26 224L25 217L18 212L13 203L4 200L5 196L0 196L2 232L15 243L21 266L18 269L7 259L0 237L0 -24ZM218 359L227 366L232 390L244 398L248 410L253 410L266 433L268 445L264 466L247 503L232 510L225 503L218 509L203 504L198 493L190 490L191 482L184 488L189 473L180 485L172 472L157 465L130 469L119 479L100 480L83 486L75 481L79 469L73 449L66 433L69 435L67 430L71 434L67 422L70 407L71 411L84 400L105 394L115 374L120 379L118 376L128 361L135 359L148 366L153 351L163 349L159 344L162 343L177 349L182 347L185 350L178 366L201 382L208 366L210 342L214 343ZM170 283L172 293L178 296L192 286L223 299L238 313L236 320L243 331L254 338L240 337L223 322L213 332L195 325L188 326L193 320L190 308L168 297L165 301L160 293L168 289L161 289L152 281L162 278ZM90 265L95 271L89 271L80 300L75 301L66 295L51 293L45 274L49 264L56 265L57 260L65 257L85 235L96 244L86 257ZM205 53L202 65L186 68L179 75L175 68L155 73L160 77L153 90L147 76L163 64L178 63L183 52L187 55L197 47L202 29L207 28L210 36ZM29 311L24 311L13 301L0 279L0 259L9 263L30 295ZM126 268L119 275L101 275L105 284L116 280L108 287L116 308L111 308L114 303L108 304L105 292L101 293L102 309L97 308L98 297L94 293L100 272L105 268ZM373 493L384 503L392 502L390 511L386 511L383 516L374 516L374 515L369 513L373 500L363 483L372 488ZM220 11L227 10L228 16L216 24L208 20L205 26L200 26L199 20L207 16L210 2ZM106 165L111 165L112 173L109 181L109 190L120 193L120 201L116 198L103 193L105 189L100 186L100 178L101 180L104 165ZM43 317L54 315L79 326L53 325L27 317L30 311ZM220 -24L223 -18L216 -20L213 -11L218 -1L213 -4L210 0L210 -17L210 -24ZM132 226L132 233L131 238L129 232L127 235L127 242L121 239L118 229L114 231L110 235L111 228L128 222L127 217ZM902 139L929 154L911 157L914 154L906 146L886 140L875 145L888 137ZM937 157L954 160L958 164L956 167L946 166L943 170L928 166L938 164L933 158ZM673 -24L682 -15L672 -17L662 -24Z"/></mask>
+<g id="ensolab-y0" mask="url(#ensolab-sea)"><path fill="url(#ensolab-gw)" fill-opacity=".8" filter="url(#ensolab-blur)" d="M-40 156C0 121 135 155 200 162C265 169 313 186 350 198C387 210 405 221 420 234C435 247 440 261 440 276C440 291 433 310 420 324C407 338 388 351 360 360C332 369 317 376 250 378C183 380 8 409 -40 372C-88 335 -80 191 -40 156Z"/><path fill="url(#ensolab-gc)" fill-opacity=".85" filter="url(#ensolab-blur)" d="M950 270C924 237 858 263 805 262C752 260 671 258 630 260C589 263 560 270 560 276C560 282 589 290 630 298C671 306 762 306 805 324C848 342 864 385 890 408C916 431 950 485 960 462C970 439 976 303 950 270Z"/></g>
+<g id="ensolab-y1" mask="url(#ensolab-sea)"><path fill="url(#ensolab-gw)" fill-opacity=".8" filter="url(#ensolab-blur)" d="M-40 156C0 121 113 155 200 162C287 169 422 186 480 198C538 210 535 221 550 234C565 247 570 261 570 276C570 291 563 310 550 324C537 338 540 351 490 360C440 369 338 376 250 378C162 380 8 409 -40 372C-88 335 -80 191 -40 156Z"/><path fill="url(#ensolab-gc)" fill-opacity=".85" filter="url(#ensolab-blur)" d="M950 270C934 237 892 263 865 262C838 260 808 258 790 260C772 263 760 270 760 276C760 282 772 290 790 298C808 306 848 306 865 324C882 342 874 385 890 408C906 431 950 485 960 462C970 439 966 303 950 270Z"/></g>
+<g id="ensolab-y2" mask="url(#ensolab-sea)"><path fill="url(#ensolab-gw)" fill-opacity=".8" filter="url(#ensolab-blur)" d="M-40 156C0 121 148 155 200 162C252 169 247 186 270 198C293 210 325 221 340 234C355 247 360 261 360 276C360 291 353 310 340 324C327 338 305 351 280 360C255 369 243 376 190 378C137 380 -2 409 -40 372C-78 335 -80 191 -40 156Z"/><path fill="url(#ensolab-gc)" fill-opacity=".85" filter="url(#ensolab-blur)" d="M950 270C918 237 837 263 766 262C695 260 582 258 526 260C470 263 430 270 430 276C430 282 470 290 526 298C582 306 705 306 766 324C827 342 858 385 890 408C922 431 950 485 960 462C970 439 982 303 950 270Z"/></g>
+</defs></svg>
+<div class="wrap w">
+<header><p class="eyebrow rise">靠近看</p><h2 class="h-xl rise" id="ensolab-h">先看你<wbr>站在哪裡。</h2><p class="lead rise">同一年，有的地方鬧旱災，有的地方淹大水。<span class="ensolab-pick">選一個地方，再換年份。</span></p></header>
+<div class="ensolab-lab rise" data-p="w" data-y="0" data-d="正常年聖嬰年反聖嬰年的西太平洋中太平洋東太平洋臺灣">
+<!-- 地圖上的位置都是百分比：左＝（經度−100）÷188，上＝（46−緯度）÷82。暖水、冷水的範圍和第 18 節的圖相同 -->
+<div class="ensolab-map">
+<figure class="ensolab-yr on"><div class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492" aria-hidden="true"><use href="#ensolab-y0"/></svg><div class="ensolab-over" aria-hidden="true">
+<i class="ensolab-wind" style="left:20.7%;right:24.5%;top:56.1%;--ensolab-w:1"></i>
+<i class="ensolab-wind ensolab-side ensolab-soft" style="left:30.9%;right:25.5%;top:47.6%;--ensolab-w:0.6"></i>
+<i class="ensolab-wind ensolab-side ensolab-soft" style="left:30.9%;right:25.5%;top:64.6%;--ensolab-w:0.6"></i>
+<svg class="ensolab-ic ensolab-at-w" style="left:13.3%;top:41.5%;width:3.6em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M17.5 41l-3 9M25.5 41l-3 9M33.5 41l-3 9M41.5 41l-3 9"/></svg>
+<b class="ensolab-lh ensolab-at-w" style="left:14.4%;top:56.1%;font-size:1.9em">L</b>
+<svg class="ensolab-ic" style="left:51.1%;top:40.2%;width:2.3em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M29.5 41l-3 9"/></svg>
+<svg class="ensolab-ic" style="left:81.4%;top:39.0%;width:2.7em" viewBox="0 0 56 56"><use href="#ensolab-sun"/></svg>
+<b class="ensolab-lh" style="left:81.4%;top:56.1%;font-size:1.9em">H</b>
+<span class="ensolab-wl" style="left:50.5%;top:70.1%">東風</span>
+<i class="ensolab-wind ensolab-tw ensolab-mons" style="left:16.2%;top:22.2%;--ensolab-w:1"></i>
+<span class="ensolab-wl ensolab-tw" style="left:26.1%;top:24.1%">東北季風</span>
+<span class="ensolab-wl ensolab-tw" style="left:16.0%;top:46.3%">颱風生成處</span>
+<svg class="ensolab-ic ensolab-ty ensolab-tw" style="left:20.2%;top:35.4%;width:2.2em" viewBox="0 0 48 48"><use href="#ensolab-ty"/></svg>
+</div></div><figcaption><b>正常年</b>東風照常，把暖水堆在西太平洋。印尼海溫高、氣壓低、多雨；祕魯外海海溫低、氣壓高、少雨。</figcaption></figure>
+<figure class="ensolab-yr"><div class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492" aria-hidden="true"><use href="#ensolab-y1"/></svg><div class="ensolab-over" aria-hidden="true">
+<i class="ensolab-wind" style="left:58.0%;right:23.4%;top:56.1%;--ensolab-w:0.5"></i>
+<i class="ensolab-wind ensolab-side ensolab-soft" style="left:62.2%;right:25.0%;top:47.6%;--ensolab-w:0.3"></i>
+<i class="ensolab-wind ensolab-side ensolab-soft" style="left:62.2%;right:25.0%;top:64.6%;--ensolab-w:0.3"></i>
+<i class="ensolab-wind ensolab-west" style="left:20.7%;right:55.9%;top:56.1%;--ensolab-w:0.5"></i>
+<svg class="ensolab-ic ensolab-at-w" style="left:13.3%;top:41.5%;width:2.6em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M29.5 41l-3 9"/></svg>
+<b class="ensolab-lh ensolab-at-w" style="left:14.4%;top:56.1%;font-size:1.25em">L</b>
+<svg class="ensolab-ic" style="left:51.1%;top:40.2%;width:3.8em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M13.5 41l-3 9M21.5 41l-3 9M29.5 41l-3 9M37.5 41l-3 9M45.5 41l-3 9"/></svg>
+<b class="ensolab-lh" style="left:51.1%;top:56.1%;font-size:1.9em">L</b>
+<svg class="ensolab-ic" style="left:81.4%;top:39.0%;width:2.9em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M21.5 41l-3 9M29.5 41l-3 9M37.5 41l-3 9"/></svg>
+<b class="ensolab-lh" style="left:81.4%;top:56.1%;font-size:1.25em">H</b>
+<span class="ensolab-wl" style="left:68.4%;top:40.9%">東風變弱</span>
+<span class="ensolab-wl" style="left:34.7%;top:65.2%">西風</span>
+<i class="ensolab-wind ensolab-tw ensolab-mons" style="left:16.2%;top:22.2%;--ensolab-w:0.5"></i>
+<span class="ensolab-wl ensolab-tw" style="left:26.1%;top:24.1%">東北季風</span>
+<span class="ensolab-wl ensolab-tw" style="left:16.0%;top:46.3%">颱風生成處</span>
+<svg class="ensolab-ic ensolab-ty ensolab-tw ensolab-was" style="left:20.2%;top:35.4%;width:1.9em" viewBox="0 0 48 48"><use href="#ensolab-ty"/></svg>
+<svg class="ensolab-ic ensolab-ty ensolab-tw" style="left:28.2%;top:41.5%;width:2.2em" viewBox="0 0 48 48"><use href="#ensolab-ty"/></svg>
+</div></div><figcaption><b>聖嬰年</b>東風變弱，暖水和雨雲往東移到中太平洋，強時西側轉吹西風。印尼氣壓升高、變乾；祕魯外海變暖、氣壓降低、多雨。</figcaption></figure>
+<figure class="ensolab-yr"><div class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492" aria-hidden="true"><use href="#ensolab-y2"/></svg><div class="ensolab-over" aria-hidden="true">
+<i class="ensolab-wind" style="left:19.7%;right:25.5%;top:56.1%;--ensolab-w:1.6"></i>
+<i class="ensolab-wind ensolab-side" style="left:25.0%;right:26.6%;top:47.0%;--ensolab-w:1"></i>
+<i class="ensolab-wind ensolab-side" style="left:31.4%;right:26.6%;top:65.2%;--ensolab-w:1"></i>
+<svg class="ensolab-ic ensolab-at-w" style="left:13.3%;top:38.4%;width:4.2em" viewBox="0 0 56 56"><use href="#ensolab-cloud"/><path class="ensolab-drop" d="M9.5 41l-3 9M17.5 41l-3 9M25.5 41l-3 9M33.5 41l-3 9M41.5 41l-3 9M49.5 41l-3 9"/></svg>
+<b class="ensolab-lh ensolab-at-w" style="left:13.8%;top:56.1%;font-size:2.4em">L</b>
+<svg class="ensolab-ic" style="left:51.1%;top:39.0%;width:2.3em" viewBox="0 0 56 56"><use href="#ensolab-sun" x="13" y="-9"/><use href="#ensolab-cloud"/></svg>
+<svg class="ensolab-ic" style="left:81.4%;top:37.8%;width:3.3em" viewBox="0 0 56 56"><use href="#ensolab-sun"/></svg>
+<b class="ensolab-lh" style="left:81.1%;top:56.1%;font-size:2.4em">H</b>
+<span class="ensolab-wl" style="left:50.5%;top:72.0%">東風更強</span>
+<i class="ensolab-wind ensolab-tw ensolab-mons" style="left:16.2%;top:22.2%;--ensolab-w:1.35"></i>
+<span class="ensolab-wl ensolab-tw" style="left:26.1%;top:24.1%">東北季風</span>
+<span class="ensolab-wl ensolab-tw" style="left:16.0%;top:46.3%">颱風生成處</span>
+<svg class="ensolab-ic ensolab-ty ensolab-tw ensolab-was" style="left:20.2%;top:35.4%;width:1.9em" viewBox="0 0 48 48"><use href="#ensolab-ty"/></svg>
+<svg class="ensolab-ic ensolab-ty ensolab-tw" style="left:16.5%;top:32.9%;width:2.2em" viewBox="0 0 48 48"><use href="#ensolab-ty"/></svg>
+</div></div><figcaption><b>反聖嬰年</b>東風更強，暖水更往西邊堆。印尼海溫更高、氣壓更低、更多雨；祕魯外海更冷、氣壓更高、更乾。</figcaption></figure>
+<div class="ensolab-spots" aria-hidden="true"><div class="ensolab-geo">
+<div class="ensolab-spot on" data-p="w"><i style="left:0.8%;top:24.4%;right:70.5%;bottom:23.2%"></i><span style="left:6.9%;top:61.0%">印尼</span><span class="ensolab-dot" style="left:16.4%;top:71.2%">達爾文</span></div>
+<div class="ensolab-spot" data-p="c"><i style="left:39.6%;top:24.4%;right:38.3%;bottom:23.2%"></i><span class="ensolab-line" style="left:42.6%;top:30.1%">換日線</span><b class="ensolab-date" style="left:42.6%;top:24.4%;bottom:23.2%"></b></div>
+<div class="ensolab-spot" data-p="e"><i style="left:75.8%;top:24.4%;right:0.5%;bottom:23.2%"></i><span class="ensolab-end" style="left:95.5%;top:57.3%">厄瓜多</span><span class="ensolab-end" style="left:96.5%;top:69.5%">祕魯</span><span class="ensolab-dot" style="left:58.7%;top:77.6%">大溪地</span></div>
+<div class="ensolab-spot" data-p="t"><i style="left:1.1%;top:18.0%;right:63.8%;bottom:48.8%"></i><span class="ensolab-end ensolab-dot" style="left:11.2%;top:27.2%">臺灣</span></div>
+</div></div>
+</div>
+<div class="ensolab-ctl"><div class="ensolab-place" role="radiogroup" aria-label="選地方"><button type="button" role="radio" aria-checked="true">西太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">中太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">東太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">臺灣</button></div><div class="ensolab-year" role="radiogroup" aria-label="選年份"><button type="button" role="radio" aria-checked="true">正常年</button><button type="button" role="radio" aria-checked="false" tabindex="-1">聖嬰年</button><button type="button" role="radio" aria-checked="false" tabindex="-1">反聖嬰年</button></div></div>
+<div class="ensolab-read"></div>
+<p class="vh" role="status"></p>
+</div>
+<p class="note ensolab-key">橘色是 28°C 以上的暖水，藍色是 24°C 以下的冷水。L 是低壓、H 是高壓，字愈大代表愈強。箭頭是低空的風，虛線是強聖嬰時西側出現的西風。達爾文在澳洲北岸，代表西側的氣壓；大溪地在南太平洋，代表東側的氣壓。數字是約略值，圖是示意。</p>
+</div>
+</section>
+<section class="band ensolab ensolab-cmp" id="ensolab-cmp" aria-labelledby="ensolab-cmp-h">
+<div class="wrap w">
+<header><p class="eyebrow rise">比一比</p><h2 class="h-xl rise" id="ensolab-cmp-h">三種年份，<wbr>並排看。</h2><p class="lead rise">聖嬰和反聖嬰兩欄寫的變高、變低，<b>都是和同一個地方的正常年比。</b></p></header>
+<div class="ensolab-ctl"><div class="ensolab-place" role="radiogroup" aria-label="選地方"><button type="button" role="radio" aria-checked="true">西太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">中太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">東太平洋</button><button type="button" role="radio" aria-checked="false" tabindex="-1">臺灣</button></div></div>
+<!-- 這四張表就是資料，內容照第 18 節；上面「靠近看」的讀數也由 55-ensolab.js 從這裡讀，要改字只改這裡 -->
+<div class="ensolab-tables">
+<table class="ensolab-t on" data-p="w">
+<caption><b class="d">西太平洋</b><span>印尼、澳洲北部</span></caption>
+<thead><tr class="ensolab-minis" aria-hidden="true"><td></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y0"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y1"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y2"/></svg></i></i></td></tr>
+<tr class="ensolab-years"><th scope="col">項目</th><th scope="col"><b class="d">正常年</b></th><th scope="col"><b class="d">聖嬰年</b></th><th scope="col"><b class="d">反聖嬰年</b></th></tr></thead>
+<tbody>
+<tr><th scope="row">海溫</th><td><b class="d">高</b><small>約 29°C</small></td><td class="ensolab-dn"><b class="d">變低一點</b><em>比正常年低</em><small>約 28.2°C</small></td><td class="ensolab-up"><b class="d">更高</b><em>比正常年高</em><small>約 29.6°C</small></td></tr>
+<tr><th scope="row">氣壓</th><td><b class="d">低</b><small>約 1009 百帕</small></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em><small>約 1011 百帕</small></td><td class="ensolab-dn"><b class="d">更低</b><em>比正常年低</em><small>約 1008 百帕</small></td></tr>
+<tr><th scope="row">天氣</th><td><b class="d">潮溼多雨</b></td><td class="ensolab-dn"><b class="d">變乾少雨</b><em>雨比正常年少</em><small>容易乾旱</small></td><td class="ensolab-up"><b class="d">更溼多雨</b><em>雨比正常年多</em><small>容易淹水</small></td></tr>
+<tr><th scope="row">低空風向</th><td><b class="d">由東向西</b><small>吹東風</small></td><td class="ensolab-ne"><b class="d">強時轉西風</b><em>和正常年不同</em><small>西風由西向東吹</small></td><td class="ensolab-eq"><b class="d">由東向西</b><em>和正常年一樣</em><small>吹東風</small></td></tr>
+<tr class="ensolab-s"><th scope="row">東風</th><td><b class="d">平常</b></td><td class="ensolab-dn"><b class="d">變弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">海面高度</th><td><b class="d">高</b></td><td class="ensolab-dn"><b class="d">變低</b><em>比正常年低</em></td><td class="ensolab-up"><b class="d">更高</b><em>比正常年高</em></td></tr>
+<tr class="ensolab-s"><th scope="row">空氣</th><td><b class="d">上升</b></td><td class="ensolab-dn"><b class="d">上升減弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">上升更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">湧升流</th><td><b class="d">沒有</b></td><td class="ensolab-eq"><b class="d">沒有</b><em>和正常年一樣</em></td><td class="ensolab-eq"><b class="d">沒有</b><em>和正常年一樣</em></td></tr>
+<tr class="ensolab-why"><th scope="row">一句話</th><td>東風把暖水堆在這裡，海面暖，空氣上升，氣壓低、雨多。</td><td>東風變弱，暖水和雨雲往東移。這裡氣壓升高、雨變少，容易乾旱。</td><td>東風更強，暖水堆得更多。這裡氣壓更低、雨更多，容易淹水。</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">課本說聖嬰年西側「轉為高壓」，意思是比它平常的低壓高。和東太平洋相比，西側的氣壓通常還是比較低。代表測站是達爾文。</td></tr></tfoot>
+</table>
+<table class="ensolab-t" data-p="c">
+<caption><b class="d">中太平洋</b><span>換日線附近的赤道</span></caption>
+<thead><tr class="ensolab-minis" aria-hidden="true"><td></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y0"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y1"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y2"/></svg></i></i></td></tr>
+<tr class="ensolab-years"><th scope="col">項目</th><th scope="col"><b class="d">正常年</b></th><th scope="col"><b class="d">聖嬰年</b></th><th scope="col"><b class="d">反聖嬰年</b></th></tr></thead>
+<tbody>
+<tr><th scope="row">海溫</th><td><b class="d">居中</b><small>約 28°C</small></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em><small>約 29.5°C</small></td><td class="ensolab-dn"><b class="d">變低</b><em>比正常年低</em><small>約 26.5°C</small></td></tr>
+<tr><th scope="row">氣壓</th><td><b class="d">居中</b><small>約 1012 百帕</small></td><td class="ensolab-dn"><b class="d">變低</b><em>比正常年低</em><small>約 1010 百帕</small></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em><small>約 1013 百帕</small></td></tr>
+<tr><th scope="row">天氣</th><td><b class="d">雨比西側少</b></td><td class="ensolab-up"><b class="d">變溼多雨</b><em>雨比正常年多</em></td><td class="ensolab-dn"><b class="d">變乾少雨</b><em>雨比正常年少</em></td></tr>
+<tr><th scope="row">低空風向</th><td><b class="d">由東向西</b><small>吹東風</small></td><td class="ensolab-ne"><b class="d">從兩側吹來</b><em>和正常年不同</em><small>東邊吹東風，西邊吹西風</small></td><td class="ensolab-eq"><b class="d">由東向西</b><em>和正常年一樣</em><small>吹東風</small></td></tr>
+<tr class="ensolab-s"><th scope="row">東風</th><td><b class="d">平常</b></td><td class="ensolab-dn"><b class="d">變弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">海面高度</th><td><b class="d">居中</b></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em></td><td class="ensolab-dn"><b class="d">變低</b><em>比正常年低</em></td></tr>
+<tr class="ensolab-s"><th scope="row">空氣</th><td><b class="d">上升不強</b></td><td class="ensolab-up"><b class="d">上升變強</b><em>比正常年強</em></td><td class="ensolab-dn"><b class="d">上升減弱</b><em>比正常年弱</em></td></tr>
+<tr class="ensolab-s"><th scope="row">雨雲</th><td><b class="d">在西側</b></td><td class="ensolab-ne"><b class="d">移到這裡</b><em>往東移過來</em></td><td class="ensolab-ne"><b class="d">更靠西側</b><em>離這裡更遠</em></td></tr>
+<tr class="ensolab-why"><th scope="row">一句話</th><td>海溫、氣壓、海面高度都介於東西兩側之間。</td><td>暖水和雨雲移到這裡，氣壓降低、雨下得比平常多很多。</td><td>暖水退回西邊，這裡變冷，氣壓升高、雨變少。</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">強聖嬰時，兩側的空氣都往這裡的低壓流：雨雲的東邊吹東風，西邊吹西風。</td></tr></tfoot>
+</table>
+<table class="ensolab-t" data-p="e">
+<caption><b class="d">東太平洋</b><span>祕魯、厄瓜多外海</span></caption>
+<thead><tr class="ensolab-minis" aria-hidden="true"><td></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y0"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y1"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y2"/></svg></i></i></td></tr>
+<tr class="ensolab-years"><th scope="col">項目</th><th scope="col"><b class="d">正常年</b></th><th scope="col"><b class="d">聖嬰年</b></th><th scope="col"><b class="d">反聖嬰年</b></th></tr></thead>
+<tbody>
+<tr><th scope="row">海溫</th><td><b class="d">低</b><small>約 21°C</small></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em><small>約 25.5°C</small></td><td class="ensolab-dn"><b class="d">更低</b><em>比正常年低</em><small>約 19.3°C</small></td></tr>
+<tr><th scope="row">氣壓</th><td><b class="d">高</b><small>約 1015 百帕</small></td><td class="ensolab-dn"><b class="d">變低</b><em>比正常年低</em><small>約 1013 百帕</small></td><td class="ensolab-up"><b class="d">更高</b><em>比正常年高</em><small>約 1016 百帕</small></td></tr>
+<tr><th scope="row">天氣</th><td><b class="d">乾燥少雨</b></td><td class="ensolab-up"><b class="d">變溼多雨</b><em>雨比正常年多</em></td><td class="ensolab-dn"><b class="d">更乾少雨</b><em>雨比正常年少</em></td></tr>
+<tr><th scope="row">低空風向</th><td><b class="d">由東向西</b><small>吹東風</small></td><td class="ensolab-eq"><b class="d">由東向西</b><em>和正常年一樣</em><small>吹東風</small></td><td class="ensolab-eq"><b class="d">由東向西</b><em>和正常年一樣</em><small>吹東風</small></td></tr>
+<tr class="ensolab-s"><th scope="row">東風</th><td><b class="d">平常</b></td><td class="ensolab-dn"><b class="d">變弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">海面高度</th><td><b class="d">低</b></td><td class="ensolab-up"><b class="d">變高</b><em>比正常年高</em></td><td class="ensolab-dn"><b class="d">更低</b><em>比正常年低</em></td></tr>
+<tr class="ensolab-s"><th scope="row">空氣</th><td><b class="d">下沉</b></td><td class="ensolab-dn"><b class="d">下沉減弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">下沉更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">湧升流</th><td><b class="d">強</b></td><td class="ensolab-dn"><b class="d">變弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">更強</b><em>比正常年強</em></td></tr>
+<tr class="ensolab-s"><th scope="row">漁獲</th><td><b class="d">多</b></td><td class="ensolab-dn"><b class="d">變少</b><em>比正常年少</em></td><td class="ensolab-eq"><b class="d">仍然多</b><em>沒有變少</em></td></tr>
+<tr class="ensolab-why"><th scope="row">一句話</th><td>東風推走表層海水，下層冷水湧升。海面冷，空氣下沉，氣壓高、雨少。</td><td>東風變弱，湧升流減弱。海面變暖、氣壓降低，乾燥的地方下起大雨，漁獲減少。</td><td>東風更強，湧升流更強。海水更冷、氣壓更高，天氣更乾。</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">代表測站大溪地只用來代表東側的氣壓。海溫、湧升流和漁獲，要看祕魯和厄瓜多外海。</td></tr></tfoot>
+</table>
+<table class="ensolab-t" data-p="t">
+<caption><b class="d">臺灣</b><span>影響是間接的</span></caption>
+<thead><tr class="ensolab-minis" aria-hidden="true"><td></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y0"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y1"/></svg></i></i></td><td><i class="ensolab-mini"><i class="ensolab-geo"><svg class="ensolab-sst" viewBox="0 0 940 492"><use href="#ensolab-y2"/></svg></i></i></td></tr>
+<tr class="ensolab-years"><th scope="col">項目</th><th scope="col"><b class="d">正常年</b></th><th scope="col"><b class="d">聖嬰年</b></th><th scope="col"><b class="d">反聖嬰年</b></th></tr></thead>
+<tbody>
+<tr><th scope="row">冬天氣溫</th><td><b class="d">接近平均</b></td><td class="ensolab-up"><b class="d">偏暖</b><em>比正常年暖</em></td><td class="ensolab-dn"><b class="d">容易偏冷</b><em>容易比正常年冷</em></td></tr>
+<tr><th scope="row">東北季風</th><td><b class="d">接近平均</b></td><td class="ensolab-dn"><b class="d">偏弱</b><em>比正常年弱</em></td><td class="ensolab-up"><b class="d">常偏強</b><em>常比正常年強</em></td></tr>
+<tr><th scope="row">春雨</th><td><b class="d">接近平均</b></td><td class="ensolab-up"><b class="d">偏多</b><em>比正常年多</em></td><td class="ensolab-eq"><b class="d">不明顯</b><em>看不出明顯變化</em></td></tr>
+<tr><th scope="row">颱風生成處</th><td><b class="d">菲律賓東方</b></td><td class="ensolab-ne"><b class="d">偏東南</b><em>和正常年不同</em><small>離臺灣較遠</small></td><td class="ensolab-ne"><b class="d">偏西北</b><em>和正常年不同</em><small>離臺灣較近</small></td></tr>
+<tr><th scope="row">秋雨</th><td><b class="d">接近平均</b></td><td class="ensolab-dn"><b class="d">偏少</b><em>比正常年少</em></td><td class="ensolab-up"><b class="d">東部易偏多</b><em>容易比正常年多</em></td></tr>
+<tr><th scope="row">侵臺颱風數</th><td><b class="d">接近平均</b></td><td class="ensolab-eq"><b class="d">差不多</b><em>和正常年差不多</em></td><td class="ensolab-eq"><b class="d">差不多</b><em>和正常年差不多</em></td></tr>
+<tr class="ensolab-why"><th scope="row">一句話</th><td>冬天吹東北季風，颱風多半在菲律賓東方的海面生成。</td><td>冬天到春天，偏南的暖溼空氣變多，東北季風偏弱，容易暖冬、春雨偏多。</td><td>影響不如聖嬰年明確：氣溫容易偏冷，東部秋雨有偏多的傾向，春雨變化不明顯。</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">臺灣不在赤道上，不能直接從「暖水移走」往下推。這些是很多年平均出來的傾向，不是每次都會發生。要背的是聖嬰那一欄：暖冬、春雨多、颱風生成位置東移。</td></tr></tfoot>
+</table>
+</div>
+<p class="vh" role="status"></p>
+<aside class="ensolab-tip rise" aria-labelledby="ensolab-tip-h">
+<div><p class="ensolab-who">老師提醒</p><h3 id="ensolab-tip-h">聖嬰年是差距縮小，<wbr>不是對調。</h3><p>聖嬰年的東太平洋變暖，但還是比西太平洋冷；氣壓變低，但還是比西太平洋高。</p></div>
+<div>
+<div class="ensolab-gap"><p>海溫</p><ul><li><span>正常年</span><b>西 29°C</b><i style="--ensolab-l:0.78"></i><b>東 21°C</b></li><li><span>聖嬰年</span><b>西 28.2°C</b><i style="--ensolab-l:0.26"></i><b>東 25.5°C</b></li><li><span>反聖嬰年</span><b>西 29.6°C</b><i style="--ensolab-l:1.00"></i><b>東 19.3°C</b></li></ul></div>
+<div class="ensolab-gap"><p>氣壓（百帕）</p><ul><li><span>正常年</span><b>西 1009</b><i style="--ensolab-l:0.75"></i><b>東 1015</b></li><li><span>聖嬰年</span><b>西 1011</b><i style="--ensolab-l:0.25"></i><b>東 1013</b></li><li><span>反聖嬰年</span><b>西 1008</b><i style="--ensolab-l:1.00"></i><b>東 1016</b></li></ul></div>
+</div>
+</aside>
+<p class="ensolab-go"><a class="more" href="#s18" data-go="18">第 18 節　逐地對照：三種年份各地的天氣</a><a class="more" href="#s19" data-go="19">第 19 節　監測聖嬰與對臺灣的影響</a></p>
 </div>
 </section>
 <section class="band alt idx" id="idx" aria-labelledby="idx-h">

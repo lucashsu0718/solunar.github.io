@@ -1,2 +1,185 @@
-/* 各節內頁（暫時的最小樣式，稍後換掉） */
-main>section:not(.home){padding:calc(var(--bar-h) + 2rem) var(--gut) 4rem;max-width:46rem;margin:auto}
+/* 各節內頁（第 1～19 節、附錄、錯題本）：版面、開頭、內文、圖、表、提示框。目錄在 93，列印在 94。
+   標記由 build.py 產生、和第二章共用，不能改。選擇器刻意寫得輕（:where 或直接子元素），題目（91）和模擬器（92）的樣式才蓋得過來。 */
+
+/* ---------- 版面：正文一欄 46rem 置中。卡片比正文寬一點（--read-out），卡片裡的字才會和正文對齊；
+   寬螢幕上，開頭、圖、老師強調、前後節再放寬到 61rem（--read-wide） ---------- */
+main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mix(in srgb,var(--fg) 82%,var(--bg));padding:calc(var(--bar-h) + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom))}
+.text{width:min(100% - var(--gut)*2,46rem);margin-inline:auto;padding-top:clamp(4.2rem,9vw,7rem)}
+:where(.text>:not(.ex,.sim,#wl,#clr)){font-size:clamp(1.0625rem,1rem + .22vw,1.1875rem);line-height:1.75}
+.text>:first-child{margin-top:0}
+
+/* ---------- 各節開頭 ---------- */
+.open{width:min(100% - var(--gut)*2,61rem);margin-inline:auto;padding-top:clamp(3rem,9vw,7.5rem)}
+.open .run{display:flex;flex-wrap:wrap;gap:0 1em;margin:0 0 1rem;font:600 clamp(1rem,.9rem + .45vw,1.3rem)/1.4 var(--display);color:var(--tide)}
+.open .run span+span{color:var(--fg2)}
+.open h1{font-size:clamp(2.1rem,11vw,5.4rem);line-height:1.14;letter-spacing:-.02em}
+.open .hook{font:600 clamp(1.05rem,5.2vw,1.35rem)/1.55 var(--sans);color:var(--fg2);word-break:keep-all;margin:1.3rem 0 0}
+/* 進度：和首頁目次同一管水，做幾題就漲到哪裡 */
+.open .art{display:flex;align-items:center;gap:.9rem;margin-top:2rem}
+.open .art:empty{display:none}
+.meter{--f:0;position:relative;flex:none;width:.8rem;height:2.9rem;border-radius:99rem;overflow:hidden;background:var(--bg3);box-shadow:inset 0 0 0 1px var(--hair)}
+.meter i{position:absolute;inset:0;background:linear-gradient(#19a4d8,var(--tide));transform:translateY(calc((1 - var(--f))*100%));transition:transform 1s var(--ease)}
+.open small{font-size:.95rem;line-height:1.4;color:var(--fg2)}
+.open small b{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;color:var(--fg);margin:0 .12em}
+
+/* 換節時開頭輕輕浮上來。正文只淡入、不位移，app.js 跳到某一題時量到的位置才準 */
+@media (prefers-reduced-motion:no-preference){main>section.on>.open{animation:read-in .5s var(--ease) backwards}main>section.on>.text{animation:read-fade .4s ease-out backwards}}
+@media (prefers-reduced-motion:reduce){.meter i,.pn a::before,.chk-list input::before,.lic summary::after{transition:none}}
+@keyframes read-in{from{opacity:0;transform:translateY(1rem)}}
+@keyframes read-fade{from{opacity:0}}
+
+/* ---------- 內文 ---------- */
+.text>p{margin:0 0 1.25em;color:var(--read-ink);text-wrap:pretty}
+:where(.text) :is(li,dd,td,label span){text-wrap:pretty}
+:where(.text) strong{font-weight:700;color:var(--fg)}
+:where(.text) strong u{text-decoration:none}
+:where(.text) :is(p,li,td,figcaption) a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tide) 34%,transparent);text-decoration-thickness:1px;text-underline-offset:.24em}
+:where(.text) :is(p,li,td,figcaption) a:hover{text-decoration-color:currentColor}
+:where(.text) a[data-go]{white-space:nowrap}
+.text>h2{font-size:clamp(1.5rem,7.9vw,1.95rem);line-height:1.24;margin:clamp(4.6rem,13vw,7.5rem) 0 1.25rem}
+.text>h2>b{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-bottom:.95rem;border-radius:50%;background:var(--tide-s);color:var(--tide);font-size:1.02rem;line-height:1;letter-spacing:0}
+.text>h2>span{display:block}
+.text>ul:not([class]){margin:0 0 1.5em;padding-left:1.2em;color:var(--read-ink)}
+.text>ul:not([class]) li{margin:.5em 0}
+.text li::marker{color:var(--fg3)}
+.text>.eq{margin:2.2rem 0;padding:1.6rem 1rem;border-radius:1.25rem;background:var(--bg2);text-align:center;font:600 clamp(1.15rem,1rem + .9vw,1.6rem)/1.6 var(--sans);color:var(--fg)}
+.eq span{display:inline-block}
+
+/* ---------- 圖 ---------- */
+.text>figure:not(.sim){margin:2.4rem calc(var(--read-out)*-1) 2.8rem;padding:1rem .35rem 1.2rem;border-radius:1.25rem;background:var(--paper);box-shadow:0 0 0 1px var(--hair)}
+:where(.text) figure svg{display:block;width:100%;height:auto;margin:0 auto}
+.text>figure:not(.sim) svg{max-width:37rem}
+:where(.text) svg:is([data-f=te_section],[data-f=wv_108q]){overflow:visible}      /* 這兩張圖各有一個字比畫布寬 2 單位，別切掉 */
+:where(.text) figcaption{font-size:.9rem;line-height:1.65;color:var(--fg2);text-wrap:pretty}
+.text>figure:not(.sim) figcaption{margin:1rem .9rem 0}
+:where(.text) figcaption>b:first-child,.tcap>b:first-child{display:inline-block;font-weight:600;color:var(--fg);margin-right:.7em}
+:where(.text) figcaption>b:first-child::first-letter,.tcap>b:first-child::first-letter{font-size:0}      /* 圖說前面的 ▲▼ 是課本的寫法，這裡不需要 */
+
+/* ---------- 表：只有橫線 ---------- */
+.text>.tcap{margin:3rem 0 .9rem;font-weight:600;font-size:1.0625rem;line-height:1.5;color:var(--fg)}
+.text>h2+.tcap{margin-top:0}
+.tcap>b:first-child{font-size:.86rem;color:var(--fg2)}
+:where(.text) .tw{position:relative;overflow-x:auto}
+.text>.tw{margin:0 0 2.8rem;border-top:1px solid var(--fg)}
+:where(.text) table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.55;font-variant-numeric:tabular-nums}
+:where(.text) :is(th,td){text-align:left;vertical-align:top;font-weight:400;padding:.8rem .5rem;border-bottom:1px solid var(--hair);color:var(--read-ink)}
+:where(.text) tr>:first-child{padding-left:0}
+:where(.text) tr>:last-child{padding-right:0}
+:where(.text) thead th{font-size:.84rem;font-weight:600;color:var(--fg2);vertical-align:bottom;padding-block:.7rem}
+:where(.text) tbody th{font-weight:600;color:var(--fg);text-wrap:balance;word-break:keep-all;overflow-wrap:normal}      /* 列名只在標點和空格換行，「太平洋」不會被拆開 */
+.nw{white-space:nowrap}
+@media (max-width:23.4rem){:where(.text) table{font-size:.95rem}:where(.text) :is(th,td){padding-inline:.45rem}}
+
+/* ---------- 因果鏈與步驟 ---------- */
+.text>.chain{margin:2.4rem 0 2.8rem}
+.chain div{position:relative;display:grid;grid-template-columns:4.2rem 1fr;gap:.8rem;padding:1rem 1.1rem;border-radius:1rem;background:var(--bg2)}
+.chain div+div{margin-top:1.5rem}
+.chain div+div::before{content:"";position:absolute;left:50%;top:-1.18rem;width:.6rem;height:.6rem;margin-left:-.3rem;border:solid var(--tide);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chain dt{font-weight:700;color:var(--tide)}
+.chain dd{margin:0;color:var(--read-ink)}
+.text>.steps{margin:2.8rem 0 3rem}
+.steps h3{font-size:1.3rem;line-height:1.35;margin-bottom:.6rem}
+.steps ol{list-style:none;margin:0;padding:0;counter-reset:read-step}
+.steps li{counter-increment:read-step;display:grid;grid-template-columns:2rem 1fr;gap:.9rem;padding:1rem 0;border-top:1px solid var(--hair);color:var(--read-ink)}
+.steps li::before{content:counter(read-step);display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--tide-s);color:var(--tide);font:700 .95rem/1 var(--display)}
+
+/* ---------- 提示框：老師強調最醒目（深海色），重點用強調色的框，陷阱淺灰，補充只有細框 ---------- */
+.box{margin:2.6rem calc(var(--read-out)*-1);padding:1.6rem 1.25rem 1.7rem;border-radius:1.5rem;background:var(--bg2);color:var(--read-ink)}
+.box h3{font-size:1.3rem;line-height:1.35;color:var(--fg);margin-bottom:.8rem}
+.box ul{margin:0;padding:0;list-style:none}
+.box li{padding:.85rem 0;border-top:1px solid var(--hair)}
+.box li:last-child{padding-bottom:0}
+.box p{margin:0 0 .8em;text-wrap:pretty}.box p:last-child{margin:0}
+.key.box{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--seaglow) border-box;font-weight:600;color:var(--fg)}
+.key h3,.key strong{color:var(--tide)}
+.trap h3{display:flex;align-items:center;gap:.5em}
+.trap h3::before{content:"";flex:none;width:1.15em;height:1.15em;background:var(--fg2);-webkit-mask:var(--read-warn) center/contain no-repeat;mask:var(--read-warn) center/contain no-repeat;--read-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10.1 3.6a2.2 2.2 0 0 1 3.8 0l8.2 14.2a2.2 2.2 0 0 1-1.9 3.3H3.8a2.2 2.2 0 0 1-1.9-3.3zM12 8a1.1 1.1 0 0 0-1.1 1.2l.3 5a.8.8 0 0 0 1.6 0l.3-5A1.1 1.1 0 0 0 12 8zm0 8.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'/%3E%3C/svg%3E")}
+.note.box{background:none;box-shadow:inset 0 0 0 1px var(--line);font-size:1rem;line-height:1.7;color:var(--fg2)}
+.teacher{--fg:#fff;--fg2:#b4c6d8;--hair:rgba(200,225,250,.16);--tide:#7cc8ff;--read-ink:#dfe8f1;color-scheme:dark;background:linear-gradient(165deg,#0e3050,#071728)}
+.teacher h3 b{display:block;font-size:.86rem;color:var(--tide);margin-bottom:.5rem}
+.teacher h3 span{display:block;font-size:1.5rem}
+
+/* ---------- 前後節 ---------- */
+.pn{display:grid;gap:.75rem;margin:5.5rem calc(var(--read-out)*-1) 0}
+.pn a{position:relative;display:grid;align-content:center;padding:1.2rem 1.4rem 1.3rem 3rem;border-radius:1.5rem;color:var(--fg);font:700 1.15rem/1.4 var(--display);word-break:keep-all;white-space:normal;box-shadow:inset 0 0 0 1px var(--line)}
+.pn a:hover{text-decoration:none}
+.pn span{display:block;font-size:.86rem;font-weight:600;color:var(--fg2);margin-bottom:.3rem}
+.pn .nx{background:var(--bg2);box-shadow:none;font-size:1.5rem;padding:1.7rem 3.2rem 1.8rem 1.4rem}
+.pn .nx span{color:var(--tide)}
+.pn a::before{content:"";position:absolute;left:1.6rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border:solid var(--fg3);border-width:2px 0 0 2px;transform:rotate(-45deg);transition:translate .3s var(--ease)}
+.pn .nx::before{left:auto;right:1.7rem;border-color:var(--tide);transform:rotate(135deg)}
+.pn a:hover::before{translate:-.25rem 0}.pn .nx:hover::before{translate:.25rem 0}
+
+/* ---------- 附錄：老師強調總整理、檢核表、資料來源 ---------- */
+.ti{padding:2.2rem 0 1rem;border-top:1px solid var(--line)}
+.ti+.ti{margin-top:2rem}
+.ti h3{font-size:1.4rem;line-height:1.35}
+.ti h3 a{color:inherit;white-space:normal}
+.ti h4{font-size:1.0625rem;line-height:1.5;margin:1.7rem 0 .5rem;color:var(--tide)}
+.ti ul{margin:0;padding-left:1.2em;color:var(--read-ink)}
+.ti li{margin:.5em 0}
+.tqs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1.6rem 0 0}
+.tqs span{width:100%;font-size:.86rem;font-weight:600;color:var(--fg2)}
+.text .tq{display:inline-flex;align-items:center;gap:.4em;min-height:2.75rem;padding:0 1rem;border-radius:99rem;box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);font-size:.95rem;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.tq.ok{background:var(--fg);color:var(--bg);box-shadow:none}
+.tq.no{color:var(--bad);box-shadow:inset 0 0 0 1.5px currentColor}
+.tq.ok::before{content:"";width:.34em;height:.62em;margin:-.15em .1em 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tq.no::before{content:"×";font-size:1.2em;line-height:1}
+.chk-list{list-style:none;margin:0 0 1rem;padding:0}
+.chk-list li{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--hair)}
+.chk-list label{display:grid;grid-template-columns:auto 1fr;gap:.9rem;padding:.95rem 0;line-height:1.6;cursor:pointer;color:var(--read-ink)}
+.chk-list input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;margin:.08rem 0 0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg3);cursor:pointer;transition:background-color .2s}
+.chk-list input::before{content:"";width:.4rem;height:.72rem;margin-top:-.16rem;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .25s var(--ease)}
+.chk-list input:checked{background:var(--tide);box-shadow:none}
+.chk-list input:checked::before{transform:rotate(45deg)}
+.chk-list input:checked+span{color:var(--fg2)}
+.chk-list a{padding:.95rem 0 .95rem 1rem;font-size:.92rem;font-weight:600;text-decoration:none}
+.refs{list-style:none;margin:0;padding:0;color:var(--read-ink)}
+.refs li{padding:.85rem 0;border-top:1px solid var(--hair);line-height:1.7}
+.lic{margin-top:2.5rem}
+.lic summary{display:flex;align-items:center;justify-content:space-between;min-height:3.4rem;border-block:1px solid var(--hair);font-weight:600;cursor:pointer;list-style:none}
+.lic summary::-webkit-details-marker{display:none}
+.lic summary::after{content:"";width:.55rem;height:.55rem;margin:-.3rem .3rem 0 1rem;border:solid var(--fg3);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--ease)}
+.lic[open] summary::after{margin-top:.25rem;transform:rotate(-135deg)}
+.lic pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:1.2rem 0 0;font:.82rem/1.7 var(--sans);color:var(--fg2)}
+
+@media (forced-colors:active){.chk-list input{appearance:auto;-webkit-appearance:auto}.chk-list input::before{content:none}}      /* 高對比模式會拿掉陰影和底色，改回系統的方塊 */
+
+/* ---------- 沒有 JavaScript：每一節依序攤開，用不到的收起來 ---------- */
+.nojs main>section{display:block}
+.nojs :is(#sW,.pn,.lic,.open .art){display:none}
+
+/* ---------- 搜尋跳過來時亮一下 ---------- */
+.found{position:relative}
+.found::after{content:"";position:absolute;inset:-.35rem -.6rem;border-radius:.8rem;background:var(--tide);opacity:0;pointer-events:none;animation:read-found 2.6s ease-out}
+@keyframes read-found{0%,50%{opacity:.18}100%{opacity:0}}
+
+/* ---------- 寬螢幕 ---------- */
+@media (min-width:68rem){
+ main>section:not(.home){--read-out:2.25rem;--read-wide:7.5rem}
+ .open{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4rem}
+ .open .run,.open h1{grid-column:1/-1}
+ .open .hook{font-size:1.5rem;max-width:36rem}
+ .open .art{grid-column:2;align-self:end;margin:0}
+ .meter{width:1rem;height:3.8rem}.open small b{font-size:2.2rem}
+ .text>h2{font-size:2.6rem;position:relative}
+ .text>h2>b{position:absolute;right:100%;top:.27em;margin:0 1.3rem 0 0}
+ .text>figure:not(.sim){display:grid;grid-template-columns:37rem minmax(0,1fr);gap:2.5rem;align-items:end;margin-inline:calc(var(--read-wide)*-1);padding:2.2rem;border-radius:2rem}
+ .text>figure:not(.sim) figcaption{margin:0;font-size:.95rem}
+ .text>figure:not(.sim) figcaption>b:first-child{display:block;margin:0 0 .4rem}
+ .text>.chain{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.7rem;margin-inline:calc(var(--read-wide)*-1)}
+ .chain div{display:block;padding:1.3rem 1.3rem 1.4rem;border-radius:1.25rem}
+ .chain div+div{margin:0}
+ .chain div+div::before{left:-1.25rem;top:50%;margin:-.35rem 0 0;transform:rotate(-45deg)}
+ .chain dt{margin-bottom:.3rem}
+ .box{padding:2.1rem 2.25rem 2.2rem;border-radius:2rem}
+ .teacher{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:3rem;margin-inline:calc(var(--read-wide)*-1);padding:2.6rem}
+ .teacher h3 span{font-size:1.6rem;line-height:1.35}
+ .teacher li:first-child{border:0;padding-top:.1rem}
+ .pn{grid-template-columns:1fr 1fr;margin-inline:calc(var(--read-wide)*-1)}
+ .ti{display:grid;grid-template-columns:18rem minmax(0,1fr);column-gap:3rem;margin-inline:calc(var(--read-wide)*-1);padding-top:2.6rem}
+ .ti>*{grid-column:2}
+ .text:has(>.ti){--read-wide:0rem;width:min(100% - var(--gut)*2,61rem)}.text:has(>.ti)>:is(p,.refs){max-width:46rem}      /* 老師強調總整理：整頁同一條左緣 */
+ .ti h3{grid-column:1;grid-row:1/span 30;align-self:start;position:sticky;top:calc(var(--bar-h) + 2rem);font-size:1.6rem}
+ .ti h4:nth-child(2){margin-top:0}
+}
