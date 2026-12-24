@@ -1,0 +1,34 @@
+/* 開場：日全食。畫面由 10-hero.js 的著色器畫；字標是真的字，光用漸層算，從太陽的位置照下來。
+   --hero-r 太陽半徑、--hero-f 字標字級、--hero-x --hero-y 太陽圓心。著色器、字的打光、定格畫面都用這幾個數，構圖才會一致 */
+.hero{--hero-r:min(21.5vw,13.6svh);--hero-f:min(26.7vw,17rem,30svh);--hero-x:50%;--hero-y:calc(48svh - var(--hero-f)*.171 - var(--hero-r));
+ --hero-t:calc(56svh - var(--hero-f)*.3);--hero-s:calc(var(--hero-y) - var(--hero-t));--hero-d:calc(56svh - var(--hero-y));--hero-k:0}      /* t 字標的上緣、s 太陽在字標上方多遠、d 太陽到小寫字母頂端的距離、k 右邊來的光照到哪裡（0–1） */
+.hero.dark{--bg:#000;background:#000}
+.hero-sun{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.hero .copy{position:absolute;inset:0;will-change:opacity}
+/* 字標疊兩層：底下那層亮，上面那層暗一點、低一點點，朝上的邊緣就露出一道亮邊。
+   光有兩道：日冕從正上方照（--hero-i 多亮），鑽石從右上方照（--hero-k 照到多遠） */
+.hero-word{position:absolute;left:0;right:0;top:var(--hero-t);margin:0;text-align:center;text-indent:-.06em;font-size:var(--hero-f);line-height:1;letter-spacing:-.045em;white-space:nowrap;--hero-i:1;--a:255 255 255;--b:236 240 243;--c:158 167 175;--e:92 100 108;--g:58 65 72}
+.hero-word::after{content:"solunar";position:absolute;inset:0;transform:translateY(calc(var(--hero-f)*.0065));--a:248 250 251;--b:206 212 218;--c:112 121 129;--e:50 57 63;--g:28 33 38}
+.hero-word,.hero-word::after{color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:radial-gradient(circle at calc(50% + var(--hero-r)*.94) calc(var(--hero-s) - var(--hero-r)*.34),#fff6e4 calc(var(--hero-d)*.7 + var(--hero-f)*(2.7*var(--hero-k) - 1.9)),#ffe9c000 calc(var(--hero-d)*.7 + var(--hero-f)*2.7*var(--hero-k))),
+  radial-gradient(circle at 50% var(--hero-s),rgb(var(--a)/var(--hero-i)) calc(var(--hero-d) - var(--hero-f)*.12),rgb(var(--b)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.08),rgb(var(--c)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.46),rgb(var(--e)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.86),rgb(var(--g)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*1.35))}
+.hero .base{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));text-align:center}
+.hero .eyebrow{color:#aeb8c3;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .copy .btn{background:#fff;color:#05080b}
+.hero .copy .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{inset:0;max-width:none;display:grid;align-content:center;justify-items:center}
+.hero-ming{font-size:min(14.6vw,7.4rem);line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
+.hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-ri{background-image:linear-gradient(#c87410,#a85400)}
+.hero-yue{background-image:linear-gradient(#5d6976,#7d8894)}
+.hero-both{background-image:linear-gradient(90deg,#b86200 43%,#6a7683 43%)}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:hero-cue 2.4s var(--ease) 2.5s infinite}
+@keyframes hero-cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
+.hero .still{position:absolute;inset:0;height:100svh}
+.hero .still i{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#050607;box-shadow:0 0 calc(var(--hero-r)*.05) calc(var(--hero-r)*.03) #fff,0 0 calc(var(--hero-r)*.4) calc(var(--hero-r)*.1) rgba(230,240,255,.6),0 0 calc(var(--hero-r)*1.4) calc(var(--hero-r)*.3) rgba(200,215,235,.3)}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:relative;height:auto}.nojs .hero .copy{position:relative;height:100svh}.nojs .hero .beat{position:static;margin:0;padding:6rem var(--gut)}
