@@ -40,14 +40,17 @@ def stars(w,h,k,seed,body='',top=0):
         if any(a<x<c2 and b<y<d for a,b,c2,d in keep): continue
         i+=1; out.setdefault('#ffe6c4' if c<.14 else '#d3e2ff' if c>.84 else NI,[]).append(C(x,y,.42+.85*u**5,o=round(.2+.6*u*u,2)).replace(' fill="none"',''))
     return ''.join(f'<g fill="{c}">{"".join(v)}</g>' for c,v in out.items())
-def svg(w,h,body,label,night=False,sky=0,seed=1):
-    """night：整張都是夜空，外面的卡片也會變成夜色（ui/90-read.css）。sky：背景要撒幾顆星"""
-    bg=f'<rect width="{w}" height="{h}" fill="{NIGHT}"/>'+(stars(w,h,sky,seed,body) if sky else '') if night else ''
-    return f'<svg viewBox="0 0 {w} {h}" class="fig{" night" if night else ""}" role="img" aria-label="{label}">{bg}{body}</svg>'
+def svg(w,h,body,label,night=False,sky=0,seed=1,top=0):
+    """night：整張都是夜空，外面的卡片也會變成夜色，圖貼滿到邊（ui/90-read.css）。sky：背景要撒幾顆星。top：上面多留多少夜空，字才不會貼著卡片的邊"""
+    bg=f'<rect{f" y=\"{-top}\"" if top else ""} width="{w}" height="{h+top}" fill="{NIGHT}"/>'+(stars(w,h,sky,seed,body,-top) if sky else '') if night else ''
+    return f'<svg viewBox="0 {-top} {w} {h+top}" class="fig{" night" if night else ""}" role="img" aria-label="{label}">{bg}{body}</svg>'
 def grad(stops,kind='linear',extra=''):
     """漸層。stops：[(位置, 顏色, 不透明度), …]。傳回 (定義, 填色)"""
     g=uid(); s=''.join(f'<stop offset="{a}" stop-color="{c}"{f" stop-opacity=\"{o[0]}\"" if o else ""}/>' for a,c,*o in stops)
     return f'<{kind}Gradient id="{g}"{extra}>{s}</{kind}Gradient>',f'url(#{g})'
+def fade(x,y,w,h,down=False):
+    """夜空的圖：線畫到邊緣時慢慢淡掉（往右，或往下），不要像被剪斷。蓋在線的上面、字的下面"""
+    d,f=grad([(0,NIGHT,0),(1,NIGHT)],extra=' x1="0" y1="0" x2="0" y2="1"' if down else ''); return d+f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" fill="{f}"/>'
 def box(x,y,w,h,f,r=0,s=None,sw=1.4,o=None):
     return f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"{f" rx=\"{r}\"" if r else ""} fill="{f}"{f" stroke=\"{s}\" stroke-width=\"{sw}\"" if s else ""}{f" opacity=\"{o}\"" if o else ""}/>'
 
