@@ -29,7 +29,7 @@
 :root[data-theme=dark] .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}}
 @media (min-width:60rem){
- .sun .beat{max-width:min(34rem,42vw)}
+ .sun .beat{max-width:min(34rem,42vw)}.sun .beat h2,.sun .beat h3{font-size:min(5.1vw,3.6rem)}      /* 「太陽整天不落下。」剛好一行 */
  .sun-hud text{font-size:1.2rem}.sun-hud [data-g=names] text{font-size:1.5rem}.sun-hud .sun-alt{font-size:1.4rem}.sun-line{stroke-width:2.2}
  .sun .safe>.sun-read{top:calc(var(--bar-h) + clamp(2rem,6vh,4rem));font-size:1.1rem}
  .sun .safe>.sun-high{left:max(var(--gut),50% - 38rem + var(--gut))}.sun-high b{font-size:7.5rem}
