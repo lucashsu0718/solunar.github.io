@@ -105,22 +105,25 @@ void main(){float e=dot(v,v),s=0.;if(e<1.){float th=asin(v.y),la=asin(clamp((2.*
   /* ---------- 上層：貼星系、拖光 ----------
      a：在宇宙裡的位置（一直跟著空間膨脹的座標，主角在 x 軸的 0、1、2、3）　b：大小、哪一張圖、轉幾度、亮度　d：偏暖、亂數、四角 */
   const SKY = `
-attribute vec3 a;attribute vec4 b,d;uniform vec4 V,Y,N,G,H[4],J[4];uniform vec3 C;uniform mat3 M;uniform vec2 S,A;uniform float trail;varying vec4 uv;varying vec3 col;
+attribute vec3 a;attribute vec4 b,d;uniform vec4 V,Y,N,G,H[4],J[4],Q[6];uniform vec3 C;uniform mat3 M;uniform vec2 S,A;uniform float trail,warm;varying vec4 uv;varying vec3 col;
 /* V：C 在畫面上的位置、1 單位幾像素、鏡頭多遠　A：宇宙現在、和拖光尾端那時的大小　C：站在哪裡看
-   Y、N：字幕（下）和計數（上）要保持黑暗的範圍：右緣、上緣或下緣、漸層多寬、多暗　G：星系的亮度、縮到幾倍大、主角的拖光、其他的拖光　H：主角的位置、大小、亮度　J：主角拖光的頭尾 */
+   Y、N：字幕（下）和計數（上）要保持黑暗的範圍：右緣、上緣或下緣、漸層多寬、多暗　G：星系的亮度、縮到幾倍大、主角的拖光、其他的拖光　H：主角的位置、大小、亮度　J：主角拖光的頭尾　Q：六個標示的中心、半寬、半高，星系和拖光都避開 */
 vec3 put(float s){vec3 q=M*(a-C)*s;float w=(V.w-q.z)/V.w;return vec3(V.xy+q.xy*V.z/max(w,.04),w);}
+/* 從 h 到 t 的線，走到幾分之幾會碰到角落留給字的那一塊（兩個座標都小於 0 的地方） */
+float meet(vec2 h,vec2 t){float x=h.x<0.?0.:t.x<0.?h.x/(h.x-t.x):1.,y=h.y<0.?0.:t.y<0.?h.y/(h.y-t.y):1.;return max(x,y);}
 void main(){
-  vec2 k=d.zw,p,h,t;float r,on=b.w,w=1.,wd;bool hero=b.x<0.;vec3 tint=mix(vec3(.86,.94,1.10),vec3(1.10,.96,.80),d.x);
+  vec2 k=d.zw,p,h,t;float r,on=b.w,w=1.,wd;bool hero=b.x<0.;vec3 tint=mix(vec3(.86,.94,1.10),vec3(1.10,.96,.80),d.x)*mix(vec3(1.),vec3(1.,.90,.70),warm);
   if(hero){int i=int(a.x+.5);p=H[i].xy;r=H[i].z;on=H[i].w;tint=vec3(1.);h=J[i].xy;t=J[i].zw;wd=1.3;}
-  else{vec3 s=put(A.x),e=put(A.y);p=s.xy;w=s.z;r=b.x*G.y*V.z/max(w,.04)*.5;on*=G.x*smoothstep(.18,.5,w)*(.12+.88/(1.+.09*w*w));h=p;t=e.xy;wd=.55;
-    on*=(1.-Y.w*(1.-smoothstep(0.,Y.z,length(max(vec2(p.x-Y.x,Y.y-p.y),0.)))))*(1.-N.w*(1.-smoothstep(0.,N.z,length(max(p-N.xy,0.)))));}
+  else{vec3 s=put(A.x),e=put(A.y);p=s.xy;w=s.z;r=b.x*G.y*V.z/max(w,.04)*.5;on*=G.x*smoothstep(.18,.5,w)*(.12+.88/(1.+.09*w*w));h=p;t=mix(h,e.xy,mix(1.,meet(vec2(h.x-Y.x,Y.y-h.y),vec2(e.x-Y.x,Y.y-e.y)),Y.w)*mix(1.,meet(h-N.xy,e.xy-N.xy),N.w));wd=.55;
+    on*=(1.-Y.w*(1.-smoothstep(0.,Y.z,length(max(vec2(p.x-Y.x,Y.y-p.y),0.)))))*(1.-N.w*(1.-smoothstep(0.,N.z,length(max(p-N.xy,0.)))));
+    for(int i=0;i<6;i++)on*=smoothstep(.7,1.2,length((p-Q[i].xy)/(Q[i].zw+(Q[i].z>1.?r*.7:0.))));}
   if(r<1.1){on*=r*r/1.21;r=1.1;}
   if(trail>.5){vec2 g=t-h;float l=length(g);if(hero)on*=G.z;else on*=G.w*step(d.y,.7)*smoothstep(3.,16.,l)*smoothstep(5.,1.4,w);
-    g/=max(l,.01);p=mix(h,t,k.y*.5+.5)+vec2(-g.y,g.x)*k.x*(wd+.9);uv=vec4(0.,0.,k.x,k.y*.5+.5);tint=hero?vec3(1.,.70,.30):vec3(.80,.88,1.);
+    g/=max(l,.01);p=mix(h,t,k.y*.5+.5)+vec2(-g.y,g.x)*k.x*(wd+.9);uv=vec4(0.,0.,k.x,k.y*.5+.5);tint=hero?vec3(1.,.70,.30):mix(vec3(.80,.88,1.),vec3(1.,.88,.66),warm);
   }else{float c=cos(b.z),s=sin(b.z);p+=mat2(c,s,-s,c)*k*r;float i=b.y;vec4 f=i<15.5?vec4((mod(i,4.)+.5)/8.,(floor(i/4.)+.5)/4.,.0625,.125):vec4(.5+(mod(i,2.)+.5)/4.,(floor((i-16.)/2.)+.5)/2.,.125,.25);uv=vec4(f.xy+k*f.zw*.985,k);}
   col=tint*on;gl_Position=on<.003||w<.18?vec4(2.,2.,0.,1.):vec4(p.x/S.x*2.-1.,1.-p.y/S.y*2.,0.,1.);}`;
-  const INK = `precision highp float;uniform sampler2D atlas;uniform float trail;varying vec4 uv;varying vec3 col;
-void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;c=vec3(e*e*pow(1.-uv.w,1.3));}else c=texture2D(atlas,uv.xy).rgb;gl_FragColor=vec4(c*col,1.);}`;
+  const INK = `precision highp float;uniform sampler2D atlas;uniform float trail,px;uniform vec4 Q[6];uniform vec2 S;varying vec4 uv;varying vec3 col;
+void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 at=vec2(gl_FragCoord.x,S.y*px-gl_FragCoord.y)/px;for(int i=0;i<6;i++)e*=smoothstep(.7,1.,length((at-Q[i].xy)/Q[i].zw));c=vec3(e);}else c=texture2D(atlas,uv.xy).rgb;gl_FragColor=vec4(c*col,1.);}`;
 
   /* 星系散在哪裡：中間均勻，往外漸疏（時間倒轉時才會一直有星系從畫面外擠進來）。主角那條線附近留空 */
   let seed = 20; const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647 };
@@ -158,30 +161,31 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;c=vec3(e*e*pow(1.-uv.w,1.3)
       g.activeTexture(g.TEXTURE1); blank(sky, 1024, 512); for (let k = 0; k < 4; k++) { await stamp(sky, map, 0, 0, 1024, 512, null, [0, k * 128, 1024, 128]); g.activeTexture(g.TEXTURE1) } mip(sky); g.activeTexture(g.TEXTURE0); me.redraw();
     }
     paint();
-    const U = draw.U, V4 = ['V', 'Y', 'N', 'G', 'H', 'J'], attr = (i, k, o) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, k, g.FLOAT, false, 44, o) }, go = (t, from, to) => { g.uniform1f(U.trail, t); g.drawElements(g.TRIANGLES, (to - from) * 6, g.UNSIGNED_SHORT, from * 12) };
+    const U = draw.U, V4 = ['V', 'Y', 'N', 'G', 'H', 'J', 'Q'], attr = (i, k, o) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, k, g.FLOAT, false, 44, o) }, go = (t, from, to) => { g.uniform1f(U.trail, t); g.drawElements(g.TRIANGLES, (to - from) * 6, g.UNSIGNED_SHORT, from * 12) };
     return s => {      /* 最多 4 次繪製：拖光、星系，主角的拖光、主角 */
       if (!ready) return false; if (s.G[0] < .003 && s.H[3] < .003 && s.H[7] < .003) return true; g.useProgram(draw.P); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR);      /* 濾色：光疊光，不會爆掉 */
       g.bindBuffer(g.ARRAY_BUFFER, vb); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); attr(1, 3, 0); attr(2, 4, 12); attr(3, 4, 28);
-      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex); g.uniform1i(U.atlas, 0); for (let i = 0; i < 6; i++) g.uniform4fv(U[V4[i]], s[V4[i]]); g.uniform3fv(U.C, s.C); g.uniform2fv(U.A, s.A); g.uniform2fv(U.S, s.S); g.uniformMatrix3fv(U.M, false, s.M);
+      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex); g.uniform1i(U.atlas, 0); for (let i = 0; i < 7; i++) g.uniform4fv(U[V4[i]], s[V4[i]]); g.uniform3fv(U.C, s.C); g.uniform1f(U.warm, s.warm); g.uniform1f(U.px, floor.K); g.uniform2fv(U.A, s.A); g.uniform2fv(U.S, s.S); g.uniformMatrix3fv(U.M, false, s.M);
       if (s.G[0] > .003) { if (s.G[3] > .003) go(1, 0, n); go(0, 0, n) } if (s.G[2] > .003) go(1, n, n + 4); go(0, n, n + 4);
       g.disable(g.BLEND); g.useProgram(base); return true;
     };
   }
 
   /* ---------- 版面：手機上圖在字幕上面，寬螢幕圖在右邊 ---------- */
-  const NOTE = [['我們', '距離 1', '距離 2', '距離 3'], ['我們　距離 2', '距離 1', '從這裡看', '距離 1']], SPEED = [['', '速度 1', '速度 2', '速度 3'], ['速度 2', '速度 1', '', '速度 1']];      /* 站在我們這裡、和站在距離 2 的星系 */
-  const ICON = [0, 1, .78, .60], SIZE = [.60, .48, .54, .46], tags = [F.t0, F.t1, F.t2, F.t3], long = [[0, 0, 0, 0], [0, 0, 0, 0]], cap6 = beats[5], tail6 = cap6.lastElementChild;      /* 主角的大小（光譜旁邊、星系之間）；long：每個標示多寬，用來確定不會被畫面邊緣切掉 */
+  const FAR = [[0, 1, 2, 3], [2, 1, 0, 1]];      /* 四個主角的距離，速度也是同一個數字（V = H₀ D）：站在我們這裡看、站在第三個星系看 */
+  const ICON = [0, 1, .78, .60], SIZE = [.60, .48, .54, .46], tags = [F.t0, F.t1, F.t2, F.t3], cap6 = beats[5], tail6 = cap6.lastElementChild;      /* 主角的大小（光譜旁邊、星系之間） */
   let W = 0, H = 0, PH = 0, wide, L;
+  /* 一句字幕的字，最右邊到哪裡 */
+  const reach = b => { const r = document.createRange(); let x = 0; for (const e of b.children) { r.selectNodeContents(e); x = Math.max(x, r.getBoundingClientRect().right) } return x };
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; PH = pin.clientHeight; wide = WIDE.matches; const gut = beats[0].offsetLeft, top = Math.min(...beats.slice(1).map(b => b.offsetTop)), t = 48 + clamp(H * .03, 12, 34);
-    NOTE.forEach((n, side) => n.forEach((s, i) => { say(tags[i].firstChild, s); say(tags[i].lastChild, SPEED[side][i]); long[side][i] = tags[i].offsetWidth }));
     const z = wide ? { l: W * .45, r: W - Math.max(gut, W / 2 - 640), t, b: H - clamp(H * .07, 14, 70) } : { l: gut, r: W - gut, t, b: top - clamp(H * .03, 12, 34) }, w = z.r - z.l, h = z.b - z.t;
     const pitch = Math.min(h / 4, 176), icon = clamp(w * .2, 58, 132), x0 = z.l + icon, s = (z.r - x0) / (L1 - L0), y0 = z.t + (h - pitch * 4) / 2 + pitch * .5, e = wide ? [.80, .60] : [.45, .893];
     /* U：1 倍距離幾像素。從我們看時膨脹到最遠（.85）、站在別的星系看時膨脹到 1，四個星系和標示都要留在畫面裡 */
-    const cx = z.l + w * (wide ? .34 : .33), U = Math.min((W - 26 - long[0][3] - 9 - cx) / (3 * .85 * e[0] + .143), (h - 16) / (3 * e[1] + .53), wide ? 200 : 230), c1 = clamp(z.t + h * .52, 60 + (2 * e[1] + .3) * U, z.b - (e[1] + .23) * U);
-    const C1 = [z.l + w * .5, c1], words = cap6.offsetLeft + 7 * parseFloat(getComputedStyle(cap6.firstElementChild).fontSize);
-    L = { ...z, edge: gut, wide: F.long.offsetWidth, num: [gauge.offsetLeft + gauge.offsetWidth, gauge.offsetTop + gauge.offsetHeight], ring: U * .27, tag: F.t1.offsetHeight / 2, w, h, pitch, icon, x0, s, y0, e, U, band: pitch * .25, gx: z.l + icon * .40, full: { x: wide ? -W * .015 : -12, s: (W + (wide ? W * .03 : 24)) / (L1 - L0), y: wide ? H * .36 : z.t + h * .42, h: clamp(H * .078, 34, 78) }, C0: [cx, Math.max(z.t + U * .27 + 8, z.t + h * (wide ? .38 : .30))], C1, map: Math.min(w * .5, h * .92), top: wide ? H : top, sky: F.sky.offsetWidth,
-      far: Math.hypot(Math.max(C1[0], W - C1[0]), Math.max(C1[1], PH - C1[1])), cap3: Math.min(beats[2].offsetTop, beats[3].offsetTop, beats[4].offsetTop), at: { cap: [clamp(C1[0], cap6.offsetLeft, words), cap6.offsetTop + 8], num: [gauge.offsetLeft + 60, gauge.offsetTop + 40] } };
+    const cx = z.l + w * (wide ? .34 : .33), U = Math.min((W - 26 - F.t3.offsetWidth - 9 - cx) / (3 * .85 * e[0] + .143), (h - 16) / (3 * e[1] + .53), wide ? Math.max(200, W * .139) : 230), c1 = clamp(z.t + h * .52, 60 + (2 * e[1] + .3) * U, z.b - (e[1] + .23) * U);
+    const C1 = [z.l + w * .5, c1], words = cap6.offsetLeft + 7 * parseFloat(getComputedStyle(cap6.firstElementChild).fontSize), fh = clamp(H * .078, 34, 78);
+    L = { ...z, edge: gut, wide: F.long.offsetWidth, num: [gauge.offsetLeft + gauge.offsetWidth, gauge.offsetTop + gauge.offsetHeight], ring: U * .27, row: F.we.offsetHeight, tag: F.t1.offsetWidth, eye: F.eye.offsetWidth, w, h, pitch, icon, x0, s, y0, e, U, band: pitch * .25, gx: z.l + icon * .40, full: { x: wide ? -W * .015 : -12, s: (W + (wide ? W * .03 : 24)) / (L1 - L0), y: wide ? Math.max(fh + 94, Math.min(H * .36, beats[0].offsetTop - fh - 46)) : z.t + h * .42, h: fh }, C0: [cx, Math.max(z.t + U * .27 + 8, z.t + h * (wide ? .38 : .30))], C1, map: Math.min(w * .5, h * .92, wide ? C1[0] - words - 28 : W), top: wide ? H : top, sky: F.sky.offsetWidth,
+      far: Math.hypot(Math.max(C1[0], W - C1[0]), Math.max(C1[1], PH - C1[1])), text: [Math.max(z.l - 20, reach(beats[2]) + 12, reach(beats[3]) + 12, reach(beats[4]) + 12), Math.min(beats[2].offsetTop, beats[3].offsetTop, beats[4].offsetTop) - 14], at: [clamp(C1[0], cap6.offsetLeft, words), cap6.offsetTop + 8], meter: { x: gauge.offsetLeft, y: gauge.offsetTop + GL.offsetHeight, h: gauge.offsetHeight - GL.offsetHeight, dw: GB.offsetWidth / GB.textContent.length } };
     art.setAttribute('viewBox', `0 0 ${W} ${H}`);
   }
 
@@ -191,14 +195,14 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;c=vec3(e*e*pow(1.-uv.w,1.3)
 
   /* 每一格都重複用同一組陣列，捲動時不會一直配置記憶體 */
   const A = Array(16).fill(0), B = Array(16).fill(0), floor = { K: 1, A, B, star: [0, 0, 0], map: [0, 0, 0, 0], lum: [0, 1, 0, 0], pal: [0, 1, 0, 1] }, vec = n => new Float32Array(n);
-  const deck = { S: vec(2), V: vec(4), A: vec(2), C: vec(3), M: vec(9), Y: vec(4), N: vec(4), G: vec(4), H: vec(16), J: vec(16) }, set = (v, i, a, b, c, d) => { v[i] = a; v[i + 1] = b; if (c !== undefined) v[i + 2] = c; if (d !== undefined) v[i + 3] = d };
+  const deck = { S: vec(2), V: vec(4), A: vec(2), C: vec(3), M: vec(9), Y: vec(4), N: vec(4), G: vec(4), H: vec(16), J: vec(16), Q: vec(24).fill(.01), warm: 0 }, set = (v, i, a, b, c, d) => { v[i] = a; v[i + 1] = b; if (c !== undefined) v[i + 2] = c; if (d !== undefined) v[i + 3] = d };
   /* 畫面上某一點的光有多亮（相對亮度），和著色器同一個算式。字和導覽列照它決定用深色還是淺色 */
   function bright(at) {
     const m = floor.map, l = floor.lum; if (m[2] < 1 || l[0] < .01) return 0; const x = at[0] - m[0], y = at[1] - m[1], r = Math.hypot(x, y) / l[1], a = ramp(1 - Math.hypot(x, 2 * y) / m[2], 0, Math.max(m[3], .01)), pal = floor.pal, I = l[0] * Math.exp(-2.13 * (Math.sqrt(1 + r * r) - 1)) * a * a;
     return 1 - .2126 * Math.exp(-I) - .7152 * Math.exp(-pal[0] * I ** pal[1]) - .0722 * Math.exp(-pal[2] * I ** pal[3]);
   }
 
-  let g, field, under = false; const lit = { cap: false, num: false }, barAt = [0, 24];
+  let g, field, drawn = 0, under = false; const spot = [0, 0];
   const me = Solunar.scene(el, {
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() }); const ro = new ResizeObserver(() => { W = 0; me.redraw() }); ro.observe(pin); ro.observe(safe);
@@ -230,46 +234,48 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;c=vec3(e*e*pow(1.-uv.w,1.3)
       }
       /* 光：星系愈擠愈亮，亮的範圍從中間往外漫開，直到充滿畫面；放出來以後，照溫度一路冷下來，從 3000 K 冷到 3 K，先慢後快 */
       const cool = clamp((p - .852) / .1), K = 3000 * 10 ** (-3 * cool ** 3.4), out = ramp(p, .862, .942), z = Math.exp(mix(Math.log(Math.max(W, PH) * 5), Math.log(L.map), out));
-      const rise = clamp((p - .745) / .052), I = mix(Math.exp(5.1 * rise - 3.2) * ramp(p, .745, .758), Math.exp(3.776 - 6380 / K), ramp(p, .832, .858)), wideAs = L.far * Math.exp(mix(-2.8, .05, ramp(p, .755, .83)));
+      const rise = clamp((p - .745) / .052), I = mix(Math.exp(5.1 * rise - 3.2) * ramp(p, .745, .758), Math.exp(3.776 - 6380 / K), ramp(p, .832, .858)), wideAs = L.far * Math.exp(mix(-2.8, .05, ramp(p, .755, .83)) - .62 * ramp(p, .856, .898));
       /* 顏色：一開始是星光加起來的暖白；後來照黑體的樣子，愈強愈白，弱下去先變金、變橙，最後只剩暗紅 */
       const ember = ramp(p, .775, .82); set(floor.pal, 0, .62 * (.234 / .62) ** ember, mix(1.10, 1.566, ember), .30 * (.0245 / .30) ** ember, mix(1.25, 2.335, ember));
-      set(floor.map, 0, cx, cy, p > .744 ? z : 0, mix(.5, 0, ramp(p, .885, .945))); set(floor.lum, 0, I, p > .86 ? Math.min(wideAs, z * .85) : wideAs, mix(.04, .34, ramp(p, .866, .895)) + 2.1 * ramp(p, .900, .918), ramp(p, .901, .94));
+      set(floor.map, 0, cx, cy, p > .744 ? z : 0, mix(.5, 0, ramp(p, .885, .945))); set(floor.lum, 0, I, p > .86 ? Math.min(wideAs, z * .85) : wideAs, mix(.03, .08, ramp(p, .866, .895)) + 2.3 * ramp(p, .897, .919), ramp(p, .906, .942));
       if (p < .12) set(floor.star, 0, W / 2, f.y, 1 - ramp(p, .012, .040)); else set(floor.star, 0, P[0], P[1], ramp(p, .172, .20) * (1 - ramp(p, .38, .415)) * .62);
       g.fit(); floor.K = canvas.width / W; g.set(floor).draw(t, dt);
       /* 星系：鏡頭繞著主角那條線慢慢轉，主角留在原位，前後的星系錯開，才看得出遠近 */
       const turn = mix(-.42, .42, ramp(p, .33, .70)) + (back ? (1 - a) * .25 : 0), co = Math.cos(turn), si = Math.sin(turn), M = deck.M;
       set(deck.S, 0, W, PH); set(deck.V, 0, cx, cy, L.U, 6 * mix(2.2, 1, ramp(p, .33, .43))); set(deck.A, 0, a, past); deck.C[0] = c; set(M, 0, ex, ey, 0, -ey * co); set(M, 4, ex * co, si, ey * si, -ex * si); M[8] = co;
-      if (wide) set(deck.Y, 0, L.l - 20, L.cap3 - 14, 90, quiet); else set(deck.Y, 0, 9999, L.b + 20, 80, quiet); set(deck.N, 0, L.num[0], L.num[1], 90, ramp(p, .692, .71));
-      set(deck.G, 0, ramp(p, .34, .42) * melt * mix(1, .66, ramp(p, .52, .56) * (1 - ramp(p, .68, .72))), small, run, run * (back ? mix(.26, .62, ramp(a, .05, .5)) : .62));
-      marks(p, shift, glide, fly, cx, cy, age, K, num, field(deck) ? 1 : 0);
-      if (under) { barAt[0] = W / 2; Solunar.bar(bright(barAt) > .33 ? 'light' : 'dark') }
+      if (wide) set(deck.Y, 0, L.text[0], L.text[1], 90, quiet); else set(deck.Y, 0, 9999, L.b + 20, 80, quiet); set(deck.N, 0, L.num[0], L.num[1], 90, ramp(p, .692, .71));
+      set(deck.G, 0, ramp(p, .34, .42) * melt * mix(1, .66, ramp(p, .52, .56) * (1 - ramp(p, .68, .72))), small, run, run * (back ? mix(.26, .62, ramp(a, .05, .5)) : .62)); deck.warm = ramp(p, .765, .797);
+      marks(p, shift, glide, fly, cx, cy, age, K, num); drawn = field(deck) ? 1 : 0; if (!drawn) me.redraw();
+      if (under) { spot[0] = W / 2; spot[1] = 24; Solunar.bar(bright(spot) > .33 ? 'light' : 'dark') }
     }
   });
 
   /* ---------- 標示 ---------- */
-  function marks(p, shift, glide, fly, cx, cy, age, K, num, ok) {
-    const f = L.full, on0 = ramp(p, .086, .106) * (1 - ramp(p, .118, .134)), on1 = ramp(p, .198, .220) * (1 - ramp(p, .312, .328)), h = L.band, x656 = lineX(656, 0, 0);
+  function marks(p, shift, glide, fly, cx, cy, age, K, num) {
+    const f = L.full, on0 = ramp(p, .078, .094) * (1 - ramp(p, .112, .128)), on1 = ramp(p, .198, .220) * (1 - ramp(p, .298, .316)), h = L.band, x656 = lineX(656, 0, 0);
     if (fade(F.comb, on0 * .7)) { const x = l => f.x + (l - L0) * f.s, yt = f.y - f.h; F.comb.setAttribute('d', LINES.map(l => `M${x(l)} ${yt - 6}V${yt - 18}`).join('') + `M${x(410)} ${yt - 18}H${x(656)}`); place(F.h, (x(410) + x(656)) / 2 - 7, yt - 46, on0) } else fade(F.h, 0);
     place(F.short, L.edge, f.y + f.h + 14, on0); place(F.long, W - L.edge - L.wide, f.y + f.h + 14, on0); place(F.home, L.x0, rowY(0) - h - 25, on1);
     if (fade(F.guide, on1 * .66)) { let d = ''; for (const l of LINES) for (let i = 0; i < 3; i++) d += `M${lineX(l, i, shift).toFixed(1)} ${rowY(i) + h + 4}L${lineX(l, i + 1, shift).toFixed(1)} ${rowY(i + 1) - h - 4}`; F.guide.setAttribute('d', d) }
     if (fade(F.moved, on1 * shift)) { let d = ''; for (let i = 1; i < 4; i++) d += `M${x656} ${rowY(i) + h + 7}H${lineX(656, i, shift)}`; F.moved.setAttribute('d', d) }
     if (fade(F.rest, on1 * shift * .6)) F.rest.setAttribute('d', `M${x656} ${rowY(0) + h + 4}V${rowY(3) + h + 7}`);
-    /* 站的地方換了，標示先淡出，換好字再出現。靠近畫面邊緣（12 像素）之前就先淡掉，不會被切到一半 */
-    const side = glide < .5 ? 0 : 1, turn = clamp(Math.abs(glide - .5) * 5 - 1), end = 1 - ramp(p, .672, .690), P = deck.H, at = p > .354;
+    /* 圈和「從這裡看」是觀測者，跟著鏡頭走；「我們」一直跟著我們的星系。換了地方，距離和速度先淡出，換好數字再出現 */
+    const side = glide < .5 ? 0 : 1, turn = clamp(Math.abs(glide - .5) * 6 - 1.6), end = 1 - ramp(p, .672, .690), on = ramp(p, .375, .41) * end * drawn, P = deck.H, home = 1 - ramp(glide, .12, .5), lift = wide ? .9 : 0;
     for (let i = 0; i < 4; i++) {
-      const e = tags[i], v = SPEED[side][i]; say(e.firstChild, NOTE[side][i]); say(e.lastChild, v); fade(e.lastChild, ramp(p, .40, .43));
-      if (!at) { place(e, L.gx - 24, rowY(i) + L.icon * .40, (i ? ramp(p, .175 + i * .010, .20 + i * .010) : 0) * (1 - ramp(p, .318, .334))); continue }
-      const x = P[i * 4] + (i === 2 * side ? L.ring : P[i * 4 + 2] * .62) + 9, k = v ? L.tag : L.tag / 2, yy = P[i * 4 + 1] - k, room = ramp(W - x - long[side][i], 12, 26) * ramp(x, 12, 26) * ramp(yy, 50, 62) * ramp(L.top - yy - 2 * k, 2, 18);
-      place(e, x, yy, ramp(p, .375, .41) * Math.min(1, P[i * 4 + 3]) * turn * end * room * ok);
+      const e = tags[i], n = FAR[side][i], r = P[i * 4 + 2] * .62 + 9; if (i && p < .354) { say(e.firstChild, '距離 ' + i); fade(e.lastChild, 0); place(e, L.gx - 24, rowY(i) + L.icon * .40, ramp(p, .175 + i * .010, .20 + i * .010) * (1 - ramp(p, .298, .316))); set(deck.Q, i * 4 + 8, 0, 0, .01, .01); continue }
+      if (n) { say(e.firstChild, '距離 ' + n); say(e.lastChild, '速度 ' + n) } fade(e.lastChild, ramp(p, .40, .43)); inside(e, P[i * 4] + r, P[i * 4 + 1] - L.row * (i ? side && i < 2 ? 1 + lift : 1 : .5 + lift), L.tag, L.row * 2, n ? on * turn * Math.min(1, P[i * 4 + 3]) : 0, i + 2);
     }
-    if (fade(F.here, ramp(p, .40, .425) * end * .85 * ok)) F.here.setAttribute('d', `M${cx - L.ring} ${cy}a${L.ring} ${L.ring} 0 1 0 ${2 * L.ring} 0a${L.ring} ${L.ring} 0 1 0 ${-2 * L.ring} 0`);
+    inside(F.we, P[0] + mix(P[2] * .62, L.ring, home) + 9, P[1] - L.row * mix(1.5 + lift, 1, home), L.row * 1.6, L.row, on * Math.min(1, P[3]), 0); inside(F.eye, cx + L.ring + 9, cy - L.row * mix(.5, 0, home), L.eye, L.row, on * ramp(p, .40, .425), 1);
+    if (fade(F.here, ramp(p, .40, .425) * end * .85 * drawn)) F.here.setAttribute('d', `M${cx - L.ring} ${cy}a${L.ring} ${L.ring} 0 1 0 ${2 * L.ring} 0a${L.ring} ${L.ring} 0 1 0 ${-2 * L.ring} 0`);
     /* 計數：先是宇宙的年齡，再是光的溫度。底下的光很亮時，字換成深色 */
     const cold = p > .82, show = cold ? ramp(p, .832, .848) : num, n = cold ? K > 300 ? Math.round(K / 10) * 10 : Math.round(K) : Math.round(age); if (gauge.was !== show) gauge.style.visibility = show < .01 ? 'hidden' : 'visible'; fade(gauge, show);
     say(GL, cold ? '溫度' : '宇宙年齡'); if (GB.n !== n) { GB.n = n; GB.textContent = n } say(GI, cold ? 'K' : '億年'); fade(GI, !cold && !n ? 0 : 1);
-    tone('num', gauge, bright(L.at.num) > .2); tone('cap', beats[5], bright(L.at.cap) > .3); fade(tail6, ramp(p, .918, .94));
+    const m = L.meter, end6 = m.x + m.dw * (n > 999 ? 4 : n > 99 ? 3 : n > 9 ? 2 : 1); tint(GL, m.x + 30, m.y - 11, .18); tint(GB, (m.x + end6) / 2, m.y + m.h / 2, .22); tint(GI, end6 + 16, m.y + m.h - 14, .18); tint(cap6, L.at[0], L.at[1], .265); fade(tail6, ramp(p, .918, .94));
     place(F.sky, cx - L.sky / 2, cy + L.map / 2 + 14, ramp(p, .950, .972));
   }
-  function tone(k, e, on) { if (lit[k] !== on) { lit[k] = on; e.classList.toggle('cosmos-lit', on) } }
+  /* 標示離畫面邊緣不到 12 像素之前就先淡掉，不會被切到一半 */
+  function inside(e, x, y, w, h, o, k) { o = o && o * ramp(W - x - w, 12, 26) * ramp(x, 12, 26) * ramp(y, 52, 64) * ramp(L.top - y - h, 2, 18); place(e, x, y, o); set(deck.Q, k * 4, x + w / 2, y + h / 2, o < .01 ? .01 : (w * .62 + 8) * o, o < .01 ? .01 : (h * .62 + 7) * o) }
+  /* 字的顏色：暗底用原本的銀，中間亮度用純白，亮底換成深色。flip 是白字和深色字對比一樣高的那個亮度 */
+  function tint(e, x, y, flip) { spot[0] = x; spot[1] = y; const l = bright(spot), k = l > flip ? 'lit' : l > .05 ? 'mid' : ''; if (e.tone !== k) e.dataset.on = e.tone = k }
 
   /* 導覽列：這一段壓在導覽列底下時，由這裡照光的亮度決定深淺；一離開，下一段會自己設定 */
   if (!me) return; new IntersectionObserver(es => { under = es[es.length - 1].isIntersecting; if (under) me.redraw() }, { rootMargin: '-24px 0px -96% 0px' }).observe(el); addEventListener('bartone', () => { if (under) me.redraw() });
