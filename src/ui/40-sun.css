@@ -16,6 +16,7 @@
 .sun-on b{color:var(--fg)}.sun-noon span{color:var(--accent)}
 .sun .safe>.sun-where{right:var(--gut);text-align:right}
 .sun-where b{font-size:1.3rem;line-height:1.35}
+.sun .beat h2,.sun .beat h3{font-size:min(8.8vw,clamp(2rem,1.3rem + 3.6vw,3.6rem))}      /* 最窄的手機上「夏至正午，嘉義的竿子」也放得進一行 */
 .sun .beat p{word-break:keep-all}.sun .beat p b{white-space:nowrap}
 /* 沒有 WebGL 或沒有 JavaScript 時的儀器：拉絲金屬、玻璃罩、太陽，都是漸層 */
 .sun{--sun-a:#cfcecb;--sun-b:#f4f3f1;--sun-c:#dbd9d6;--sun-d:#e9e8e5;--sun-e:#a3a9b0;--sun-f:#dfe3e7;--sun-g:#5f7f9e;--sun-h:#6b727a;--sun-i:#3d434a;--sun-j:#ffcf4d}
@@ -34,6 +35,10 @@
  .sun .safe>.sun-high{left:max(var(--gut),50% - 38rem + var(--gut))}.sun-high b{font-size:7.5rem}
  .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
 }
+@media (min-width:35rem) and (max-height:30rem){      /* 手機橫放：左邊讀數和字幕，右邊儀器 */
+ .sun .beat{max-width:22rem;bottom:1.4rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
+ .sun .safe>.sun-read{top:calc(var(--bar-h) + .8rem)}.sun-high b{font-size:3.2rem}
+}
 /* 沒有 JavaScript：先看圖，字幕接在下面。圖是正午的三個太陽 */
 .sun-more{display:none}.nojs .sun-more{display:inline}
-.nojs .sun .pin{padding-top:4.5rem}.nojs .sun-hud{position:relative;height:auto;max-width:36rem}.nojs .sun-hud>g{opacity:1}.nojs .sun .safe>.sun-read{display:none}
+.nojs .sun .pin{padding-top:4.5rem}.nojs .sun-hud{position:relative;height:auto;max-width:36rem;margin-left:calc(var(--gut) - 1.25rem)}.nojs .sun-hud text{font-size:.875rem}.nojs .sun-hud .sun-alt{font-size:1rem}.nojs .sun-hud [data-g=names] text{font-size:1.06rem}.nojs .sun-hud>g{opacity:1}.nojs .sun .safe>.sun-read{display:none}
