@@ -1,0 +1,28 @@
+/* 再往外看：十格，每格一件事、一張圖。從陽光開始，到銀河系外面結束。
+   .dark 的格子永遠是黑的（真的在發光的東西放黑底），其餘跟著日間／夜間；金色那一格兩種配色都是金色 */
+.bento{--bento-p:1.15rem}
+.bento-g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:0;padding:0;list-style:none}
+.bento-g>li{display:grid;min-width:0;grid-column:span 2}
+.bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun){grid-column:auto}
+.bento-t{position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;min-width:0;min-height:17rem;padding:var(--bento-p);border-radius:var(--r);background:var(--card);color:var(--fg);-webkit-tap-highlight-color:transparent}
+.bento-t:hover{text-decoration:none}
+.bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .45rem;font-size:.84rem;line-height:1.35;color:var(--fg2)}
+.bento-t small::after{content:"";flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
+.bento-t h3{font-size:1.9rem;line-height:1.16;letter-spacing:-.02em}
+.bento-t p{margin:.5rem 0 0;font-size:.95rem;line-height:1.5;color:var(--fg2);word-break:keep-all}
+.bento-art{position:absolute;z-index:-1;inset:0}
+.bento-sec .bento-t{background:linear-gradient(100deg,#ffd879,#f3a928);color:#0e1318}.bento-sec :is(small,p){color:inherit}
+.bento-com .bento-t,.bento-occ .bento-t{min-height:28rem}
+@media (max-width:43.99rem){.bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun) h3{font-size:clamp(1rem,5.1vw,1.3rem)}}
+@media (min-width:44rem) and (max-width:59.99rem){
+ .bento-g{grid-template-columns:repeat(6,1fr);gap:1rem}.bento-g>li{grid-column:span 3}
+ .bento-g>:is(.bento-ven,.bento-sort){grid-column:span 2}.bento-g>.bento-com{grid-column:span 4;grid-row:span 2}.bento-g>.bento-occ{grid-row:span 2}.bento-g>:is(.bento-hue,.bento-gal){grid-column:span 6}
+}
+@media (min-width:60rem){
+ .bento{--bento-p:1.75rem}.bento-g{grid-template-columns:repeat(12,1fr);grid-template-rows:21rem 19rem 19rem 20rem 19rem 28rem;gap:1.25rem}
+ .bento-g .bento-t{min-height:0}
+ .bento-g>.bento-sec{grid-column:1/8}.bento-g>.bento-mag{grid-column:8/13}
+ .bento-g>.bento-ven{grid-column:1/6;grid-row:2}.bento-g>.bento-sort{grid-column:1/6;grid-row:3}.bento-g>.bento-com{grid-column:6/13;grid-row:2/4}
+ .bento-g>.bento-occ{grid-column:1/5;grid-row:4/6}.bento-g>.bento-win{grid-column:5/9;grid-row:4}.bento-g>.bento-hun{grid-column:9/13;grid-row:4}.bento-g>.bento-hue{grid-column:5/13;grid-row:5}
+ .bento-g>.bento-gal{grid-column:1/13;grid-row:6}
+}
