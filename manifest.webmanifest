@@ -1,7 +1,7 @@
 {
- "name": "solunar 學測地球科學",
+ "name": "solunar 從地球看宇宙",
  "short_name": "solunar",
- "description": "學測地球科學總複習：第 2 章從地球看宇宙、第 4 章深藍的脈動",
+ "description": "學測地球科學第 2 章總複習",
  "lang": "zh-Hant-TW",
  "start_url": "./",
  "scope": "./",

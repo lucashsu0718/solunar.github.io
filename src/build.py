@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""solunar 建置程式：把 src/content/*.txt 組成網頁。一章一個網頁，每一章自己的設定與首頁寫在 src/chapters/。
+"""solunar 建置程式：把 src/content/*.txt 組成網站根目錄的 index.html。
 
 用法：python3 src/build.py
 只需要 Python 3。內容出現新的字時，會用 fonttools 重做字型（pip install fonttools brotli）；
 沒有 fonttools 或下載不到完整字型時會跳過，新字先用系統字型顯示。
 """
-import hashlib, html, importlib, json, re, subprocess, sys, urllib.request
+import hashlib, html, json, re, subprocess, sys, urllib.request
 from pathlib import Path
-import figs
+import figs, qfigs                # qfigs 載入時會把題目附圖登記到 figs.F
 from brand import wordmark
-from chapters import CHAPTERS
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 ASSETS = ROOT / 'assets'
-SHARE = 'https://raw.githubusercontent.com/lucashsu0718/solunar.github.io/main/assets/'   # 分享預覽圖要寫完整網址；儲存庫改名後這個網址仍然有效
+SHARE = 'https://raw.githubusercontent.com/lucashsu0718/solunar.github.io/main/assets/share.jpg'   # 分享預覽圖要寫完整網址；儲存庫改名後這個網址仍然有效
 FONT = 'https://raw.githubusercontent.com/google/fonts/main/ofl/cactusclassicalserif/CactusClassicalSerif-Regular.ttf'
+FILES = ['2-1', '2-2', '2-x', '2-3', '2-4', '3-appendix']
+UNITS = {                         # 單元：（名稱，這個單元回答的問題）
+    '2-1': ('地球外的太空', '我們住在哪裡？'), '2-2': ('從地球看星空', '抬頭看到什麼？'), '專題': ('月球與行星', '月亮和行星什麼時候看得到？'),
+    '2-3': ('恆星亮度與顏色', '一點星光透露了什麼？'), '2-4': ('膨脹中的宇宙', '宇宙往哪裡去？'), '附錄': ('考前與查閱', '考前翻這裡')}
 CN = ['', *'一二三四五六七八九十', *('十' + c for c in '一二三四五六七八九'), '二十']
 esc = lambda s: html.escape(s, quote=False)
 split = lambda x: [c.strip() for c in x.split('|')]
 load_json = lambda name: json.loads((SRC / name).read_text('utf8')) if (SRC / name).exists() else {}
-PARTIAL = '--partial' in sys.argv            # 撰寫途中先略過還沒寫好的檔案與連結
-CH = None                                  # 正在產生的那一章，見 chapters/__init__.py
-label = lambda u: re.sub(r'(?<=\d)[a-z]$', '', u)     # 同一節拆成幾個單元時（4-2a、4-2b），畫面上只寫 4-2
 VIEWBOX = load_json('viewbox.json')        # 圖的上下留白裁切，由 prerender.py 量出來
 
 # ---------------------------------------------------------------- 文字與圖
@@ -34,7 +34,7 @@ def fig(name):
 
 def link(n, text=None): return f'<a href="#s{n}" data-go="{n}">{text or f"第 {n} 節"}</a>'
 
-NUM = re.compile(r'[+−±]?[0-9A-Za-zΑ-ωμ][0-9A-Za-zΑ-ωμ°′″%‰.,/×÷+−\-～]*(?: ?[0-9A-Za-z%‰°]+)*')
+NUM = re.compile(r'[+−±]?[0-9A-Za-zΑ-ωμ][0-9A-Za-zΑ-ωμ°′″%.,/×÷+−\-～]*(?: ?[0-9A-Za-z%°]+)*')
 
 def strong(s):
     """重點：中文字下面點著重號，數字與字母太窄、點會黏在一起，改用底線"""
@@ -109,10 +109,9 @@ def block(r, x, S):
     if k == 'steps':
         return f'<div class="steps"><h3>{inl(arg)}</h3><ol>' + ''.join(f'<li>{inl(q)}</li>' for q in r.until('steps')) + '</ol></div>'
     if k == 'box':
-        typ, ti = arg.split('|', 1); L = r.until('box'); assert typ in ('trap', 'note', 'key', 'teacher'), arg
+        typ, ti = arg.split('|', 1); L = r.until('box'); assert typ in ('trap', 'note', 'key'), arg
         li = [q[2:] for q in L if q.startswith('- ')]; ps = [q for q in L if not q.startswith('- ')]; assert not (li and ps), ti
         body = '<ul>' + ''.join(f'<li>{inl(q)}</li>' for q in li) + '</ul>' if li else ''.join(f'<p>{inl(q)}</p>' for q in ps)
-        if typ == 'teacher': S['tb'].append((inl(ti), body)); return f'<aside class="box teacher"><h3><b>老師強調</b><span>{inl(ti)}</span></h3>{body}</aside>'
         return f'<aside class="box {typ}"><h3>{inl(ti)}</h3>{body}</aside>'
     if k == 'check':
         out = f'<h2><span>{inl(arg)}</span></h2><ul class="chk-list">'
@@ -122,25 +121,8 @@ def block(r, x, S):
         return out + '</ul>'
     if k == 'list':
         return f'<h2><span>{inl(arg)}</span></h2><ul class="refs">' + ''.join(f'<li>{inl(q)}</li>' for q in r.until('list')) + '</ul>'
-    if k == 'teacher': return TEACHER                 # 讀完整章之後才換成老師強調的重點與題目，見 teacher_index()
     if k == 'licenses': return f'<details class="lic"><summary>{inl(arg)}</summary><pre></pre></details>'
     raise SystemExit(('不認得的標記', x))
-
-TEACHER = '<!--teacher-->'
-def teacher_index(secs):
-    """把各節「老師強調」的內容和老師講義上的題目收在同一頁，考前可以只看這一頁"""
-    out = ''
-    for u, name, _, group in grouped(secs):
-        inner = ''
-        for S in group:
-            qs = [q for i in S['items'] for q in i['qs'] if '老師講義' in q['src']]
-            if not (S['tb'] or qs): continue
-            inner += f'<section class="ti"><h3><a href="#s{S["id"]}" data-go="{S["id"]}">第 {S["id"]} 節　{S["h1"]}</a></h3>'
-            inner += ''.join(f'<h4>{ti}</h4>{b}' for ti, b in S['tb'])
-            if qs: inner += '<p class="tqs"><span>老師的題目</span>' + ''.join(f'<a class="tq" href="#q{q["id"]}" data-go="{S["id"]}" data-q="{q["id"]}" data-u="{q["uid"]}">第 {q["id"].split("-")[1]} 題</a>' for q in sorted(qs, key=lambda q: int(q['id'].split('-')[1]))) + '</p>'
-            inner += '</section>'
-        if inner: out += f'<h2><span>{label(u)}　{name}</span></h2>{inner}'
-    return out
 
 # ---------------------------------------------------------------- 題目
 def parse_question(head, lines, sid):
@@ -220,7 +202,7 @@ def practice(S):
 # ---------------------------------------------------------------- 讀檔
 def parse_section(lines):
     # #S 節次|標題（~ 是可以換行的地方）|單元|近三年學測考過的年度
-    p = split(lines[0][3:]); S = dict(id=p[0], title=p[1].replace('~', ''), h1=brk(esc(p[1])), unit=p[2], year=p[3] if len(p) > 3 else '', h=0, t=0, f=0, ck=0, hook='', items=[], tb=[])
+    p = split(lines[0][3:]); S = dict(id=p[0], title=p[1].replace('~', ''), h1=brk(esc(p[1])), unit=p[2], year=p[3] if len(p) > 3 else '', h=0, t=0, f=0, ck=0, hook='', items=[])
     r = Lines([x.rstrip() for x in lines[1:]]); out = []
     isq = lambda x: x.startswith(('#Q ', '#G '))
     def take():
@@ -243,8 +225,7 @@ def parse_section(lines):
 
 def load():
     secs = {}
-    for f in CH.FILES:
-        if PARTIAL and not (SRC / 'content' / f'{f}.txt').exists(): continue
+    for f in FILES:
         cur = None
         for x in (SRC / 'content' / f'{f}.txt').read_text('utf8').split('\n') + ['#S ']:
             if x.startswith('#S '):
@@ -255,14 +236,13 @@ def load():
     return secs
 
 # ---------------------------------------------------------------- 頁面
-def grouped(secs): return [(u, name, ask, [S for S in secs.values() if S['unit'] == u]) for u, (name, ask) in CH.UNITS.items()]
+def grouped(secs): return [(u, name, ask, [S for S in secs.values() if S['unit'] == u]) for u, (name, ask) in UNITS.items()]
 
 def toc(secs):
     """橫排目錄：手機按「目錄」打開，寬螢幕固定在左邊"""
     out = ''
     for u, name, _, group in grouped(secs):
-        if not group: continue
-        out += f'<h3>{label(u)}　{name}</h3><ol>'
+        out += f'<h3>{u}　{name}</h3><ol>'
         for S in group:
             i = S['id']; pg = f'<span class="pg" data-n="{i}"></span>' if S['items'] else '<span></span>'
             out += f'<li><a href="#s{i}" data-go="{i}"><span class="n">{i if i.isdigit() else ""}</span><span class="t">{S["h1"]}</span>{pg}</a></li>'
@@ -271,52 +251,49 @@ def toc(secs):
     return out
 
 def book(secs):
-    """首頁的直排目次：由右往左翻。做完一節，那一節的月亮就圓（第二章）、水就漲滿（第四章），由 CH.gauge 決定"""
+    """首頁的直排目次：由右往左翻，做完一節，那一節的月亮就圓"""
     out = ''
     for u, name, ask, group in grouped(secs):
         tcy = ' class="tcy"' if u[0].isdigit() else ''
-        if not group: continue
-        out += f'<div class="unit"><h3><b{tcy}>{label(u)}</b><span>{name}</span></h3><p>{ask}</p><ol>'
+        out += f'<div class="unit"><h3><b{tcy}>{u}</b><span>{name}</span></h3><p>{ask}</p><ol>'
         for S in group:
             i = S['id']; year = f'<em>{S["year"]} 考過</em>' if S['year'] else ''
-            gauge = CH.gauge(i) if S['items'] else ''
-            out += f'<li><a href="#s{i}" data-go="{i}"><span class="cn">{CN[int(i)] if i.isdigit() else ""}</span><span class="t">{S["h1"]}</span>{year}{gauge}</a></li>'
+            moon = f'<i class="ph pg" data-n="{i}" role="img"></i>' if S['items'] else ''
+            out += f'<li><a href="#s{i}" data-go="{i}"><span class="cn">{CN[int(i)] if i.isdigit() else ""}</span><span class="t">{S["h1"]}</span>{year}{moon}</a></li>'
         if u == '附錄': out += '<li><a href="#sW" data-go="W"><span class="cn"></span><span class="t">錯題本</span><span class="wn pg" data-n="W"></span></a></li>'
         out += '</ol></div>'
     return f'<div class="book-t"><h2>目次</h2><span>往左翻</span></div><nav class="book" aria-label="目次">{out}</nav>'
 
-def chapters():
-    """章的切換：一章一個字"""
-    out = ''
-    for c in CHAPTERS:
-        here = ' aria-current="page"' if c is CH else ''
-        out += f'<a href="{CH.BASE + c.PATH if c is not CH else "#s0"}"{" data-go=\"0\"" if c is CH else ""}{here}><b aria-hidden="true">{c.CHAR}</b><span><small>第 {c.ID} 章</small>{c.NAME}</span></a>'
-    return f'<nav class="chaps" aria-label="章">{out}</nav>'
+def home(secs, total):
+    n = sum(1 for i in secs if i.isdigit())
+    return f"""<section id="s0" class="on" data-t="首頁">
+<header class="hero"><div class="day"><span class="sun"></span></div><div class="night"><canvas class="moon" width="720" height="720"></canvas></div><p class="ming" aria-hidden="true"><span>明</span><span>明</span></p><h1>從地球看宇宙</h1></header>
+<p class="nojs-msg">這個瀏覽器沒有啟動互動功能，題目詳解會全部攤開。用 Chrome 或 Safari 開啟，就能作答、操作模擬器和收錯題。</p>
+<div class="say"><p class="big">日和月，合起來是明。</p><p>看懂太陽和月亮怎麼走，這一章就明白了。學測地球科學第 2 章，{n} 節觀念、{total} 題練習，每個選項都有詳解。</p></div>
+<div class="until"><p class="big"></p><ol class="moons"></ol><p class="now"></p></div>
+<div class="start"><p>建議先練第 6 到 15 節「從地球看天空」。前一節是後一節的工具，照順序走最省力。</p><a class="cta" href="#s6" data-go="6">從第 6 節開始</a><a class="cta two" id="resume" href="#s1" data-go="1" hidden></a><span id="total"></span></div>
+{book(secs)}
+<footer class="foot"><p>太陽和月亮的位置在你的瀏覽器裡即時計算。作答紀錄只存在這台裝置，不會上傳。開過一次之後，沒有網路也能用。</p><p>「學測」題出自大考中心歷屆試題，部分附圖重繪；「新編」題與其他圖表為自製。月面影像由 Ruslan Kabatsayev 用 NASA LROC 資料製作（取自 Stellarium），本站裁切並打光，以 <a class="nw" href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a> 授權。{link("C", "資料來源")}</p></footer></section>"""
 
 def opener(i, unit, title, hook):
-    """各節開頭：直排的篇名與一句話，左邊的月亮或水尺由 moon.js、tide.js 依進度畫"""
-    if hasattr(CH, 'opener'): return CH.opener(i, unit, title, hook)
+    """各節開頭：直排的篇名與一句話，左邊的月亮由 moon.js 依進度畫"""
     no = f'<span>第{CN[int(i)]}節</span>' if i.isdigit() else ''
     return f'<header class="open"><div class="art" aria-live="polite"></div><p class="run"><span>{unit}</span>{no}</p><h1>{title}</h1><p class="hook">{hook}</p></header>'
 
 def body(secs):
     seq = list(secs); done = {i: practice(S) for i, S in secs.items()}
-    qs = [q for S in secs.values() for i in S['items'] for q in i['qs']]
-    n = sum(1 for i in secs if i.isdigit()); out = CH.home(n=n, total=len(qs), book=book(secs), chapters=chapters(), link=link, secs=secs, grouped=grouped(secs), label=label)
+    qs = [q for S in secs.values() for i in S['items'] for q in i['qs']]; out = home(secs, len(qs))
     name = lambda j: '回首頁' if j == '0' else '錯題本' if j == 'W' else secs[j]['h1']
     for k, (i, S) in enumerate(secs.items()):
         pv = seq[k - 1] if k else '0'; nx = seq[k + 1] if k + 1 < len(seq) else 'W'
         nav = f'<nav class="pn" aria-label="前後節"><a href="#s{pv}" data-go="{pv}"><span>上一節</span>{name(pv)}</a><a class="nx" href="#s{nx}" data-go="{nx}"><span>下一節</span>{name(nx)}</a></nav>'
-        out += f'<section id="s{i}" data-t="{esc(S["title"])}">{opener(i, label(S["unit"]) + "　" + CH.UNITS[S["unit"]][0], S["h1"], S["hook"])}<div class="text">{S["body"]}{done[i]}{nav}</div></section>'
+        out += f'<section id="s{i}" data-t="{esc(S["title"])}">{opener(i, S["unit"] + "　" + UNITS[S["unit"]][0], S["h1"], S["hook"])}<div class="text">{S["body"]}{done[i]}{nav}</div></section>'
     out += '<section id="sW" data-t="錯題本">' + opener('W', '附錄　考前與查閱', '錯題本', brk('答錯的題目會自動收進來。重做答對之後，它就會離開這裡。')) + '<div class="text"><div id="wl"></div><div id="clr" class="clr"></div></div></section>'
-    if TEACHER in out: out = out.replace(TEACHER, teacher_index(secs))
-    known = set(secs) | {'0', 'W'}; dead = sorted({x for x in re.findall(r'data-go="(\w+)"', out) if x not in known})
-    assert PARTIAL or not dead, ('連到不存在的節', dead)
     return out, qs
 
 def ming_font(page):
-    """全站的明體只收用到的字，檔案才會小。出現新字時，拿完整字型重新挑一次。有自己字型的章（第四章）不算在內"""
-    text = page + ''.join((ASSETS / x).read_text('utf8') for x in dict.fromkeys(x for ch in CHAPTERS if not hasattr(ch, 'fonts') for x in (*ch.SCRIPTS, 'app.js')))
+    """全站的明體只收用到的字，檔案才會小。出現新字時，拿完整字型重新挑一次"""
+    text = page + ''.join((ASSETS / n).read_text('utf8') for n in ('sims.js', 'moon.js', 'app.js'))
     need = {c for c in text if c > ' '}; seen = SRC / 'ming.chars'; old = set(seen.read_text('utf8')) if seen.exists() else set()
     if need <= old and (ASSETS / 'ming.woff2').exists(): return
     full = SRC / FONT.rsplit('/', 1)[1]
@@ -328,26 +305,15 @@ def ming_font(page):
     except (OSError, subprocess.CalledProcessError) as e:
         (SRC / 'ming.new').unlink(missing_ok=True); print('字型沒有更新，這些新字會用系統字型顯示：', ''.join(sorted(need - old)), e)
 
-ver = lambda name: hashlib.sha1((ASSETS / name).read_bytes()).hexdigest()[:8]
-
-def render(ch, dump):
-    """一章的網頁內容（不含外框）。先全部產生，才知道字型要收哪些字"""
-    global CH
-    CH = ch; importlib.import_module(ch.FIGS); secs = load(); content, qs = body(secs)
-    dump += [{k: q[k] for k in ('id', 'uid', 'src', 'typ', 'ans', 'core', 'ops', 'stem', 'notes')} | {'ch': ch.ID} for q in qs]
-    n = sum(1 for i in secs if i.isdigit()); title = getattr(ch, 'TITLE', f'solunar｜{ch.NAME}'); desc = ch.desc(n, len(qs))
-    count = '、'.join(f'{i}:{sum(len(x["qs"]) for x in S["items"])}' for i, S in secs.items() if S['items'])
-    print(f'第 {ch.ID} 章：{n} 節，{len(qs)} 題（{count}）')
-    return dict(ch=ch, content=content, toc=toc(secs), nav=chapters(), title=title, desc=desc)
-
-def frame(ch, content, toc, nav, title, desc):
-    url = lambda name: f'{ch.BASE}assets/{name}?v={ver(name)}'
-    if hasattr(ch, 'frame'): return ch.frame(content=content, toc=toc, nav=nav, title=title, desc=desc, url=url, share=SHARE + ch.SHARE)   # 這一章有自己的外觀
-    css = ''.join(f'\n<link rel="stylesheet" href="{url(x)}">' for x in ('style.css', *ch.STYLES))
-    js = ''.join(f'<script defer src="{url(x)}"></script>\n' for x in ch.SCRIPTS)
-    data = f' data-base="{ch.BASE}" data-key="{ch.KEY}"' if ch.BASE else ''
-    return f"""<!DOCTYPE html>
-<html lang="zh-Hant-TW" class="nojs"{data}>
+def main():
+    secs = load(); content, qs = body(secs)
+    ver = lambda name: hashlib.sha1((ASSETS / name).read_bytes()).hexdigest()[:8]
+    url = lambda name: f'assets/{name}?v={ver(name)}'
+    n = sum(1 for i in secs if i.isdigit())
+    title = 'solunar｜從地球看宇宙'; desc = f'學測地球科學第 2 章總複習：{n} 節觀念、{len(qs)} 題練習，每個選項都有詳解。做完一節的題目，那一節的月亮就圓。'
+    ming_font(content + toc(secs) + title + desc + '目錄首頁關閉搜尋觀念，例如夜間日間')
+    page = f"""<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="nojs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -357,47 +323,39 @@ def frame(ch, content, toc, nav, title, desc):
 <meta property="og:site_name" content="solunar">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{SHARE}{ch.SHARE}">
+<meta property="og:image" content="{SHARE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e6edee" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#131a2b" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="{ch.BASE}assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{ch.BASE}assets/icon-180.png">
-<link rel="manifest" href="{ch.BASE}manifest.webmanifest">
-<link rel="preload" href="{url("ming.woff2")}" as="font" type="font/woff2" crossorigin>{css}
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="{url("ming.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{url("style.css")}">
 <style>@font-face{{font-family:"Solunar Ming";src:url({url("ming.woff2")}) format("woff2");font-weight:400 700;font-display:swap}}</style>
 <script>document.documentElement.className='js';try{{const t=JSON.parse(localStorage.getItem('solunar')||'{{}}').theme;if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-{js}<script defer src="{url("app.js")}" onerror="document.documentElement.className='nojs'"></script>
+<script defer src="{url("sims.js")}"></script>
+<script defer src="{url("moon.js")}"></script>
+<script defer src="{url("app.js")}" onerror="document.documentElement.className='nojs'"></script>
 </head>
 <body class="at-home"><div class="layout">
 <nav id="toc" class="toc" aria-label="目錄" hidden><div class="toc-top"><a class="brand" href="#s0" data-go="0" aria-label="solunar 首頁">{wordmark()}</a><b>目錄</b><button type="button" id="tocX">關閉</button></div>
-<div class="find"><input type="search" id="find" placeholder="搜尋觀念，例如 {ch.FIND}" aria-label="搜尋觀念" autocomplete="off" enterkeyhint="search"></div><div id="hits" role="status" hidden></div>
-<div id="tocList">{nav}<ol><li><a href="#s0" data-go="0"><span class="n"></span><span class="t">首頁</span><span></span></a></li></ol>{toc}</div></nav>
+<div class="find"><input type="search" id="find" placeholder="搜尋觀念，例如 大距" aria-label="搜尋觀念" autocomplete="off" enterkeyhint="search"></div><div id="hits" role="status" hidden></div>
+<div id="tocList"><ol><li><a href="#s0" data-go="0"><span class="n"></span><span class="t">首頁</span><span></span></a></li></ol>{toc(secs)}</div></nav>
 <div class="page"><header class="bar"><div class="bar-in"><a class="brand" href="#s0" data-go="0" aria-label="solunar 首頁">{wordmark()}</a><span class="now-at"></span><button type="button" id="btnToc">目錄</button><button type="button" id="btnTheme">夜間</button></div><div class="read" aria-hidden="true"><i></i></div></header>
 <main>{content}</main></div>
 </div></body></html>
 """
-def main():
-    for d, name in ((SRC / 'sims4', 'sims4.js'),):       # 第四章的模擬器按主題分檔，這裡接成一個
-        (ASSETS / name).write_text(''.join(p.read_text('utf8').rstrip() + '\n' for p in sorted(d.glob('*.js'))), 'utf8')
-    for ch in CHAPTERS: getattr(ch, 'prepare', lambda: None)()          # 這一章自己的樣式與程式先接好
-    dump = []; pages = [render(ch, dump) for ch in CHAPTERS]
-    uids = [q['uid'] for q in dump]; assert len(set(uids)) == len(uids), '不同章有兩題內容完全相同'
-    if '--no-font' not in sys.argv:
-        ming_font(''.join(p[k] for p in pages if not hasattr(p['ch'], 'fonts') for k in ('content', 'toc', 'nav', 'title', 'desc')) + '目錄首頁關閉搜尋觀念，例如夜間日間')
-        for p in pages: getattr(p['ch'], 'fonts', lambda page: None)(''.join(p[k] for k in ('content', 'toc', 'nav')))
-    done = {}
-    for p in pages:
-        out = ROOT / p['ch'].PATH / 'index.html'; out.parent.mkdir(exist_ok=True); done[p['ch'].PATH] = frame(**p); out.write_text(done[p['ch'].PATH], 'utf8')
-    plain = ['moon.webp', 'phases.webp', 'icon.svg', 'licenses.txt', *(x for ch in CHAPTERS for x in getattr(ch, 'IMAGES', ()))]
-    names = dict.fromkeys(x for ch in CHAPTERS for x in (*getattr(ch, 'BASE_FILES', ('style.css', 'ming.woff2')), *ch.STYLES, *ch.SCRIPTS, 'app.js'))
-    core = [*('./' + x for x in done), *(f'assets/{x}?v={ver(x)}' for x in names), *(f'assets/{x}' for x in plain), 'manifest.webmanifest']
-    sw = (SRC / 'sw.js').read_text('utf8'); stamp = hashlib.sha1((''.join(done.values()) + sw + ''.join(map(ver, plain))).encode()).hexdigest()[:10]
+    (ROOT / 'index.html').write_text(page, 'utf8')
+    plain = ['moon.webp', 'phases.webp', 'icon.svg', 'licenses.txt']
+    core = ['./', *map(url, ('style.css', 'sims.js', 'moon.js', 'app.js', 'ming.woff2')), *(f'assets/{x}' for x in plain), 'manifest.webmanifest']
+    sw = (SRC / 'sw.js').read_text('utf8'); stamp = hashlib.sha1((page + sw + ''.join(map(ver, plain))).encode()).hexdigest()[:10]
     (ROOT / 'sw.js').write_text(sw.replace('__VERSION__', stamp).replace('__FILES__', json.dumps(core)), 'utf8')
-    if '--dump' in sys.argv: Path(sys.argv[sys.argv.index('--dump') + 1]).write_text(json.dumps(dump, ensure_ascii=False), 'utf8')
-    print('、'.join(f'{k or "./"} {len(v.encode()) // 1024} KB' for k, v in done.items()) + f'，版本 {stamp}')
+    if '--dump' in sys.argv: Path(sys.argv[sys.argv.index('--dump') + 1]).write_text(json.dumps([{k: q[k] for k in ('id', 'uid', 'src', 'typ', 'ans', 'core', 'ops', 'stem')} for q in qs], ensure_ascii=False), 'utf8')
+    count = '、'.join(f'{i}:{sum(len(x["qs"]) for x in S["items"])}' for i, S in secs.items() if S['items'])
+    print(f'index.html {len(page.encode()) // 1024} KB，{len(qs)} 題（{count}），版本 {stamp}')
 
 PRERENDERED = {} if '--no-prerender' in sys.argv else load_json('prerendered.json')   # 模擬器的第一張畫面，沒有 JavaScript 時也看得到
 if __name__ == '__main__': main()

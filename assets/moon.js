@@ -1,6 +1,6 @@
 /* 月亮：首頁右半邊的月面、到學測那天的月曆、各節開頭會變圓的月亮。
    位置由 sims.js 的 skyAt、skyNow 計算，時刻一律用臺灣時間、地點用臺北。 */
-const COVER = (() => {
+const MOON = (() => {
 const EXAM = Date.UTC(2027, 0, 22) / 864e5;            /* 116 學測第一天。換年度改這一行 */
 const TW = 288e5, DAY = 864e5, WEEK = '日一二三四五六';
 const $ = (s, r = document) => r.querySelector(s);

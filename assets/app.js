@@ -1,18 +1,17 @@
 /* 閱讀器：一次顯示一節、批改題目、錯題本、搜尋。紀錄存在這台裝置的 localStorage，關掉也能照常閱讀。 */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const root=document.documentElement,BASE=root.dataset.base||'',KEY=root.dataset.key||'solunar';/* 每一章一把鑰匙；配色全站共用，記在 solunar 裡 */
-const mem={q:{},c:{},last:'',theme:''},read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-Object.assign(mem,read(KEY));if(KEY!=='solunar')mem.theme=read('solunar').theme||'';
-const save=()=>write(KEY,mem),saveTheme=()=>KEY==='solunar'?save():write('solunar',{...read('solunar'),theme:mem.theme});
-const secs=$$('main>section'),ids=secs.map(s=>s.id.slice(1)),title=Object.fromEntries(secs.map(s=>[s.id.slice(1),s.dataset.t]));
+const KEY='solunar';let mem={q:{},c:{},last:'',theme:''};
+try{const t=localStorage.getItem(KEY);if(t)mem=Object.assign(mem,JSON.parse(t))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const root=document.documentElement,secs=$$('main>section'),ids=secs.map(s=>s.id.slice(1)),title=Object.fromEntries(secs.map(s=>[s.id.slice(1),s.dataset.t]));
 const key=q=>q.dataset.u;/* 題目的固定代號，增刪題目也不會對錯題 */
 let cur='0';const left={};/* 每一節離開時捲到哪裡；按上一頁會回到那裡 */
 /* 捲到某個元素：自己算位置，不影響外層容器 */
 const goTo=(el,mid)=>{const r=el.getBoundingClientRect(),top=scrollY+r.top;scrollTo(0,Math.max(0,mid?top-(innerHeight-r.height)/2:top-84))};
 
 /* ---------- navigation ---------- */
-const toc=$('#toc'),wide=()=>!('drawer'in root.dataset)&&matchMedia('(min-width:68rem)').matches;/* data-drawer：目錄在寬螢幕也是抽屜 */
+const toc=$('#toc'),wide=()=>matchMedia('(min-width:68rem)').matches;
 function openToc(v){if(wide()){toc.hidden=false;return}toc.hidden=!v;document.body.style.overflow=v?'hidden':'';if(v){if(find.value){find.value='';search()}{const c=$('#tocList a[aria-current]');if(c)toc.scrollTop=Math.max(0,c.offsetTop-innerHeight/2)}$('#tocX').focus({preventScroll:true})}else $('#btnToc').focus({preventScroll:true})}
 function show(id,o={}){
  if(!ids.includes(id))id='0';left[cur]=scrollY;cur=id;if(id==='W')wrongBook();
@@ -26,13 +25,13 @@ function show(id,o={}){
  if(o.el){const d=o.el.closest('details');if(d)d.open=true;goTo(o.el,true);o.el.classList.remove('found');void o.el.offsetWidth;o.el.classList.add('found')}
  else if(o.q){const q=document.getElementById('q'+o.q);if(q){const d=q.closest('details');if(d)d.open=true;goTo(q);q.querySelector('.op,button')?.focus({preventScroll:true})}}
  else scrollTo(0,o.back?left[id]||0:0);
- resume();line();if(id==='0'){COVER.home();turnTo(mem.last)}else COVER.opener(id,count)}
+ resume();line();if(id==='0'){MOON.home();turnTo(mem.last)}else MOON.opener(id,count)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();show(a.dataset.go,{q:a.dataset.q})});
 /* 網址可以指到某一節（#s15）或某一題（#q15-3） */
 const fromHash=()=>{const m=location.hash.match(/^#([sq])(\w+)(-\d+)?$/);return m?[m[2],{push:false,q:m[1]==='q'&&m[3]?m[2]+m[3]:undefined}]:['0',{push:false}]};
 addEventListener('popstate',e=>{if(e.state)show(e.state.id,{push:false,back:true});else{const[id,o]=fromHash();show(id,{...o,back:!o.q})}});
 /* 首頁的直排目次翻到上次讀的那一節 */
-function turnTo(id){const b=$('.book'),a=b&&id&&$(`a[data-go="${id}"]`,b);if(!a||b.dataset.on===id)return;b.dataset.on=id;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.width)b.scrollLeft+=(r.left+r.right-q.left-q.right)/2}
+function turnTo(id){const b=$('.book'),a=id&&$(`a[data-go="${id}"]`,b);if(!a||b.dataset.on===id)return;b.dataset.on=id;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.width)b.scrollLeft+=(r.left+r.right-q.left-q.right)/2}
 $('#btnToc').addEventListener('click',()=>openToc(true));$('#tocX').addEventListener('click',()=>openToc(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden&&!wide())openToc(false)});
 matchMedia('(min-width:68rem)').addEventListener('change',e=>{toc.hidden=!e.matches;document.body.style.overflow=''});
@@ -43,9 +42,9 @@ function line(){const h=document.documentElement.scrollHeight-innerHeight;strip.
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(line)},{passive:true});addEventListener('resize',line);
 
 /* ---------- theme ---------- */
-const TC=(root.dataset.tc||'#e6edee,#131a2b').split(','),bt=$('#btnTheme'),dark=()=>{const t=mem.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
-function theme(){if(mem.theme)root.dataset.theme=mem.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=TC[+(mem.theme?mem.theme==='dark':!!i)]});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
-bt.addEventListener('click',()=>{mem.theme=dark()?'light':'dark';saveTheme();theme()});theme();
+const bt=$('#btnTheme'),dark=()=>{const t=mem.theme||root.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function theme(){if(mem.theme)root.dataset.theme=mem.theme;$$('meta[name=theme-color]').forEach((m,i)=>{m.content=(mem.theme?mem.theme==='dark':i)?'#131a2b':'#e6edee'});bt.textContent=dark()?'日間':'夜間';bt.setAttribute('aria-label',dark()?'切換成日間配色':'切換成夜間配色')}
+bt.addEventListener('click',()=>{mem.theme=dark()?'light':'dark';save();theme()});theme();
 {const e=skyNow().e;/* 夜間的字標，o 是今天的月相 */$$('.o-moon').forEach(g=>{const c=$('circle',g);g.innerHTML=G.moon(+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r'),e,0,'#3d4a68','#e9edf2')})}
 
 /* ---------- questions ---------- */
@@ -70,11 +69,10 @@ $$('.q').forEach(q=>{$$('.op',q).forEach(b=>b.addEventListener('click',()=>{if(q
 /* ---------- progress ---------- */
 const byS={},count={};$$('.q').forEach(q=>{const n=q.id.slice(1).split('-')[0];(byS[n]??=[]).push(q)});
 function tally(){let done=0,all=0,bad=0;for(const n in byS){const a=byS[n],d=a.filter(q=>mem.q[key(q)]),r=a.filter(q=>mem.q[key(q)]?.r===1);count[n]=[d.length,a.length];done+=d.length;all+=a.length;bad+=a.filter(q=>mem.q[key(q)]?.r===0).length;
-  $$(`.pg[data-n="${n}"]`).forEach(x=>{if(x.classList.contains('ph'))x.style.setProperty('--k',Math.round(d.length/a.length*15));else if(x.classList.contains('lv'))x.style.setProperty('--f',(d.length/a.length).toFixed(3));else x.textContent=`${d.length}/${a.length}`;x.setAttribute('aria-label',`已練 ${d.length} 題，共 ${a.length} 題`)});
+  $$(`.pg[data-n="${n}"]`).forEach(x=>{if(x.classList.contains('ph'))x.style.setProperty('--k',Math.round(d.length/a.length*15));else x.textContent=`${d.length}/${a.length}`;x.setAttribute('aria-label',`已練 ${d.length} 題，共 ${a.length} 題`)});
   const sc=$(`#s${n} .score`);if(sc){const w=a.filter(q=>mem.q[key(q)]?.r===0);sc.innerHTML=d.length?`這一節做了 ${d.length} 題，答對 ${r.length} 題。`:'';if(w.length){const b=document.createElement('button');b.type='button';b.textContent=`重做答錯的 ${w.length} 題`;b.addEventListener('click',()=>{w.forEach(q=>{delete mem.q[key(q)];paint(q)});save();tally();show(n,{q:w[0].id.slice(1),push:false})});sc.append(b)}}}
- $$('.tq').forEach(x=>{const r=mem.q[x.dataset.u];x.classList.toggle('ok',r?.r===1);x.classList.toggle('no',r?.r===0)});
  count.wrong=bad;$$('.pg[data-n="W"]').forEach(x=>x.textContent=bad?bad+' 題':'');
- const t=$('#total');if(t)t.textContent=done?`做了 ${done} 題，共 ${all} 題。`:'';if(cur!=='0')COVER.opener(cur,count)}
+ const t=$('#total');if(t)t.textContent=done?`做了 ${done} 題，共 ${all} 題。`:'';if(cur!=='0')MOON.opener(cur,count)}
 function resume(){const b=$('#resume');if(!b)return;if(mem.last&&title[mem.last]){b.hidden=false;b.dataset.go=mem.last;b.href='#s'+mem.last;b.textContent=`回到第 ${mem.last} 節`}else b.hidden=true}
 
 /* ---------- notebook of mistakes ---------- */
@@ -87,7 +85,7 @@ function wrongBook(){const w=$$('.q').filter(q=>mem.q[key(q)]?.r===0),box=$('#wl
 const find=$('#find'),hits=$('#hits'),list=$('#tocList');let index;
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 function build(){index=[];secs.forEach(s=>{const n=s.id.slice(1);if(n==='0'||n==='W')return;const add=(el,t,k)=>{t=t.replace(/\s+/g,' ').trim();if(t)index.push({n,el,t,k,z:norm(t)})};add($('h1',s),title[n],'標題');
- $$('.hook,h2,p:not(.run):not(.hook):not(.tcap):not(.exs):not(.score):not(.stem):not(.why):not(.gt),li,tbody tr,figcaption,.chain div,.box h3,.steps h3',s).forEach(el=>{if(el.closest('.ex,.readout,.ctl,.chk-list,.ti')||(el.matches('p')&&el.closest('li,.chain')))return;add(el,el.matches('tr')?[...el.cells].map(c=>c.textContent).join('｜'):el.matches('.chain div')?$('dt',el).textContent+'：'+$('dd',el).textContent:el.matches('h2')?$('span',el).textContent:el.textContent,el.matches('h2')?'標題':'')});
+ $$('.hook,h2,p:not(.run):not(.hook):not(.tcap):not(.exs):not(.score):not(.stem):not(.why):not(.gt),li,tbody tr,figcaption,.chain div,.box h3,.steps h3',s).forEach(el=>{if(el.closest('.ex,.readout,.ctl,.chk-list')||(el.matches('p')&&el.closest('li,.chain')))return;add(el,el.matches('tr')?[...el.cells].map(c=>c.textContent).join('｜'):el.matches('.chain div')?$('dt',el).textContent+'：'+$('dd',el).textContent:el.matches('h2')?$('span',el).textContent:el.textContent,el.matches('h2')?'標題':'')});
  $$('.q',s).forEach(q=>add(q,$$('.stem .tx',q).map(x=>x.textContent).join(' '),`練習第 ${q.id.split('-')[1]} 題`))})}
 function search(){const v=norm(find.value);hits.hidden=!v;list.hidden=!!v;if(!wide())toc.scrollTop=0;if(!v)return;if(!index)build();
  const r=index.filter(i=>i.z.includes(v)).sort((a,b)=>(b.k==='標題')-(a.k==='標題'));hits.innerHTML=`<p>${r.length?`找到 ${r.length} 筆${r.length>40?'，先列 40 筆':''}`:'找不到，換個短一點的詞試試'}</p>`;
@@ -101,10 +99,10 @@ find.addEventListener('input',search);find.addEventListener('keydown',e=>{if(e.k
 $$('.chk-list input').forEach(i=>{i.checked=!!mem.c[i.id];i.addEventListener('change',()=>{if(i.checked)mem.c[i.id]=1;else delete mem.c[i.id];save()})});
 
 /* 授權全文放在另一個檔案，點開才讀 */
-{const d=$('.lic');if(d)d.addEventListener('toggle',()=>{const p=$('pre',d);if(d.open&&!p.textContent)fetch(BASE+'assets/licenses.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{p.textContent=t}).catch(()=>{p.textContent='讀不到授權檔，請重新整理再試一次。'})})}
+{const d=$('.lic');if(d)d.addEventListener('toggle',()=>{const p=$('pre',d);if(d.open&&!p.textContent)fetch('assets/licenses.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{p.textContent=t}).catch(()=>{p.textContent='讀不到授權檔，請重新整理再試一次。'})})}
 
 addEventListener('beforeprint',()=>$$('.on details:not(.lic)').forEach(d=>d.open=true));
 toc.hidden=!wide();tally();show(...fromHash());
 if(/^#s/.test(location.hash))addEventListener('load',()=>{if(scrollY<200)scrollTo(0,0)});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{try{navigator.serviceWorker.register(BASE+'sw.js').catch(()=>{})}catch(e){}});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 })();
