@@ -1,6 +1,7 @@
 /* 宇宙：光譜、星系、第一道光都由 70-cosmos.js 畫在一張畫布上；這裡排標示、計數和字幕 */
 .cosmos{background:#000}
 .cosmos .beat p:not(.d,.eyebrow){word-break:keep-all}
+.cosmos .beat :is(h2,h3){font-size:min((100vw - 2*var(--gut))/9.95,clamp(2rem,1.3rem + 3.6vw,3.6rem))}      /* 最長的一句 10 個字；最窄的手機上也排得進一行 */
 .cosmos-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .cosmos-art path{fill:none;stroke:#e9eef4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:0}
 .cosmos-art [data-f=rest]{stroke-dasharray:3 4}
@@ -13,6 +14,11 @@
 .cosmos-gauge span{display:block;font:600 clamp(.95rem,.86rem + .4vw,1.2rem)/1.3 var(--sans);color:#c6d2dd}
 .cosmos-gauge b{font-size:clamp(3.6rem,min(24vw,13vh),10.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
 .cosmos-gauge i{font:normal 600 clamp(1.05rem,.9rem + .9vw,1.7rem)/1 var(--sans);color:#c6d2dd;margin-left:.35em}
-.cosmos-lit,.cosmos-lit span,.cosmos-lit i{color:#3a1c00}      /* 站在最亮的光前面，字改成深色 */
+.cosmos-lit,.cosmos-lit :is(span,i,h3){color:#130900}      /* 站在最亮的光前面，字改成深色 */
 .no-gl .cosmos-art,.no-gl .cosmos-tags,.no-gl .cosmos-gauge,.nojs .cosmos-art,.nojs .cosmos-tags,.nojs .cosmos-gauge{display:none}
 @media (min-width:60rem){.cosmos-tags span{font-size:.98rem}}
+/* 沒有 WebGL 或 JavaScript 時的定格：四個光譜疊在一起，愈遠的移得愈多 */
+.cosmos-still{position:absolute;left:var(--gut);top:calc(var(--bar-h) + clamp(12px,3vh,34px));width:calc(100% - 2*var(--gut));height:calc(100svh - var(--bar-h) - clamp(12px,3vh,34px) - clamp(2.2rem,8vh,5.5rem) - 11.2rem)}
+@media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-still{left:50%;width:calc(50% - max(var(--gut),50vw - 40rem));height:calc(100svh - var(--bar-h) - 2*clamp(12px,5vh,64px));top:calc(var(--bar-h) + clamp(12px,5vh,64px))}}
+.nojs .cosmos-still{position:static;width:min(100% - 2*var(--gut),26rem);height:auto;margin:0 var(--gut)}
+@media (min-width:60rem){.nojs .cosmos-still{margin-left:max(var(--gut),50% - 38rem + var(--gut))}}
