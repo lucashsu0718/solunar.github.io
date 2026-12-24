@@ -1,0 +1,14 @@
+/* 太陽：儀器由 40-sun.js 的著色器畫，這裡排字幕，和疊在畫面上的方位、角度、節氣名 */
+.sun{--sun-gold:#b86a00;--sun-old:#8c7a5c}
+.sun-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sun-hud>g{opacity:0}
+.sun-hud text{font:600 .9rem/1 var(--sans);fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
+.sun-hud [data-g=names] text{font:700 1.06rem/1 var(--display);fill:var(--fg)}
+.sun-hud .sun-deg{font:700 2.1rem/1 var(--display);letter-spacing:-.03em;fill:var(--fg)}
+.sun-hud .sun-alt{font-weight:700;fill:var(--fg)}
+.sun-line{fill:none;stroke:var(--sun-gold);stroke-width:1.5;stroke-linecap:round}
+.sun-fill{fill:var(--sun-gold);fill-opacity:.14}
+.sun .safe>.sun-place{position:absolute;left:var(--gut);top:calc(var(--bar-h) + 1rem);margin:0;color:var(--fg2);opacity:0}
+.sun-place b{font-size:1.4rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.sun .beat p b{white-space:nowrap}
+@media (min-width:60rem){.sun .beat{max-width:min(34rem,42vw)}.sun-hud text{font-size:1.06rem}.sun-hud [data-g=names] text{font-size:1.5rem}.sun-hud .sun-deg{font-size:3.6rem}.sun .safe>.sun-place{left:max(var(--gut),50% - 38rem + var(--gut));top:calc(var(--bar-h) + 3rem)}.sun-place b{font-size:2rem}}
