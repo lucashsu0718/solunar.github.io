@@ -1,11 +1,17 @@
-/* 開場之後的一段話：往下滑，字一句一句亮起來 */
-.intro{padding-top:clamp(3rem,10vw,7rem)}
-.say{font-size:clamp(1.9rem,1.2rem + 3.6vw,3.9rem);line-height:1.24;letter-spacing:-.016em;margin:0;color:var(--fg);text-wrap:wrap}
-.say em{font-style:normal}
-.js .say span{color:#2c343c;transition:color .5s var(--ease)}
+/* 開場之後的一段話：往下滑，字一句一句亮起來。每一小句都比最窄的手機一行還短，換行只會落在句子之間。
+   最後一行是日光的金色，前後兩小句的漸層接在一起（起、中、迄三個顏色） */
+.intro{padding-top:clamp(3rem,10vw,7rem);--intro-a:#a85400;--intro-m:#bb6605;--intro-b:#cd780b}
+.say{font-size:clamp(1.9rem,1.2rem + 3.6vw,3.9rem);line-height:1.3;letter-spacing:-.016em;max-width:15.4em;margin:0;color:var(--fg);text-wrap:wrap}
+.say em{display:block;font-style:normal}
+.intro-keep{display:inline-block}      /* 放得下的時候整句留在同一行，最窄的手機才從中間換行 */
+.intro .note{word-break:keep-all}
+.js .say span{color:var(--bg3);color:color-mix(in srgb,var(--fg) 19%,var(--bg));transition:color .5s var(--ease)}
 .js .say span.on{color:var(--fg)}
-.js .say em span.on{color:transparent;background:var(--dawn);-webkit-background-clip:text;background-clip:text}
+.js .say em span.on{color:transparent;background:linear-gradient(100deg,var(--intro-a),var(--intro-m));-webkit-background-clip:text;background-clip:text}
+.js .say em span:last-of-type.on{background-image:linear-gradient(100deg,var(--intro-m),var(--intro-b))}
 .nojs .say em{color:var(--accent)}
+:root[data-theme=dark] .intro{--intro-a:#fff0cc;--intro-m:#ffd086;--intro-b:#ffb040}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .intro{--intro-a:#fff0cc;--intro-m:#ffd086;--intro-b:#ffb040}}
 .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:clamp(1.6rem,6vw,5rem);margin:clamp(3.5rem,9vw,7rem) 0 1.6rem}
 .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
