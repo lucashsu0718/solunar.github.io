@@ -106,6 +106,11 @@
 .text .ex figcaption{margin:.7rem auto 0;max-width:27rem;font:400 .8125rem/1.65 var(--sans);color:var(--fg2);text-align:start}
 .text .ex figcaption b{display:inline;color:var(--fg)}
 .text .ex .grp figure{margin-inline:-.8rem;padding:0;border-radius:0;box-shadow:none}      /* 圖的左右本來就留了白，往外伸一點，字才夠大 */
+@media screen{
+ .text .ex figure:has(>svg:is(.night,.photo)){max-width:30rem;margin-inline:auto;padding:0;border-radius:var(--quiz-r);overflow:hidden;box-shadow:0 0 0 1px var(--hair)}
+ .text .ex figure>svg:is(.night,.photo){max-width:none}
+ .text .ex figure:has(>svg:is(.night,.photo)) figcaption{padding:0 1rem .85rem}
+}
 .ex .tw{margin:1.2rem 0 0;padding:.3rem 1.1rem;overflow-x:auto;border:0;border-radius:var(--quiz-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)}
 .ex .grp .tw{padding:0;border-radius:0;box-shadow:none}
 .ex .tw table{width:100%;min-width:0;margin:0;border:0;border-collapse:collapse;background:none;font:400 .875rem/1.5 var(--sans);font-variant-numeric:tabular-nums}

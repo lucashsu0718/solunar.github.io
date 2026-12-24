@@ -43,7 +43,7 @@
  .text figure.sim{display:grid;grid-template-columns:100mm 1fr;gap:2mm 6mm;align-items:end;margin:5mm 0;padding:0;box-shadow:none}      /* 和其他的圖一樣：圖在左，文字在右 */
  .sim .stage{grid-area:1/1/3/2;padding:0}.sim .stage svg{max-width:100mm}.sim .readout{margin:0;font-size:9.5pt;line-height:1.5}.text .sim figcaption{margin:0;font-size:9pt}
 
- figure,.box,.tw,.q,.grp,.eq,.chain div,.steps li,.chk-list li,tr,.home .solunar{break-inside:avoid}
+ figure,.box,.tw,.q,.grp,.eq,.chain div,.steps li,.chk-list li,tr{break-inside:avoid}
  h1,h2,h3,h4,.home header{break-inside:avoid}
  h1,h2,h3,h4,.tcap,thead,.eyebrow,.home header{break-after:avoid}
  p,li{orphans:2;widows:2}

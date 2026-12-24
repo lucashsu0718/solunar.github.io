@@ -141,7 +141,7 @@ def f_troyq():
         g,pr,v=dome(la,cx,cy,r,[(de,PATH)],poles=False,arrow=False,west=west); z=pr(0,0,1); q=pr(*v(R(de),0))
         s+=g+L(cx,cy-20,*z,INK2,1.4,DASH)+L(cx,cy-20,*q,INK2,1.4,DASH)+T(z[0]+17*k,z[1]-10,'天頂',INK2,13)
         s+=T((z[0]+q[0])/2-4*k,(min(z[1],q[1]) if de==0 else z[1])-10,t,PATH,14,'end' if la>0 else 'start',True)+T(cx-90,cy-84,nm,INK,15,'middle',True)
-    return svg(420,320,s,'四種太陽軌跡，標示正午天頂角')
+    return svg(420,336,s,'四種太陽軌跡，標示正午天頂角')
 F['troyq']=(f_troyq,'依原題重繪。')
 def f_sunpathq():
     g,pr,v=dome(-35,210,178,140,[(-23.4,PATH)],e=21,body=-23.4,poles=False,west=(-22,-6)); z=pr(0,0,1)

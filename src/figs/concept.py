@@ -29,13 +29,13 @@ def f_parallax():
     body+=star(*a,8,PATH)+star(*b,8,PATH)+T(a[0]+13,a[1]+5,'一月看到的位置',INK,13,'start')+T(b[0]-13,b[1]+5,'七月看到的位置',INK,13,'end')
     body+=star(nx,ny,11,SUN)+T(nx+17,ny+5,'鄰近的恆星',INK,14,'start',True)
     ang=DG(atan2(sy-ny,sx-e1[0])); body+=P(arc(nx,ny,38,-90,-90-(90-ang)),PATH,2.4)+T(nx-17,ny+59,'p',PATH,18,'middle',True)
-    body+=sun(sx,sy,11)+C(*e1,8,BLUE)+C(*e2,8,BLUE)+T(e1[0],e1[1]+31,'一月的地球',INK,13)+T(e2[0],e2[1]+31,'七月的地球',INK,13)
+    body+=sun(sx,sy,11)+C(*e1,8,BLUE)+C(*e2,8,BLUE)+T(e1[0]-10,e1[1]+34,'一月的地球',INK,13)+T(e2[0]+10,e2[1]+34,'七月的地球',INK,13)
     body+=T(150,sy+15,'1 AU',INK,13,'middle',True)+T(sx+9,194,'距離 d',INK2,13,'start')
     rn=random.Random(5); keep=boxes(body); s=''
     for i in range(26):
         x,y=rn.uniform(16,404),rn.uniform(10,60)
         if not any(p<x<r and q<y<u for p,q,r,u in keep) and math.hypot(x-a[0],y-a[1])>14 and math.hypot(x-b[0],y-b[1])>14: s+=C(x,y,rn.uniform(.8,1.6),INK2,o=.7)
-    return svg(420,288,s+body,'三角視差示意圖')
+    return svg(420,291,s+body,'三角視差示意圖')
 F['parallax']=(f_parallax,'視差角 p 以 1 AU 為底邊。半年內看到的總位移是 2p，不是 p。')
 
 # ------------------------------------------------------------------ 2 磁層、大氣窗
@@ -53,9 +53,9 @@ def field(ex,ey,u,mir=False,edge=440):
             s+=P(p,NBLUE,1.6,o=.95)
     return s
 def f_magneto():
-    W,H=420,236; ex,ey=196,118; u=11.5; k=.01349; a=sqrt(1/(4*k)); fx=ex-6.6*u+a*a      # 磁層頂 x＝k·y²＋常數，焦點在 fx
-    d,f=grad([(0,'#fff6df'),(.55,'#ffdf9c'),(1,'#ffb648')],'radial'); s=glow(-37.5,ey,215,'#ff9d3c',.6,.42)+d+C(-37.5,ey,92,f)
-    s+=field(ex,ey,u)+P([(ex-6.6*u+k*y*y,ey-y) for y in range(-130,131,5)],NBLUE,1.4,d=DASH,o=.6)
+    W,H=420,248; ex,ey=196,118; u=11.5; k=.01349; a=sqrt(1/(4*k)); fx=ex-6.6*u+a*a      # 磁層頂 x＝k·y²＋常數，焦點在 fx
+    d,f=grad([(0,'#fff6df'),(.55,'#ffdf9c'),(1,'#ffb648')],'radial'); s=glow(-37.5,ey,215,'#ff9d3c',.6,.42)+fade(0,176,240,H-176,True)+d+C(-37.5,ey,92,f)
+    s+=field(ex,ey,u)+P([(ex-6.6*u+k*y*y,ey-y) for y in range(-130,131,5)],NBLUE,1.4,d=DASH,o=.6)+fade(360,0,60,H)
     for ps in (12,31,51):                       # 繞過拋物面的流線：x＝ξ²−η²、y＝2ξη，η＝a＋ψ/2ξ
         for sg in (-1,1):
             p=[]
@@ -76,7 +76,7 @@ def f_window():
     s+=d+box(x(-6.4),y(97),x(-6.15)-x(-6.4),y(10)-y(97),f)+P(line,BLUE,2.4)+L(x(-10),y0,x(2),y0,INK,1.4)
     s+=T(8,y1-17,'大氣吸收率',INK2,13,'start')+T(40,y1+5,'100%',INK2,13,'end')+T(40,y0+1,'0',INK2,13,'end')
     for l,t in ((-10,'0.1 nm'),(-8,'10 nm'),(-6,'1 μm'),(-4,'0.1 mm'),(-2,'1 cm'),(0,'1 m'),(2,'100 m')): s+=L(x(l),y0,x(l),y0+5,INK,1.2)+T(min(x(l),399),y0+20,t,INK2,13)
-    for a,b,t in ((-10,-8,'γ、X 射線'),(-8,-6.4,'紫外線'),(-6.15,-3.2,'紅外線'),(-3.2,-.6,'微波'),(-.6,2,'無線電波')): s+=box(x(a)+1.5,y0+30,x(b)-x(a)-3,4,RULE,2)+T((x(a)+x(b))/2,y0+51,t,INK,13)
+    for a,b,t,dx in ((-10,-8,'γ、X 射線',-5),(-8,-6.4,'紫外線',4),(-6.15,-3.2,'紅外線',0),(-3.2,-.6,'微波',0),(-.6,2,'無線電波',0)): s+=box(x(a)+1.5,y0+30,x(b)-x(a)-3,4,RULE,2)+T((x(a)+x(b))/2+dx,y0+51,t,INK,13)
     d,f=rainbow(400,700); s+=d+box(x(-6.4),y0+30,x(-6.15)-x(-6.4),4,f)
     s+=T(x(-6.28),y1-7,'可見光窗',ACC,14,'middle',True)+T(x(-.35),y1+64,'無線電窗',ACC,14,'middle',True)+T(x(-.35),y1+83,'幾乎完全透明',INK2,13)
     return svg(420,232,s,'大氣對各波段電磁波的吸收率')
@@ -166,7 +166,7 @@ def f_galaxy():
     d,f=grad([(0,'#fff8e6'),(.5,'#ffdf9f',.95),(1,'#ffc66f',.1)],'radial'); s+=d+E(X,Y,27,9.5,f,rot=20)
     a=R(118); px,py=X+.52*Q*cos(a),Y+.52*Q*sin(a); s+=L(X,Y,px,py,NI,1.2,DOTS)+spot(px,py)
     w+=T(X,16,'俯視圖',ND,13)+T(X,Y+91,'棒旋星系',NI,14,'middle',True)+T(X,Y+111,'太陽離中心約',ND,13)+T(X,Y+129,'2.6 萬光年',ND,13)
-    return svg(420,296,s+w,'銀河系側視與俯視示意圖',True,34,4)
+    return svg(420,300,s+w,'銀河系側視與俯視示意圖',True,34,4,12)
 F['galaxy']=(f_galaxy,'銀河系的結構。黃點是球狀星團，像蜂群一樣圍在四周；疏散星團則留在扁平的銀盤上。')
 
 # ------------------------------------------------------------------ 6 俯視地球：時刻與方位
@@ -217,11 +217,11 @@ F['sphere']=(sphere,'天球示意圖（前側畫實線、後側畫虛線）。�
 F['sphereq']=(lambda:sphere(True),'')
 
 # ------------------------------------------------------------------ 8 星跡：把天球投影到相機的底片上
-def cam(lat,az,W,H,alt,fov=88):
-    """面向方位 az、仰角 alt 的相機。傳回（時角, 赤緯→方向）、（方向→畫面座標）、地平線的高度"""
+def cam(lat,az,W,H,alt,fov=88,gr=16):
+    """面向方位 az、仰角 alt 的相機。gr：地面至少多高。傳回（時角, 赤緯→方向）、（方向→畫面座標）、地平線的高度"""
     ph,a0,h0=R(lat),R(az),R(alt); f=(sin(a0)*cos(h0),cos(a0)*cos(h0),sin(h0)); rt=(cos(a0),-sin(a0),0); up=(-sin(a0)*sin(h0),-cos(a0)*sin(h0),cos(h0))
     k=(W/2)/tan(R(fov/2)); dot=lambda u,v:sum(p*q for p,q in zip(u,v)); oy=H*.5; hy=oy+k*tan(h0)
-    if hy>H-16: oy-=hy-(H-16); hy=H-16
+    if hy>H-gr: oy-=hy-(H-gr); hy=H-gr
     enu=lambda ha,d:(-cos(d)*sin(ha),cos(ph)*sin(d)-sin(ph)*cos(d)*cos(ha),sin(ph)*sin(d)+cos(ph)*cos(d)*cos(ha))
     def pr(v):
         z=dot(v,f); return None if z<.12 else (W/2+k*dot(v,rt)/z,oy-k*dot(v,up)/z)
@@ -236,11 +236,11 @@ def pick(enu,pr,hy,W,hours,seed,count,gap,tries):
     return c
 FAINT=(.55,.85,.65,1,.5,.75)                # 星跡有亮有暗，才像照片
 def f_trails8():
-    names={0:('西','北','東'),90:('北','東','南'),180:('東','南','西'),270:('南','西','北')}; hours,W,H=1.7,202,128
+    names={0:('西','北','東'),90:('北','東','南'),180:('東','南','西'),270:('南','西','北')}; hours,W,H=1.7,202,136
     s=T(105,16,'在北半球（25°N）',INK,14,'middle',True)+T(315,16,'在南半球（25°S）',INK,14,'middle',True); y=26
     for az,al in ((0,24),(90,26),(180,24),(270,26)):
         for j,lat in enumerate((25,-25)):
-            enu,pr,hy=cam(lat,az,W,H,al); g=''
+            enu,pr,hy=cam(lat,az,W,H,al,gr=24); g=''
             for i,(ha,d,_,_) in enumerate(pick(enu,pr,hy,W,hours,7+az+j,34,.115,4000)):
                 p=[q for q in (pr(enu(ha+R(15*hours*k/14),d)) for k in range(15)) if q and q[1]<hy]
                 if len(p)<3: continue
@@ -285,7 +285,7 @@ def f_terminator():
         k=max(0,min(1,(cx-p1[0])/(p2[0]-p1[0]))); m=(p1[0]+k*(p2[0]-p1[0]),p1[1]+k*(p2[1]-p1[1]))      # m：這條緯線跨過晨昏線的地方
         if k>.01: s+=L(*p1,*m,NBLUE,3.2)
         if k<.99: s+=L(*m,*p2,'#cf4420',3.2)
-        s+=T(p2[0]+(9 if la>-60 else 12),p2[1]+(5 if la<60 else 2)+(9 if la<-60 else 0),nm,INK,13,'start',True)
+        a,b,*_=(*nm.split('：'),''); s+=T(p2[0]+(18 if b else 9 if la>-60 else 12),p2[1]+(5 if la<60 else -4)+(9 if la<-60 else 0),a,INK,13,'start',True)+(T(p2[0]+18,p2[1]+13,b,INK2,13,'start') if b else '')
     s+=T(cx+(r+30)*nx,cy+(r+30)*ny+2,'北極',AXIS,14,'middle',True)+T(cx-64,cy-6,'夜',NI,16,'middle',True)+T(cx+58,cy-52,'晝','#5a3a06',16,'middle',True)
     s+=T(8,304,'紅線：白天走的路　藍線：夜晚走的路',INK2,13,'start')
     return svg(420,314,s,'夏至日的晝夜分布')
@@ -311,7 +311,7 @@ F['sunsets']=(f_sunsets,'在臺灣面向西方看日落。軌跡都往右下（�
 
 # ------------------------------------------------------------------ 11 恆星日
 def f_sidereal():
-    X=150; y1,y2=60,176; Sx,Sy=392,60; r=26; a=DG(atan2(y2-Sy,Sx-X))      # 公轉的角度畫得很誇張
+    X=150; y1,y2=60,176; Sx,Sy=382,60; r=26; a=DG(atan2(y2-Sy,Sx-X))      # 公轉的角度畫得很誇張
     s=P([(X+18*sin(pi*i/20),y1-34+(y2-y1+72)*i/20) for i in range(21)],BLUE,1.5,d=DASH)+L(X+r+4,y1,Sx-24,y1,SUN,2)+L(X+r+2,y2-13,Sx-20,Sy+11,SUN,2)+sun(Sx,Sy,17)
     for y,d in ((y1,0),(y2,a)): s+=earth(X,y,r,d)+A(X-r-26,y,24,y,EQ,2)+star(12,y,9,EQ)
     s+=person(X-r,y1,180,PATH,1.05)+person(X-r,y2,180,PATH,1.05)+person(X-r*cos(R(a)),y2+r*sin(R(a)),180+a,AXIS,1.05)
@@ -337,7 +337,7 @@ F['phases']=(f_phases,'內圈是月球在軌道上的位置（永遠是朝太陽
 
 # ------------------------------------------------------------------ 13 日食與月食
 def f_eclipse():
-    Sx,Sr,Er=34,36,25; tri=lambda p,f,o=None:P(p,None,0,f,close=True,o=o)
+    Sx,Sr,Er=48,36,25; tri=lambda p,f,o=None:P(p,None,0,f,close=True,o=o)
     def scene(y,xo,ro,xe,x1,h1):
         """太陽照過去的光、物體後面的半影和本影。xo, ro：擋住光的球；xe：影子畫到哪裡；x1, h1：光畫到哪裡、多寬"""
         u=ro-(Sr-ro)*(xe-xo)/(xo-Sx); p=ro+(Sr+ro)*(xe-xo)/(xo-Sx)
@@ -346,12 +346,12 @@ def f_eclipse():
         return s+tri([(xo,y-ro),(xe,y-u),(xe,y+u),(xo,y+ro)],'#000')
     # 日食
     y=88; Mx,Mr,Ex=268,11,352; s=scene(y,Mx,Mr,Ex-Er*.9,Ex-4,Er)+sun(Sx,y,Sr,GOLD,1.5,.4)+halfball(Ex,y,Er,180,EARTH,'#1d3149')+halfball(Mx,y,Mr,180,edge='#cbd3dc')
-    s+=T(12,22,'日食：日－月－地（新月，初一）',NI,14,'start',True)+T(Mx,y+31,'月球',NI,13)+T(Ex+8,y+45,'地球',NI,13)+T(Sx,y+5,'太陽','#5a2f00',14,'middle',True)
+    s+=T(12,22,'日食：日－月－地（新月，初一）',NI,14,'start',True)+T(Mx-18,y+5,'月球',NI,13,'end')+T(Ex+8,y+45,'地球',NI,13)+T(Sx,y+5,'太陽','#5a2f00',14,'middle',True)
     s+=T(206,y-38,'半影掃過：日偏食',ND,13)+L(262,y-34,305,y-16,ND,1.2)+T(196,y+52,'本影掃過：日全食',NI,13)+L(252,y+44,312,y+2,NI,1.2)
     # 月食
-    y=250; Ex,Mx=248,356; s+=scene(y,Ex,Er,424,424,80)+sun(Sx,y,Sr,GOLD,1.5,.4)+halfball(Ex,y,Er,180,EARTH,'#1d3149')+glow(Mx,y,19,'#c9603a',.5)+C(Mx,y,10,'#c05a37')
+    y=250; Ex,Mx=248,356; s+=scene(y,Ex,Er,424,424,82)+fade(384,150,36,190)+sun(Sx,y,Sr,GOLD,1.5,.4)+halfball(Ex,y,Er,180,EARTH,'#1d3149')+glow(Mx,y,19,'#c9603a',.5)+C(Mx,y,10,'#c05a37')
     s+=T(12,182,'月食：日－地－月（滿月，十五、十六）',NI,14,'start',True)+T(Ex,y+45,'地球',NI,13)+T(Mx,y+45,'月球走進本影',NI,13)+T(Sx,y+5,'太陽','#5a2f00',14,'middle',True)
-    return svg(420,318,s,'日食與月食的排列',True,24,8)
+    return svg(420,340,s,'日食與月食的排列',True,24,8,8)
 F['eclipse']=(f_eclipse,'日食時月影很小，只掃過地表一小塊；月食時整個夜半球都看得到月球變暗。（未依比例）')
 
 # ------------------------------------------------------------------ 14 行星的位置
@@ -382,7 +382,7 @@ def f_occult():
     s=C(Sx,Sy,k,'none',NBLUE,1.4,o=.6)+C(Sx,Sy,.72*k,'none',GOLD,1.4,o=.6)+sun(Sx,Sy,13,GOLD)+L(Ex,Ey,Vx,Vy,NI,1.4,DASH)+L(Ex,Ey,Sx,Sy+18,GOLD,1.4,DASH)
     s+=halfball(Mx,My,7,DG(atan2(-(Sy-My),Sx-Mx)),edge='#cbd3dc')+halfball(Vx,Vy,9,DG(atan2(-(Sy-Vy),Sx-Vx)),VLIT,VDARK,VLIT)
     s+=C(Ex,Ey,10,EARTH)+P(arc(Ex,Ey,64,90,125.5),NPATH,2.4)+T(Ex-15,Ey-72,'36°',NPATH,14,'middle',True)
-    s+=T(Ex+17,Ey+5,'地球',NI,14,'start',True)+T(Mx-14,My+10,'月球',NI,14,'end',True)+T(Vx-15,Vy-5,'金星',NI,14,'end',True)+T(Sx+23,Sy+5,'太陽',NI,14,'start',True)
+    s+=T(Ex+17,Ey+5,'地球',NI,14,'start',True)+T(Mx-14,My+10,'月球',NI,14,'end',True)+T(Vx+15,Vy-7,'金星',NI,14,'start',True)+T(Sx+23,Sy+5,'太陽',NI,14,'start',True)
     s+=T(364,28,'從地球看',ND,13)+moon(364,62,20,36,edge=NL)+T(364,103,'月球：眉月',NI,14,'middle',True)+T(364,122,'約 10% 亮',ND,13)
     s+=moon(364,168,13,126,VDARK,VLIT)+T(364,202,'金星：盈凸',NI,14,'middle',True)+T(364,221,'約 80% 亮',ND,13)
     return svg(420,318,s,'2023 年 3 月 24 日月掩金星時的俯視圖',True,50,21)
@@ -407,7 +407,7 @@ def f_tenpc():
         y=62+i*46; X=x(ly); far=X<X10; k=1 if far else -1; s+=A(X+11*k,y,X10-9*k,y,GOLD,2)+star(X,y,r,c)+C(X10,y,4.2,NIGHT,c,1.8)
         s+=T(max(14,X-4) if far else X10+16,y-13,f'{nm}　{ly} 光年',NI,13,'start',True)+T(X10+16 if far else 14,y+5,f'm {m:g}，M {M:g}'.replace('-','−'),ND,13,'start')
     s+=T(406,256,'地球在右邊',ND,13,'end')+T(14,256,'距離每格 10 倍',ND,13,'start')
-    return svg(420,268,s,'把恆星搬到 10 秒差距來比較發光能力',True,30,17)
+    return svg(420,270,s,'把恆星搬到 10 秒差距來比較發光能力',True,30,17,8)
 F['tenpc']=(f_tenpc,'絕對星等 M 就是「搬到 32.6 光年」時看到的星等。從遠處搬近會變亮（M 比 m 小），從近處推遠會變暗（M 比 m 大）。')
 
 # ------------------------------------------------------------------ 17 溫度與顏色
@@ -448,7 +448,7 @@ def f_hubble():
     for d in (0,50,100,150,200): s+=T(X(d),225,str(d),INK2,13)+L(X(d),206,X(d),211,INK,1.2)
     s+=L(56,206,404,206,INK,1.4)+L(56,206,56,26,INK,1.4)
     for h,c,e in ((100,PATH,136),(70,ECL,196),(50,BLUE,200)): s+=L(X(0),Y(0),X(e),Y(h*e),c,2.6)
-    s+=T(X(118),Y(13250),'H₀＝100',PATH,14,'end',True)+T(X(160),Y(13250),'H₀＝70',ECL,14,'middle',True)+T(X(172),Y(6900),'H₀＝50',BLUE,14,'middle',True)
+    s+=T(X(118),Y(13250),'H₀＝100',PATH,14,'end',True)+T(X(160),Y(13250),'H₀＝70',ECL,14,'middle',True)+T(X(172),Y(6150),'H₀＝50',BLUE,14,'middle',True)
     s+=T(228,245,'距離 D（Mpc）',INK2,13)+T(56,16,'遠離速度 V（km/s）',INK2,13,'start')+T(X(76),Y(1300),'斜率愈大，宇宙年齡愈小',INK,13,'start',True)
     return svg(420,252,s,'哈伯定律的速度距離關係')
 F['hubble']=(f_hubble,'哈伯定律 V＝H₀×D，斜率就是哈伯常數。目前測得的值約 70 km/s/Mpc。')
@@ -457,9 +457,9 @@ F['hubble']=(f_hubble,'哈伯定律 V＝H₀×D，斜率就是哈伯常數。目
 def f_spectra3():
     s=''
     for i,(a,b,l,e) in enumerate((('連續光譜','高溫熾熱的光源直接看',(),False),('吸收光譜','光穿過較冷的氣體，特定顏色被吃掉',H_LINES,False),('發射光譜','只看發光的稀薄氣體，剩幾條亮線',H_LINES,True))):
-        y=30+i*64; s+=spec(12,y,396,28,l,1,e)+T(12,y-9,a,INK,14,'start',True)+T(80,y-9,b,INK2,13,'start')
-    for l in H_LINES: s+=L(at_nm(l),126,at_nm(l),133,INK2,1.4)+L(at_nm(l),151,at_nm(l),156,INK2,1.4)
-    return svg(420,194,s,'三種光譜')
+        y=(30,94,172)[i]; s+=spec(12,y,396,28,l,1,e)+T(12,y-9,a,INK,14,'start',True)+T(80,y-9,b,INK2,13,'start')
+    for l in H_LINES: s+=L(at_nm(l),126,at_nm(l),140,INK2,1.4)
+    return svg(420,204,s,'三種光譜')
 F['spectra3']=(f_spectra3,'以氫為例，暗線和亮線的位置完全對齊，因為是同一組能階差。看線的位置就能知道元素。')
 
 # ------------------------------------------------------------------ 20 宇宙的時間軸
