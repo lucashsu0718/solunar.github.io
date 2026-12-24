@@ -197,7 +197,7 @@ void main(){
   }
 
   function world(p, s) {
-    const th = p < .425 ? 90 * slow(clamp((p - .185) / .08, -1, 3)) : key(p, [.425, 270], [.51, 450 - 5 * STEP], [.60, 450], [.62, 708], [.735, 725], [.765, 720], [.845, 720], [.88, 880]);
+    const th = p < .425 ? 90 * slow(clamp((p - .185) / .08, -1, 3)) : key(p, [.425, 270], [.51, 450 - 5 * STEP], [.612, 450], [.622, 708], [.735, 725], [.765, 720], [.845, 720], [.88, 880]);
     let RO = key(p, [.10, 5], [.16, ORBIT], [.605, ORBIT], [.62, 3], [.735, 3], [.77, 4.3], [.845, 4.3], [.88, 3.4]), RM = key(p, [.10, .27], [.16, .33], [.605, .33], [.62, .27]), O = [0, 0, 0], flat = 1;
     /* 落下時，軌道在畫面上只放大一點點，圓心從地心移到地平線上的觀察者；手機的畫面窄，弧線左右縮一點，東南西才都看得到 */
     if (p > .46 && p < .617) { const l = ramp(p, .46, .503), a = mix(ORBIT * S.orbit.u, S.dusk.r, l); O = [0, 1 - S.orbit.u * (1 - l) / s.u, 0]; RO = a / s.u; RM = .33 * S.orbit.u / s.u; flat = mix(ORBIT * S.orbit.u, S.dusk.r * S.dusk.k, l) / a }
@@ -231,27 +231,27 @@ void main(){
       const al = !on ? 0 : cur ? ramp(p, .462, .466) * gone : i > eve + .02 || p < .514 ? 0 : gone, lx = mix(1, sin(t), land), lz = mix(0, -cos(t), land), l = hypot(lx, lz), q = -Math.atan2(cos(t), X.k * sin(t)) * land;
       K.push(h(pos[0]), 1 - h(pos[1]), h(r), al); J.push(lx / l, lz / l, cos(q), sin(q));
     }
-    const orb = ramp(p, .13, .165) * (1 - ramp(p, .46, .50)), arc = ramp(p, .47, .505) * gone, tip = ramp(p, .745, .77) * (1 - ramp(p, .845, .86)), hide = p > .464 && p < .622;
+    const orb = ramp(p, .13, .165) * (1 - ramp(p, .46, .50)), arc = ramp(p, .47, .505) * (1 - ramp(p, .598, .61)), tip = ramp(p, .745, .77) * (1 - ramp(p, .845, .86)), hide = p > .464 && p < .622;
     /* 地球自轉：數字是臺灣在哪個方位（太陽在 0°，傍晚 6 點是 90°）。一直往前轉，日食那一幕剛好轉到非洲：影子落在沒有雲的沙漠上最清楚 */
     const spin = (key(p, [0, 60], [.46, 330], [.505, 450], [.64, 446], [.735, 455], [.845, 480], [.89, 520]) - 121) * rad, beat = beats.findIndex((b, i) => p < at[i][1] + .012), top = 1 - h(tops[beat < 0 ? beats.length - 1 : beat]);
     g.set({
       V: [h(s.x), 1 - h(s.y), h(s.f), key(p, [0, 1.5], [.89, 1.5], [.905, 1.8], [.95, 1.8], [.985, 1.5])], C: c.C, B: c.B, M: [...w.m, hide ? 1e-5 : w.RM], F: [cos(face), sin(face), 0], Q: w.n, U: w.O,
       O: [w.RO, .10 * orb + .045 * arc + .13 * tip, .55 * orb + .16 * arc + .30 * tip, .6], P: [h(S.view.x), 1 - h(S.view.y), h(S.view.r), ramp(p, .15, .175) * (1 - ramp(p, .455, .475))], PL: [sin(th), 0, -cos(th)],
       E: [spin, p < .105 || p > .895 ? 0 : 1 - ramp(p, .885, .895), (1 - .95 * sky) * key(p, [.95, 1], [.99, 2.2]), orb], D: [sky, h(disc(s)), mix(.10, .62, sky), h(X.x + X.r * X.k * 1.04)], X: [wide ? h(right) : 9, top, 1 - h(S.orbit.y), 0],
-      Z: [ramp(p, .63, .655) * (1 - ramp(p, .845, .866)), key(p, [.735, .084], [.77, .035]), .27 / w.RO, key(p, [.952, 0], [.986, 1])], G: [ready * key(p, [.85, .9], [.885, .2]), ramp(p, .85, .87), 1 / w.flat, key(p, [.735, 1.15], [.77, .42])], K, J
+      Z: [ramp(p, .63, .655) * (1 - ramp(p, .845, .866)), key(p, [.735, .084], [.77, .035]), .27 / w.RO, key(p, [.952, 0], [.986, 1])], G: [ready * key(p, [.85, .9], [.885, .2]), ramp(p, .85, .87), 1 / w.flat, key(p, [.735, 1.15], [.77, .5])], K, J
     }).draw(0);
   }
+  /* 月面照片放進 1024 見方的畫布才能做縮圖（mipmap）；先墊一張放大一點的，邊緣縮小時才不會混進透明的黑。只做一次 */
+  let face; const prepare = () => face ??= new Promise(ok => { const i = new Image(); i.onload = () => { const [c, x] = canvas(N); x.fillStyle = '#8c8a86'; x.fillRect(0, 0, N, N); x.drawImage(i, -24, -24, N + 48, N + 48); x.drawImage(i, 0, 0, N, N); ok([c, relief(c)]) }; i.src = Solunar.asset('moon.webp') });
   const me = Solunar.scene(el, {
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() });
       g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (!g) return; g.onload = () => me.redraw();
       g.texture('dust', dust(), { wrap: true }); g.texture('earth', Solunar.asset('earth.webp'), { mip: true, wrap: true });
-      /* 月面照片放進 1024 見方的畫布才能做縮圖（mipmap）；先墊一張放大一點的，邊緣縮小時才不會混進透明的黑 */
-      const i = new Image(); i.onload = async () => {
-        const [c, x] = canvas(N); x.fillStyle = '#8c8a86'; x.fillRect(0, 0, N, N); x.drawImage(i, -24, -24, N + 48, N + 48); x.drawImage(i, 0, 0, N, N); g.texture('moon', c, { mip: true });
-        const r = await relief(c); born = performance.now(); g.texture('relief', r, { mip: true });
-      }; i.src = Solunar.asset('moon.webp');
+      prepare().then(async ([c, r]) => { g.texture('moon', c, { mip: true }); const m = await r; born = performance.now(); g.texture('relief', m, { mip: true }) });
     },
     frame(p) { cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
   });
+  /* 起伏要算零點幾秒，比場景早兩個畫面開始算，捲到時月面才不會還是平的。從電腦直接打開時讀不到圖片的內容，也不會有 WebGL，就不算 */
+  if (me && self.WebGLRenderingContext && self.origin !== 'null' && location.protocol !== 'file:') { const early = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { early.disconnect(); prepare() } }, { rootMargin: '200% 0px' }); early.observe(el) }
 });
