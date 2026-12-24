@@ -7,8 +7,8 @@
 .hl-card{--hl-sky:#000;position:relative;display:block;height:var(--hl-h);border-radius:calc(var(--r) + .25rem);overflow:hidden;isolation:isolate;background:var(--hl-sky);color:var(--fg);-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
 .hl-card:hover{text-decoration:none}.hl-card:active{transform:scale(.985)}
 /* 夜間配色的頁面也是黑的：深色卡片描一圈細邊，才看得出是一張一張的卡片 */
-:root[data-theme=dark] .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}}
+:root[data-theme=dark] .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root[data-theme=dark] .hl-noon{--hl-sky:#fbf4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root:not([data-theme=light]) .hl-noon{--hl-sky:#fbf4e6}}      /* 白卡片也調暗一點點，晚上看不刺眼 */
 /* 字的底下墊一層卡片自己的顏色，往下淡掉：不管卡片多矮，圖都不會跑到字的後面 */
 .hl-txt{position:relative;padding:1.45rem 1.4rem 2.2rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.2rem),transparent)}
 .hl-txt small{display:block;font-size:.92rem;line-height:1.3;color:var(--fg2);letter-spacing:0;margin:0 0 .5rem}
@@ -29,7 +29,7 @@
 /* 月全食：陽光穿過地球大氣，剩下的紅光照在月面上；靠近本影邊緣的那一側比較亮 */
 .hl-cop{width:39%;background:radial-gradient(circle at 8% 88%,#ffc27a,#e9793a 26%,#a83c1a 54%,#5c1a10 84%,#3d100c),linear-gradient(#4a4a4a,#4a4a4a),url(moon.webp) center/cover;background-blend-mode:multiply,color-dodge;box-shadow:0 0 3rem .2rem rgba(210,92,44,.22)}
 .hl-sol{opacity:0}      /* 最後太陽整個被擋住；進場時才看得到它 */
-.hl-hub use{mix-blend-mode:screen}      /* 星系的小圖是黑底的 */
+.hl-out use,.hl-us{mix-blend-mode:screen}      /* 星系的小圖是黑底的 */
 /* 白天的那一張 */
 .hl-noon{--hl-sky:#fff;--fg:#1d1408;--fg2:#7a5a1e;color:var(--fg);box-shadow:0 1px 2px rgba(14,19,24,.05),0 14px 34px -14px rgba(90,60,10,.28)}
 .hl-noon .hl-txt p{color:#5d4a2c}
@@ -47,6 +47,7 @@
 .hl-ctl .hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
 .hl-ctl button[aria-disabled=true]{opacity:.36;cursor:default;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .nojs .hl-ctl{display:none}
+@media (prefers-reduced-motion:reduce){.hl-dots :is(b,i),.hl-card{transition:none}}
 @media (hover:hover){.hl-card:hover::before{background:rgba(235,242,250,.24)}.hl-noon:hover::before{background:rgba(120,80,10,.2)}}
 /* 卡片露出來時動一次，每一個動作都是那張圖要講的事；沒有 JavaScript 或減少動態時，直接是最後的樣子 */
 @media (prefers-reduced-motion:no-preference){
@@ -88,10 +89,12 @@
 /* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
 @media (max-width:374px){.hl-art text{font-size:15.8px}}
 @media (max-width:339px){.hl-art text{font-size:17.6px}}
-/* 手機橫放：卡片變矮變寬，字在左邊，圖在右邊 */
+/* 手機橫放：卡片變矮變寬，字在左邊，圖在右邊。圖的大小跟著卡片的高度，構圖才不會變 */
 @media (max-height:30rem) and (orientation:landscape){
  .highlights{--hl-w:min(33rem,100vw - var(--gut)*2);--hl-h:clamp(15.5rem,100vh - 5.8rem,19rem)}
- .hl-txt{width:16.6rem;height:100%;padding:1.35rem 2.6rem 0 1.4rem;background:linear-gradient(90deg,var(--hl-sky) calc(100% - 2.6rem),transparent)}
+ .hl-txt{width:15rem;padding:1.35rem 0 0 1.4rem;background:none}
  .hl-txt h3{font-size:1.72rem}.hl-txt p{font-size:.92rem}
- .hl-art{left:auto;right:-.6rem;width:19.5rem}.hl-art text{font-size:17px}
+ .hl-art{left:auto;right:-.6rem;width:calc(var(--hl-h)*1.03);--hl-l:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 5%,#000 11%);-webkit-mask-image:var(--hl-l);mask-image:var(--hl-l)}.hl-art text{font-size:17.1px}
+ .hl-card.dark::before{background:rgba(36,42,49,.88)}      /* 箭頭底下現在是圖 */
 }
+@media (max-height:22rem) and (orientation:landscape){.hl-art text{font-size:20.5px}.hl-art .hl-big{font-size:22px}}
