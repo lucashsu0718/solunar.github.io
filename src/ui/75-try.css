@@ -10,7 +10,7 @@
 .try-g>ol>li{border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
 .try-o,.nojs .try-g>ol>li{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.25rem;padding:.7rem 1.2rem .7rem 1rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s var(--ease),box-shadow .2s}
 .try-k{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--fg) 8%,transparent);font:600 1rem/1 var(--display);transition:background-color .35s,color .35s}
-.try-t{font-size:1.32rem;line-height:1.25;letter-spacing:-.01em}
+.try-t{font-size:1.28rem;line-height:1.25;letter-spacing:-.01em}
 .try-o:focus-visible{outline-offset:2px;border-radius:var(--try-r)}
 .try:not(.done) .try-o:active{transform:scale(.985)}
 @media (hover:hover){.try:not(.done) .try-o:hover{box-shadow:inset 0 0 0 2px var(--fg)}.try:not(.done) .try-o:hover .try-k{background:var(--fg);color:var(--bg)}}
@@ -29,9 +29,10 @@
 .done .try-why{grid-template-rows:1fr}.done .try-why>div{visibility:visible;opacity:1;transition-delay:.12s,0s}
 .try-why p{margin:0;padding-bottom:1.05rem;font-size:1rem;line-height:1.7;color:var(--fg2);text-wrap:pretty}
 .try-why .try-fig{margin:.1rem 0 1.3rem}
-/* 說明裡的小圖：整個週期和漲潮的一半 */
+/* 說明裡的小圖：正午太陽的位置，左邊是南 */
 .try-fig{width:100%;max-width:21rem;height:auto;overflow:visible}
 .try-l1{stroke:color-mix(in srgb,var(--fg) 34%,transparent);stroke-width:2.2}.try-l2{stroke:var(--accent);stroke-width:3.6}.try-l3{stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1.2}
+.try-sun{fill:var(--accent)}
 .try-tx{text-anchor:middle}.try-tx text{font:600 12.5px/1 var(--sans);fill:var(--fg)}
 /* 狀態與按鈕 */
 .try-end{margin-top:1.6rem}

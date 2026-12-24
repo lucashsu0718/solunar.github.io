@@ -143,7 +143,7 @@ body:not(.at-home) #barGo{display:none}
 .try-g>ol>li{border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
 .try-o,.nojs .try-g>ol>li{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.25rem;padding:.7rem 1.2rem .7rem 1rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s var(--ease),box-shadow .2s}
 .try-k{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--fg) 8%,transparent);font:600 1rem/1 var(--display);transition:background-color .35s,color .35s}
-.try-t{font-size:1.32rem;line-height:1.25;letter-spacing:-.01em}
+.try-t{font-size:1.28rem;line-height:1.25;letter-spacing:-.01em}
 .try-o:focus-visible{outline-offset:2px;border-radius:var(--try-r)}
 .try:not(.done) .try-o:active{transform:scale(.985)}
 @media (hover:hover){.try:not(.done) .try-o:hover{box-shadow:inset 0 0 0 2px var(--fg)}.try:not(.done) .try-o:hover .try-k{background:var(--fg);color:var(--bg)}}
@@ -162,9 +162,10 @@ body:not(.at-home) #barGo{display:none}
 .done .try-why{grid-template-rows:1fr}.done .try-why>div{visibility:visible;opacity:1;transition-delay:.12s,0s}
 .try-why p{margin:0;padding-bottom:1.05rem;font-size:1rem;line-height:1.7;color:var(--fg2);text-wrap:pretty}
 .try-why .try-fig{margin:.1rem 0 1.3rem}
-/* 說明裡的小圖：整個週期和漲潮的一半 */
+/* 說明裡的小圖：正午太陽的位置，左邊是南 */
 .try-fig{width:100%;max-width:21rem;height:auto;overflow:visible}
 .try-l1{stroke:color-mix(in srgb,var(--fg) 34%,transparent);stroke-width:2.2}.try-l2{stroke:var(--accent);stroke-width:3.6}.try-l3{stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1.2}
+.try-sun{fill:var(--accent)}
 .try-tx{text-anchor:middle}.try-tx text{font:600 12.5px/1 var(--sans);fill:var(--fg)}
 /* 狀態與按鈕 */
 .try-end{margin-top:1.6rem}
@@ -224,13 +225,11 @@ body:not(.at-home) #barGo{display:none}
 .day{margin-top:2.4rem}
 .day-h{font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
 .day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
-.day-c{position:relative;margin:1.1rem 0 .4rem}
+.day-c{position:relative;margin:2.4rem 0 1.1rem}
 .day-c svg{width:100%;height:auto;overflow:visible}
-.day-c path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.day-m{stroke:#eef2f6;stroke-width:3}.day-s{stroke:var(--accent);stroke-width:1.6}
-.day-c .lo{stroke-width:1.2;stroke-dasharray:2 5;opacity:.5}
-.day-g{stroke:#6b7682;stroke-width:1}.day-k{stroke:#6b7682;stroke-width:1}
-.day-c text{fill:var(--fg2);font:600 18px/1 var(--sans);text-anchor:middle}.day-c text[text-anchor=start]{text-anchor:start}.day-c text[text-anchor=end]{text-anchor:end}
+.day-c path[class]{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.day-m{stroke:#eef2f6;stroke-width:2.5}.day-s{stroke:var(--accent);stroke-width:1.6}.day-g{stroke:#6b7682;stroke-width:1}
+.day-x{display:flex;justify-content:space-between;margin:.55rem 0 0;font:600 .82rem/1.3 var(--sans);color:var(--fg2)}
 .day-c .ph{--s:clamp(2.4rem,9vw,3.3rem);position:absolute;translate:-50% -50%;box-shadow:0 0 0 .3rem #05070a,0 0 2.4rem .3rem rgba(214,226,240,.2)}
 .until-n{margin-top:clamp(3rem,7vw,5rem)}
 .until-n .lead{max-width:42rem;margin:0}

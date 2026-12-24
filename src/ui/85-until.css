@@ -15,13 +15,11 @@
 .day{margin-top:2.4rem}
 .day-h{font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
 .day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
-.day-c{position:relative;margin:1.1rem 0 .4rem}
+.day-c{position:relative;margin:2.4rem 0 1.1rem}
 .day-c svg{width:100%;height:auto;overflow:visible}
-.day-c path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.day-m{stroke:#eef2f6;stroke-width:3}.day-s{stroke:var(--accent);stroke-width:1.6}
-.day-c .lo{stroke-width:1.2;stroke-dasharray:2 5;opacity:.5}
-.day-g{stroke:#6b7682;stroke-width:1}.day-k{stroke:#6b7682;stroke-width:1}
-.day-c text{fill:var(--fg2);font:600 18px/1 var(--sans);text-anchor:middle}.day-c text[text-anchor=start]{text-anchor:start}.day-c text[text-anchor=end]{text-anchor:end}
+.day-c path[class]{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.day-m{stroke:#eef2f6;stroke-width:2.5}.day-s{stroke:var(--accent);stroke-width:1.6}.day-g{stroke:#6b7682;stroke-width:1}
+.day-x{display:flex;justify-content:space-between;margin:.55rem 0 0;font:600 .82rem/1.3 var(--sans);color:var(--fg2)}
 .day-c .ph{--s:clamp(2.4rem,9vw,3.3rem);position:absolute;translate:-50% -50%;box-shadow:0 0 0 .3rem #05070a,0 0 2.4rem .3rem rgba(214,226,240,.2)}
 .until-n{margin-top:clamp(3rem,7vw,5rem)}
 .until-n .lead{max-width:42rem;margin:0}
