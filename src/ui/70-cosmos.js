@@ -217,13 +217,6 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       const run = back ? ramp(p, .705, .735) : ramp(p, .385, .425) * (1 - ramp(p, .655, .685)), past = back ? mix(a, size(age + 16), run) : a * (1 - .28 * run), tail = Math.abs(a - past) * L.U, dir = back ? -1 : 1;
       const quiet = 1 - ramp(p, .786, .800), num = ramp(p, .692, .71) * (1 - ramp(p, .799, .809)), melt = 1 - ramp(p, .792, .806), small = back ? mix(.34, 1, ramp(a, .04, .62)) : 1;
 
-      /* 光譜：A 是位置，B 是樣子。先從一個點拉成一條線，再打開；收的時候也收回那個點 */
-      const f = L.full;
-      for (let i = 0; i < 4; i++) {
-        const late = i * .010, o = (i ? ramp(p, .150 + late, .195 + late) : open) * (1 - fold), up = (i ? ramp(p, .165 + late, .205 + late) : tall) * (1 - ramp(fold, 0, .7)), m = i ? 1 : move, sx = i ? L.gx : mix(W / 2, L.gx, move), k = Math.max(o, .0004), s = mix(f.s, L.s, m), y = rowY(i);
-        set(A, i * 4, mix(sx, mix(f.x, L.x0, m), k), s * k, mix(f.y, y, m), mix(f.h, L.band, m) * up);
-        set(B, i * 4, 1 + Z * i * shift, 2.2 * (1 + 1.6 * (1 - up)) * (i ? ramp(p, .150 + late, .165 + late) * (1 - .10 * i) : 1) * (1 - ramp(p, .354, .368)), up, s);
-      }
       /* 主角：先排在光譜左邊，再飛到星系之間的位置。星系自己不會變大，變大的是彼此的距離 */
       const c = 2 * glide, cx = mix(L.C0[0], L.C1[0], glide), cy = mix(L.C0[1], L.C1[1], glide), ex = L.e[0], ey = L.e[1], P = deck.H, J = deck.J;
       for (let i = 0; i < 4; i++) {
@@ -231,6 +224,13 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
         const calm = (wide ? 1 : 1 - ramp(y, L.b - 26, L.b + 20) * quiet) * (1 - num * (1 - ramp(Math.hypot(Math.max(x - L.num[0], 0), Math.max(y - L.num[1], 0)), 0, 90)));
         const len = Math.abs(i - c) * tail, way = Math.sign(i - c) * dir, rim = r * .66; set(P, i * 4, x, y, r, (i ? ramp(p, .14 + i * .010, .165 + i * .010) * mix(1.08 - .16 * i, 1.08, fly) : ramp(p, .36, .41)) * melt * calm);
         set(J, i * 4, x - way * rim * ex, y - way * rim * ey, x - way * (rim + len) * ex, y - way * (rim + len) * ey);
+      }
+      /* 光譜：A 是位置，B 是樣子。先從一個點拉成一條線，再打開；收的時候收回各自的星系裡，跟著它飛走 */
+      const f = L.full;
+      for (let i = 0; i < 4; i++) {
+        const late = i * .010, o = (i ? ramp(p, .150 + late, .195 + late) : open) * (1 - fold), up = (i ? ramp(p, .165 + late, .205 + late) : tall) * (1 - ramp(fold, 0, .7)), m = i ? 1 : move, sx = i || fold ? P[i * 4] : mix(W / 2, L.gx, move), k = Math.max(o, .0004), s = mix(f.s, L.s, m), y = rowY(i);
+        set(A, i * 4, mix(sx, mix(f.x, L.x0, m), k), s * k, mix(mix(f.y, y, m), P[i * 4 + 1], fold), mix(f.h, L.band, m) * up);
+        set(B, i * 4, 1 + Z * i * shift, 2.2 * (1 + 1.6 * (1 - up)) * (i ? ramp(p, .150 + late, .165 + late) * (1 - .10 * i) : 1) * (1 - ramp(p, .354, .368)), up, s);
       }
       /* 光：星系愈擠愈亮，亮的範圍從中間往外漫開，直到充滿畫面；放出來以後，照溫度一路冷下來，從 3000 K 冷到 3 K，先慢後快 */
       const cool = clamp((p - .852) / .1), K = 3000 * 10 ** (-3 * cool ** 3.4), out = ramp(p, .862, .942), z = Math.exp(mix(Math.log(Math.max(W, PH) * 5), Math.log(L.map), out));
