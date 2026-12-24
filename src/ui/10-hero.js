@@ -69,7 +69,7 @@ void main(){
   const RAD = Math.PI / 180, TILT = 20 * RAD, VALE = [[0, .0060], [-7, .0036], [6.5, .0040], [-12.5, .0030], [13.5, .0022], [-19, .0024], [21, .0018]], FAT = [.28, .2, .2, .11, .11, .05, .05], bead = new Array(28).fill(0);
   const STAR = [-1.9, 2.7, .5, 1.7, 2.9, .35, -3.6, .5, .4, 4.3, 1.9, .55, -5, 1.6, .3, 3.1, -1.5, .3, -.9, 3.4, .28, 5.4, .2, .4, -4.4, -1.2, .25];      /* 幾顆淡淡的星：位置、亮度 */
 
-  let g, me, geo = null, night = false, day = null; const cap = Solunar.captions(el), $ = s => el.querySelector(s), copy = $('.copy'), word = $('.hero-word'), sun = $('.hero-sun'), pin = $('.pin');
+  let g, me, geo = null, night = false, day = null; const cap = Solunar.captions(el), $ = s => el.querySelector(s), copy = $('.copy'), word = $('.hero-word'), sun = $('.hero-sun'), pin = $('.pin'), pic = $('.still');
   const hex = s => { const m = s.length < 5 ? s.replace(/\w/g, '$&$&') : s; return [1, 3, 5].map(i => parseInt(m.slice(i, i + 2), 16) / 255) };
   const tone = () => { night = getComputedStyle(document.documentElement).colorScheme.includes('dark'); if (g) g.set({ BG: hex(Solunar.css('--bg')) }) };
   /* 太陽在哪裡、多大，由樣式表決定（.hero-sun），這裡量一次；視窗改變大小才重量 */
@@ -83,7 +83,8 @@ void main(){
     frame(p, t, dt) {
       cap(p); copy.style.opacity = (1 - ramp(p, .27, .37)).toFixed(3); copy.style.visibility = p > .37 ? 'hidden' : 'visible'; word.style.setProperty('--hero-i', (1 - .78 * ramp(p, .13, .27)).toFixed(3)); word.style.setProperty('--hero-k', (ramp(p, .16, .27) - .8 * ramp(p, .28, .37)).toFixed(3));
       const bright = !night && p > .56; if (bright !== day) { day = bright; el.classList.toggle('dark', !bright); Solunar.bar(bright ? 'light' : 'dark') }
-      if (!g) return; if (!geo) measure();
+      if (!g) { pic.style.setProperty('--hero-v', Math.max(.2 * ramp(p, .15, .24), .5 * glare(p) ** .71).toFixed(3)); pic.style.opacity = (1 - ramp(p, night ? .66 : .6, .715)).toFixed(3); return }      /* 沒有 WebGL：漸層的光照同一條曲線散開，最後整張淡掉，露出頁面的底色 */
+      if (!geo) measure();
       const m = .003 + .19 * p + .55 * Math.max(0, p - .2) ** 2, wide = ramp(p, .27, .42);
       VALE.forEach(([a, deep], i) => {
         const on = clamp((m * Math.cos(a * RAD) - (RM - 1) + deep) / .0035), t = TILT + mix(a, a * 3, wide) * RAD;
