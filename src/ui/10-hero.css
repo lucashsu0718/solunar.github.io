@@ -1,0 +1,30 @@
+/* 開場：日全食。畫面由 10-hero.js 的著色器畫；字是真的字，亮度用漸層算，光從日冕的位置照下來。
+   --hero-x --hero-y 太陽圓心、--hero-r 太陽半徑、--hero-t 字標上緣，畫布、字的打光和定格畫面都用這幾個數，構圖才會一致 */
+.hero{--hero-x:50%;--hero-y:35.5svh;--hero-r:min(21.5vw,14.4svh);--hero-f:min(26.7vw,17rem,30svh);--hero-t:calc(56svh - var(--hero-f)*.3);--hero-k:0;--hero-dx:0px}
+.hero.dark{--bg:#000;background:#000}
+.hero-sun{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.hero .copy{position:absolute;inset:0;will-change:opacity}
+.hero-word{position:absolute;left:0;right:0;top:var(--hero-t);margin:0;padding:0 0 .02em;text-align:center;text-indent:-.06em;font-size:var(--hero-f);line-height:1;letter-spacing:-.045em;white-space:nowrap;color:transparent;
+ background:radial-gradient(circle at calc(50% + var(--hero-r)*1) calc(var(--hero-y) - var(--hero-t)),rgb(255 250 240/var(--hero-k)) calc(var(--hero-r)*1.2),rgb(255 240 214/calc(var(--hero-k)*.7)) calc(var(--hero-r)*2.6),rgb(255 236 205/0) calc(var(--hero-r)*5.4)),
+  radial-gradient(circle at 50% calc(var(--hero-y) - var(--hero-t)),#fff calc(var(--hero-r)*1.5),#cbd4dc calc(var(--hero-r)*2),#76818c calc(var(--hero-r)*2.6),#3a424a calc(var(--hero-r)*3.3),#23292f calc(var(--hero-r)*4.2));
+ -webkit-background-clip:text;background-clip:text}
+.hero .base{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));text-align:center}
+.hero .eyebrow{color:#aeb8c3;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .copy .btn{background:#fff;color:#05080b}
+.hero .copy .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{inset:0;max-width:none;display:grid;align-content:center;justify-items:center}
+.hero-ming{font-size:min(14.6vw,7.4rem);line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
+.hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-ri{background-image:linear-gradient(#c87410,#a85400)}
+.hero-yue{background-image:linear-gradient(#5d6976,#7d8894)}
+.hero-both{background-image:linear-gradient(90deg,#b86200 43%,#6a7683 43%)}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:hero-cue 2.4s var(--ease) 2.5s infinite}
+@keyframes hero-cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫 */
+.hero .still{position:absolute;inset:0;height:100svh}
+.hero .still i{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#050607;box-shadow:0 0 calc(var(--hero-r)*.05) calc(var(--hero-r)*.03) #fff,0 0 calc(var(--hero-r)*.4) calc(var(--hero-r)*.1) rgba(230,240,255,.6),0 0 calc(var(--hero-r)*1.4) calc(var(--hero-r)*.3) rgba(200,215,235,.3)}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:relative;height:auto}.nojs .hero .copy{position:relative;height:100svh}.nojs .hero .beat{position:static;margin:0;padding:6rem var(--gut)}
