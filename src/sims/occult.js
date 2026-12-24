@@ -8,12 +8,12 @@ SIM.occult=function(el){const Q=OCC;let m=5;const{st,rd,ct}=shell(el);const at=x
   let s=d+`<rect width="420" height="${hy}" fill="${f}"/>`+(sa<-6?`<g opacity="${f1(clamp01((-6-sa)/8))}">${starry(420,hy-6,70,5)}</g>`:'')+G.P(Q.filter(q=>q[1]>-1).map(q=>[X(q[2]),Y(q[1])]),NI,1.4,DASH,undefined,.5);
   if(!hid)s+=G.star(vx,vy,8,'#fff1cf','#fff');
   s+=G.moon(mx,my,12,36,rot,mix(MDARK,skyAtY(k,my/hy>0?Math.min(1,my/hy):0),lite*.6),'#fff6e2',NL);
-  if(!hid&&vy<hy-8)s+=G.L(vx-8,vy-3,mx-15,vy-8,NI,1.2)+G.T(mx-19,vy-4,'金星','#fff',14,'end',1);
+  if(!hid&&vy<hy-8)s+=label([[vx+12,vy+3,'start'],[vx-12,vy+3,'end']],'金星','#fff',14,1,[...G.arc(mx,my,12,0,360,40),...G.arc(317,142,99,90,270,90)],[],skyAtY(k,vy/hy));
   s+=land(420,hy,30,[[62,'偏南',0],[132,'面向西方',1],[202,'偏北',0]]);
   /* 望遠鏡裡 */
-  const cx=317,cy=142,kk=58/mr,uy=cy+30,id=uid();s+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="92"/></clipPath>`+G.C(cx,cy,96,'#05070a')+G.C(cx,cy,93,NIGHT,'#cfd6dd',2.4)+`<g clip-path="url(#${id})">`;
+  const cx=317,cy=142,R=49,kk=R/mr,uy=cy+14,id=uid();s+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="92"/></clipPath>`+G.C(cx,cy,96,'#05070a')+G.C(cx,cy,93,NIGHT,'#cfd6dd',2.4)+`<g clip-path="url(#${id})">`;
   if(!hid)s+=G.glow(cx+dx*kk,uy-dy*kk,17,VLIT,.4)+G.moon(cx+dx*kk,uy-dy*kk,6.5,126,rot,VDARK,VLIT);
-  s+=G.moon(cx,uy,58,36,rot,'#232a33','#fff6e2',NL)+'</g>'+G.T(cx,uy-20,'暗面',ND,14,'middle',1)+G.T(cx,uy-2,'（東側）',ND,13)+G.T(cx,32,'望遠鏡（跟著月球）','#fff',14,'middle',1);
+  s+=G.moon(cx,uy,R,36,rot,'#232a33','#fff6e2',NL)+'</g>'+G.T(cx,uy-14,'暗面',ND,14,'middle',1)+G.T(cx,uy+4,'（東側）',ND,13)+G.T(cx,32,'望遠鏡（跟著月球）','#fff',14,'middle',1);
   st.innerHTML=svgWrap(420,316,s,'月掩金星的地平視角與望遠鏡視角');
   const T0=18+m/60;const ev=m<8?'太陽剛下山。金星在眉月正上方約 1°，兩個都還很高。':m<112?`整個畫面往西落（周日運動）；同時月球相對金星往東（往上）移，間距剩 ${Math.hypot(dx,dy).toFixed(2)}°。`:m<115?'金星碰到月球的<b>暗緣</b>，十幾秒內消失。這就是「掩入」。':ma>-.9?'金星躲在月球後面，看不到。':m<170?'月球已經沉到地平線下，臺灣看不到了。望遠鏡視角仍照計算繼續畫。':'金星從<b>亮緣</b>露出來，這叫「復出」。這時臺灣的月亮已經下山，看不到。';
   rd.innerHTML=`<p><b>臺北 ${hhmm(T0)}</b>，月球${ma>0?'仰角 '+Math.round(ma)+'°':'在地平線下'}。${ev}</p>`}

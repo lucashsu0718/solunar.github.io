@@ -53,7 +53,7 @@ const land=(w,y,h,names,hill)=>(hill?`<path d="M0 ${y+h}${Array.from({length:9},
    at：幾個候選 [x, y, 對齊]，愈前面愈想要。pts：線和圖形經過的點；used：已經放好的字占的範圍，放好之後會加進去。選壓到最少的那個 */
 const dots=(x1,y1,x2,y2)=>{const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/3)||1;return Array.from({length:n+1},(_,i)=>[x1+(x2-x1)*i/n,y1+(y2-y1)*i/n])};
 const boxOf=(x,y,s,z,a)=>{const w=[...s].reduce((q,c)=>q+(c>'\u2e7f'?1:.58),0)*z,l=a==='middle'?x-w/2:a==='end'?x-w:x;return[l,y-z*.86,l+w,y+z*.16]};
-function label(at,s,c,z,b,pts,used,halo,area=[2,1,418,1e4]){let best,low=1e9;at.forEach(([x,y,a='middle'],i)=>{const q=boxOf(x,y,s,z,a);let k=i*.5+(q[0]<area[0]||q[1]<area[1]||q[2]>area[2]||q[3]>area[3]?400:0);for(const[u,v]of pts)if(u>q[0]-2&&u<q[2]+2&&v>q[1]-1&&v<q[3]+1)k+=3;for(const u of used){const w=Math.min(q[2],u[2])-Math.max(q[0],u[0])+3,h=Math.min(q[3],u[3])-Math.max(q[1],u[1])+1;if(w>0&&h>0)k+=60+w*h}if(k<low){low=k;best=[x,y,a,q]}});used.push(best[3]);return G.T(best[0],best[1],s,c,z,best[2],b,halo)}
+function label(at,s,c,z,b,pts,used,halo,area=[2,1,418,1e4]){let best,low=1e9;at.forEach(([x,y,a='middle'],i)=>{const q=boxOf(x,y,s,z,a);let k=i*.5+(q[0]<area[0]||q[1]<area[1]||q[2]>area[2]||q[3]>area[3]?400:0);for(const[u,v]of pts)if(u>q[0]-2&&u<q[2]+2&&v>q[1]-1&&v<q[3]+1)k+=3;for(const u of used){const w=Math.min(q[2],u[2])-Math.max(q[0],u[0])+8,h=Math.min(q[3],u[3])-Math.max(q[1],u[1])+1;if(w>0&&h>0)k+=60+w*h}if(k<low){low=k;best=[x,y,a,q]}});used.push(best[3]);return G.T(best[0],best[1],s,c,z,best[2],b,halo)}
 
 const hhmm=t=>{t=mod(Math.round(t*60),1440);const h=Math.floor(t/60),m=t%60;return h+':'+String(m).padStart(2,'0')};
 const hName=t=>{t=mod(t,24);return t<4.5?'深夜':t<7?'清晨':t<11?'上午':t<13.5?'中午':t<17?'下午':t<19.5?'傍晚':'晚上'};

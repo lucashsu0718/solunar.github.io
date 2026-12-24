@@ -7,7 +7,7 @@ SIM.planet=function(el,o){let pl=o.p??'venus',a=o.a??130;const D={venus:{n:'金�
   const a0=90,a1=90+E,turn=G.arc(ex,ey,32,Math.min(a0,a1),Math.max(a0,a1));s+=G.P(turn,V('path'),2.4)+G.sun(cx,cy,12)+G.C(ex,ey,9,V('blue'),V('paper'),1.6);
   const sd=Math.atan2(-(cy-Y),cx-X)/RAD;s+=G.half(X,Y,9,sd,p.c,p.k,V('ink'),1.2);
   /* 地球、行星的名字要避開軌道和連線 */
-  const pts=[...dots(ex,ey,cx,cy),...dots(ex,ey,X,Y),...turn,...G.arc(cx,cy,k,0,360,180),...G.arc(cx,cy,p.r*k,0,360,260),...G.arc(cx,cy,14,0,360,30),...G.arc(X,Y,10,0,360,20),...G.arc(ex,ey,10,0,360,20)],used=[[4,4,68,42],[232,4,296,42]],put=(at,t)=>label(at,t,V('ink'),14,1,pts,used,V('paper'),[2,1,300,330]);
+  const pts=[...dots(ex,ey,cx,cy),...dots(ex,ey,X,Y),...turn,...G.arc(cx,cy,k,0,360,180),...G.arc(cx,cy,p.r*k,0,360,260),...G.arc(cx,cy,14,0,360,30),...G.arc(X,Y,10,0,360,20),...G.arc(ex,ey,10,0,360,20)],used=[[4,4,68,42],[232,4,296,42]],put=(at,t)=>label(at,t,V('ink'),14,1,pts,used,V('paper'),[2,1,300,320]);
   const about=(x,y,r)=>[[x+r,y+5,'start'],[x-r,y+5,'end'],[x,y-r],[x,y+r+10],[x+r-3,y-r+6,'start'],[x-r+3,y-r+6,'end'],[x+r-3,y+r+3,'start'],[x-r+3,y+r+3,'end'],[x+r+13,y+5,'start'],[x-r-13,y+5,'end'],[x,y-r-12],[x,y+r+22]];
   s+=put(about(X,Y,14),p.n)+put([[ex+13,ey+20,'start'],[ex-13,ey+20,'end'],[ex,ey+27],[ex+16,ey+5,'start'],[ex-16,ey+5,'end']],'地球');
   s+=G.T(6,20,'太陽東側',V('axis'),15,'start',1)+G.T(6,39,'傍晚看',V('ink2'),13,'start')+G.T(294,20,'西側',V('axis'),15,'end',1)+G.T(294,39,'清晨看',V('ink2'),13,'end');

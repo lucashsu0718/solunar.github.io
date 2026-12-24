@@ -10,19 +10,19 @@ function domeSVG(phi,dec,H,o={}){const cx=210,cy=180,R0=146,e=21;const pr=(E,N,U
  /* 上半球是天空，下半球在腳底下，只留輪廓 */
  const[df,fill]=G.grad([[0,V('paper')],[1,V('soft')]],'radial',' cx=".42" cy=".7" r=".8"'),hz=Array.from({length:73},(_,i)=>pr(S(i*5),Co(i*5),0));
  let s=df+G.P(G.arc(cx,cy,R0,180,360,60),V('rule'),1.4)+G.P(G.arc(cx,cy,R0,0,180,60),V('ink2'),1.4,null,fill)+G.P(hz,null,0,null,V('paper'),null,1)+G.P(hz,V('ground'),2,null,V('ground'),null,1).replace('<path','<path fill-opacity=".2"');
- pts.push(...hz);s+=line(pr(0,-1,0),pr(0,1,0),V('ground'),1,null,.6)+line(pr(-1,0,0),pr(1,0,0),V('ground'),1,null,.6)+G.P(Array.from({length:37},(_,i)=>pr(0,Co(i*5),S(i*5))),V('ink2'),1,DASH,undefined,.6);
+ pts.push(...hz,...G.arc(cx,cy,R0,0,360,300));s+=line(pr(0,-1,0),pr(0,1,0),V('ground'),1,null,.6)+line(pr(-1,0,0),pr(1,0,0),V('ground'),1,null,.6)+G.P(Array.from({length:37},(_,i)=>pr(0,Co(i*5),S(i*5))),V('ink2'),1,DASH,undefined,.6);
  /* 一條軌跡：地平線上畫實線（參考用的畫虛線），地平線下畫點線 */
  const track=(d,c,w,main)=>{let up=[],dn=[],out='';const fl=(a,u)=>{if(a.length>1){pts.push(...a);out+=u?G.P(a,c,w,main?null:DASH):G.P(a,c,main?2:1.6,DOTS,undefined,main?.7:.5)}};let cur=null;for(let h=-180;h<=180;h+=3){const v=body(d,h),u=v[2]>=-.001;if(cur===null)cur=u;const q=pr(...v);if(u!==cur){(cur?up:dn).push(q);fl(cur?up:dn,cur);up=[];dn=[];cur=u}(u?up:dn).push(q)}fl(cur?up:dn,cur);return out};
  (o.refs||[]).forEach(r=>{s+=track(r[0],r[1],1.6,false)});
  s+=track(dec,V('path'),2.6,true);
- const n=phi>=0,pole=n?[0,Co(phi),S(phi)]:[0,-Co(phi),-S(phi)],pp=pr(...pole),tip=[cx+(pp[0]-cx)*1.1,cy+(pp[1]-cy)*1.1],k=n?1:-1,side=n?['start','end']:['end','start'];
+ const n=phi>=0,pole=n?[0,Co(phi),S(phi)]:[0,-Co(phi),-S(phi)],pp=pr(...pole),tip=[cx+(pp[0]-cx)*1.08,cy+(pp[1]-cy)*1.08],k=n?1:-1,side=n?['start','end']:['end','start'];
  s+=line([cx,cy],tip,V('axis'),2.2)+G.C(...pp,3.2,V('axis'));
- [-1,1].forEach(q=>{const h=q*42,a=body(dec,h-1.5),b=body(dec,h+1.5);if(a[2]>.02&&b[2]>.02){const u=pr(...a),w=pr(...b);s+=G.H(w[0],w[1],Math.atan2(w[1]-u[1],w[0]-u[0]),V('path'),11)}});
+ if(Math.abs(dec)<83)[-1,1].forEach(q=>{const h=q*42,a=body(dec,h-1.5),b=body(dec,h+1.5);if(a[2]>.02&&b[2]>.02){const u=pr(...a),w=pr(...b);s+=G.H(w[0],w[1],Math.atan2(w[1]-u[1],w[0]-u[0]),V('path'),11)}});
  s+=G.man(cx,cy,90,V('ink'),.95);
  const v=body(dec,H),q=pr(...v);s+=v[2]<-.02?G.C(...q,4.5,V('paper'),V('ink2'),1.6):o.sun?G.sun(...q,10):G.star(...q,12,V('sun'));
  const put=(at,t,c,z=14)=>label(at,t,c,z,1,pts,used,V('paper')),near=(p,...d)=>d.map(([x,y,a])=>[p[0]+x,p[1]+y,a]);
- s+=put(near(pr(0,-1,0),[-14,5]),'南',V('ink'),15)+put(near(pr(0,1,0),[14,5]),'北',V('ink'),15);
- s+=put(near(tip,[9*k,1,side[0]],[0,-9],[-9*k,1,side[1]],[-14*k,-9]),n?'天北極':'天南極',V('axis'));
+ s+=put(near(pr(0,-1,0),[-14,5],[-12,21],[-12,-9]),'南',V('ink'),15)+put(near(pr(0,1,0),[14,5],[12,21],[12,-9]),'北',V('ink'),15);
+ s+=put(near(tip,[7*k,4,side[0]],[7*k,-5,side[0]],[7*k,13,side[0]],[-9*k,1,side[1]],[0,-9]),n?'天北極':'天南極',V('axis'));
  s+=put([[cx,24],[cx-22*k,24],[cx+22*k,24],[cx-22*k,38],[cx+22*k,38]],'天頂',V('ink2'),13);
  s+=put(near(pr(1,0,0),[0,20],[-18,19],[18,19],[-30,17],[30,17]),'東',V('ink'),15)+put(near(pr(-1,0,0),[0,-8],[-18,-7],[18,-7],[-30,-5],[30,-5]),'西',V('ink'),15);
  return svgWrap(420,332,s,'天球與天體的視運動軌跡')}

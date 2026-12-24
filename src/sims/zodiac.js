@@ -8,7 +8,7 @@ SIM.zodiac=function(el,o){const Z=['室女','天秤','天蠍','人馬','摩羯',
    s+=G.C(p[0],p[1],role?23:20,pa,role?c:V('rule'),role?2.6:1.4)+G.T(p[0],p[1]+5,n,c,15,'middle',1);
    if(role){const tx=role+(sun&&role!=='太陽在此'?'，太陽在此':''),w=[...tx].length*6.5+3,sd=Math.abs(Co(a))>.6,q=sd?[p[0],p[1]+(S(a)>-.1?-31:41)]:[p[0],p[1]+(S(a)>0?-31:41)];s+=G.T(Math.max(w,Math.min(420-w,q[0])),q[1],tx,c,13,'middle',1,pa)}});
   s+=G.sun(cx,cy,14)+G.half(x,y,18,al+180,LIT,NIGHT,V('ink'),1.4);
-  [[zen,V('path'),54],[zen+90,V('axis'),42],[zen-90,V('eq'),42]].forEach(([a,c,l])=>{s+=G.A(x+20*Co(a),y-20*S(a),x+(20+l)*Co(a),y-(20+l)*S(a),c,2.4,null,10)});
+  [[zen,V('path'),50],[zen+90,V('axis'),35],[zen-90,V('eq'),35]].forEach(([a,c,l])=>{s+=G.A(x+20*Co(a),y-20*S(a),x+(20+l)*Co(a),y-(20+l)*S(a),c,2.4,null,10)});
   s+=G.man(x+18*Co(zen),y-18*S(zen),zen,V('path'),.9)+G.PA(G.arc(cx,cy,ro,al+24,al+48),V('blue'),2.4,null,10);
   st.innerHTML=svgWrap(420,428,s,'地球公轉與黃道星座');
   const day=Math.abs(mod(15*t+180,360)-180)>90;
