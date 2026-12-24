@@ -21,10 +21,13 @@
 #resume:not([hidden])+#start{display:none}
 .hero .beat.mid{inset:0;max-width:none;display:grid;align-content:center;justify-items:center}
 .hero-ming{font-size:min(14.6vw,7.4rem);line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
-.hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-ri{background-image:linear-gradient(#c87410,#a85400)}
-.hero-yue{background-image:linear-gradient(#5d6976,#7d8894)}
-.hero-both{background-image:linear-gradient(90deg,#b86200 43%,#6a7683 43%)}
+/* 日是金、月是銀，明是兩個合在一起（左邊的日占字寬的 43%） */
+.hero .hero-ming{--ri:#c87410;--ri2:#a85400;--yue:#5d6976;--yue2:#7d8894}
+.hero.dark .hero-ming{--ri:#ffdf9c;--ri2:#ffb040;--yue:#fff;--yue2:#a3afbb}
+.hero .hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-ri{background-image:linear-gradient(var(--ri),var(--ri2))}
+.hero-yue{background-image:linear-gradient(var(--yue),var(--yue2))}
+.hero-both{background-image:linear-gradient(var(--ri),var(--ri2)),linear-gradient(var(--yue),var(--yue2));background-size:43% 100%,57% 100%;background-position:0 0,100% 0;background-repeat:no-repeat}
 .hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:hero-cue 2.4s var(--ease) 2.5s infinite}
 @keyframes hero-cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
 @media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
