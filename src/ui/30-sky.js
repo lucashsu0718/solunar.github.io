@@ -12,29 +12,30 @@ Solunar.add(() => {
   const lst = J => 280.4606 + 360.9856474 * J + 121.56, TODAY = Math.floor((Date.now() + 288e5) / 864e5) - 10957, NIGHT = mod(lst(TODAY), 360);
   /* 晚上 9 點看到這片星空的是幾月：同一時刻的恆星時每天多 0.98565°，反過來就能從星空推出日期（9862 是 2027 年 1 月 1 日） */
   const month = th => new Date(Date.UTC(2027, 0, 1) + mod(th - lst(9862 + 1 / 24), 360) / .98564736 * 864e5).getUTCMonth() + 1;
-  /* 四季的代表星座，20 日晚上 9 點在正南方附近。n 是 Solunar.lines() 裡的編號，at 是那一刻的恆星時 */
+  /* 四季的代表星座，1、4、7、10 月的 20 日晚上 9 點在正南方附近。n 是 Solunar.lines() 裡的編號，at 是那一刻的恆星時 */
   const FIG = [[1, [97, 98, 99, 100]], [4, [76, 77]], [7, [122, 123]], [10, [102, 103]]].map(([m, n]) => ({ run: n.map(i => Solunar.lines()[i]), at: mod(lst((Date.UTC(2026, m - 1, 20, 13) - Date.UTC(2000, 0, 1, 12)) / 864e5), 360) }));
+  /* 一年從哪裡開始：從今晚的星空往回找，最近的「某個星座到正南方之前 45°」。從那裡轉滿一圈，四個星座都會完整走過，再多轉 MORE（不到 90°）就是今晚 */
+  const [MORE, FIRST] = FIG.map((f, i) => [mod(NIGHT - f.at + 45, 360), i]).sort((a, b) => a[0] - b[0])[0], EVE = FIG[FIRST].at - 45; FIG.forEach(f => f.on = mod(f.at - EVE, 360));
 
   /* 單調三次內插：平滑，又不會衝過頭 */
   const curve = (...k) => {
     const X = k.map(v => v[0]), Y = k.map(v => v[1]), h = X.slice(1).map((v, i) => v - X[i]), d = h.map((w, i) => (Y[i + 1] - Y[i]) / w), m = [0, ...d.slice(1).map((b, i) => d[i] * b <= 0 ? 0 : 2 * d[i] * b / (d[i] + b)), 0];
     return x => { x = clamp(x, X[0], X[X.length - 1]); let i = 0; while (i < h.length - 1 && x > X[i + 1]) i++; const t = (x - X[i]) / h[i]; return Y[i] * (1 + 2 * t) * (1 - t) ** 2 + Y[i + 1] * t * t * (3 - 2 * t) + h[i] * (m[i] * t * (1 - t) ** 2 - m[i + 1] * t * t * (1 - t)) };
   };
-  /* 開場固定用恆星時 19 時：北斗七星在左邊，仙后座和銀河在右邊升起。曝光 3 小時轉 45°，換緯度、轉身的時候再一路轉到今晚的星空 */
-  const DAWN = 285, REST = (d => d < 60 ? d + 360 : d)(mod(NIGHT - DAWN - 45, 360)), START = NIGHT - 45 - REST;
-  const hours = curve([.115, 0], [.255, 45], [.285, 45 + REST * .04], [.52, 45 + REST * .5], [.68, 45 + REST]), wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.53, LAT]);
-  /* 之後的一年剛好轉一圈，回到今晚的星空。經過四個代表星座時放慢：先算每一度要花多少時間，再反過來查表 */
-  const YEAR = (() => { let s = 0; const t = [0]; for (let i = 0; i < 360; i++) t.push(s += FIG.reduce((w, f) => w + 4 * Math.exp(-((gap(NIGHT + i, f.at) / 10) ** 2)), 1)); return t.map(v => v / s) })();
-  const year = u => { let a = 0, b = 360; while (b - a > 1) { const c = (a + b) >> 1; YEAR[c] <= u ? a = c : b = c } return a + (u - YEAR[a]) / (YEAR[b] - YEAR[a] || 1) };
+  /* 天空一共轉了幾度。開場固定用恆星時 19 時：北斗七星在左邊，仙后座和銀河在右邊升起。曝光 3 小時轉 45°，換緯度、轉身的時候再轉 REST 度，接上那一年的起點；
+     那一年經過四個星座時各停一下（14 日到 27 日），中間很快帶過，最後停在今晚 */
+  const DAWN = 285, REST = (d => d < 60 ? d + 360 : d)(mod(EVE - DAWN - 45, 360)), START = EVE - 45 - REST, NEW = 45 + REST;
+  const spin = curve([.115, 0], [.255, 45], [.285, 45 + REST * .04], [.52, 45 + REST * .5], [.68, NEW], ...FIG.map((f, i) => FIG[(FIRST + i) % 4].on).flatMap((g, i) => [[.716 + i * .04, NEW + g - 6], [.740 + i * .04, NEW + g + 7]]), [.93, NEW + 360 + MORE]);
+  const wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.53, LAT]);
 
   /* 今晚 8 點的日月。月亮在天上又很亮的時候，銀河會被月光蓋過去 */
   const tonight = skyAt(TODAY), GLARE = tonight.moon.alt > 0 ? .8 * (1 - cos(tonight.e * rad)) / 2 : 0;
 
   /* ---------- 進度 p 時的一切 ---------- */
   function state(p) {
-    const h = hours(p), u = clamp((p - .69) / .2), turned = min(45, h), s = { p, u, turned, th: START + h + year(u), len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .535, .635), k: G.k(p), hy: G.y(p) };
-    s.k *= 1 + G.zoom * Math.exp(-((gap(s.th, FIG[2].at) / 30) ** 2)) * ramp(p, .69, .71) * (1 - ramp(p, .88, .90));      /* 天蠍座很低，不必看到頭頂，鏡頭可以推近 */
-    s.lit = FIG.map(f => u > 0 && u < 1 ? (1 - ramp(abs(gap(s.th, f.at)), 10, 22)) * ramp(p, .69, .71) * (1 - ramp(p, .88, .90)) : 0);
+    const h = spin(p), turned = min(45, h), s = { p, turned, th: START + h, len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .535, .635), k: G.k(p), hy: G.y(p) }, off = FIG.map(f => h - NEW - f.on);      /* off：離那個星座的 20 日還差幾度，1 天是 1° */
+    s.k *= off.reduce((k, d, i) => k + (G.zoom[i] - 1) * (1 - ramp(abs(d), 16, 45)), 1);
+    s.lit = off.map(d => ramp(d, -14, -8) * (1 - ramp(d, 7.2, 10.3)));      /* 只在那個月的 6 日到 30 日亮著，名字才會和月份對得上 */
     s.read = max(fade(p, .275, .30, .515, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
   }
   const fade = (p, a, b, c, d) => ramp(p, a, b) * (1 - ramp(p, c, d));
@@ -138,7 +139,7 @@ void main(){
       const w = canvas.clientWidth, h = canvas.clientHeight; if (dead || !w || !h) return;
       if (dt && dt < .05) { slow = slow * .95 + dt * .05; if (++seen > 45 && slow > .026 && scale > .5) { scale *= .82; seen = 0; slow = .016 } }      /* 慢的裝置自動降低解析度 */
       const cap = (w < 700 ? 1.4e6 : 2.6e6) * scale, d = min(devicePixelRatio || 1, 2, sqrt(cap / (w * h))), W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H }
-      const a = s.az * rad, b = s.lat * rad, r = G.read, v = { R: [W, H], C: [G.cx * d, H - s.hy * d], A: [cos(a), sin(a)], P: [cos(b), sin(b)], K: s.k * d, D: d * G.big, th: s.th % 360 * rad, len: s.len * rad, F: s.lit, M: [r[0] * d, H - r[3] * d, r[2] * d, H - r[1] * d], m: s.read, Q: galaxy(s), milk: s.milk };
+      const a = s.az * rad, b = s.lat * rad, r = G.read[s.p < .6 ? 0 : 1], v = { R: [W, H], C: [G.cx * d, H - s.hy * d], A: [cos(a), sin(a)], P: [cos(b), sin(b)], K: s.k * d, D: d * G.big, th: s.th % 360 * rad, len: s.len * rad, F: s.lit, M: [r[0] * d, H - r[3] * d, r[2] * d, H - r[1] * d], m: s.read, Q: galaxy(s), milk: s.milk };
       g.viewport(0, 0, W, H); g.disable(g.BLEND); use(on.sky, v); full();
       g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); g.bindBuffer(g.ARRAY_BUFFER, on.list); g.enableVertexAttribArray(1); g.enableVertexAttribArray(2); g.vertexAttribPointer(0, 4, g.FLOAT, false, 24, 0); g.vertexAttribPointer(1, 4, g.UNSIGNED_BYTE, true, 24, 16); g.vertexAttribPointer(2, 2, g.UNSIGNED_BYTE, true, 24, 20);
       if (s.len > .05) { use(on.trail, v); g.drawArrays(g.TRIANGLE_STRIP, 0, N * NV) }
@@ -154,13 +155,22 @@ void main(){
   const galaxy = s => { const a = s.az * rad, b = s.lat * rad, t = s.th * rad; return [[1, 0, 0], [0, 1, 0], [0, 0, 1]].flatMap(([x, y, z]) => { const E = x * cos(a) + z * sin(a), N = z * cos(a) - x * sin(a), c = cos(b) * y - sin(b) * N, q = [c * cos(t) - E * sin(t), c * sin(t) + E * cos(t), sin(b) * y + cos(b) * N]; return GAL.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]) }) };
 
   /* ---------- 版面。字幕全部排在山脊底下的黑色裡，所以先量字幕多高，再決定地平線放哪裡 ---------- */
-  const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), cap = Solunar.captions(el), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
+  const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
+  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出：上面就是方位的字，往上滑會疊在一起 */
+  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
+  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let G, gl, W, H;
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
-    G = { cx: W / 2, hy, bar, wide, zoom: .8, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [read.offsetLeft, read.offsetTop + 10, read.offsetLeft + read.offsetWidth, read.offsetTop + read.offsetHeight - 10] };
+    const box = (t, x, y) => { const [n, i] = read.children; say(n, t); say(i.children[0], x); say(i.children[1], y); const l = read.offsetLeft, u = read.offsetTop; return [l, u + 10, l + read.offsetWidth, u + read.offsetHeight - 10] };
+    G = { cx: W / 2, hy, bar, wide, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [box('25°', '緯度', '臺北'), box('10\u00a0月', '每晚 9 點', '面向南方')] };
+    /* 四個星座各要推多近：高度約是天空的三分之一，左右不出界，頂端不碰到大數字（寬螢幕的數字在旁邊，就只要讓開導覽列）。天蠍座很低，可以推得最近；獅子座和飛馬座幾乎在頭頂，要拉遠一點 */
+    G.zoom = FIG.map(f => {
+      const q = [-6, 0, 7].flatMap(d => { const v = lens({ th: f.at + d, lat: LAT, az: 180, k: 1, hy: 0 }); return f.run.flat().map(([r, d]) => v.star(r, d)) }), x = max(...q.map(v => abs(v[0] - G.cx))), up = q.map(v => -v[1]), t = max(...up), m = G.read[1], k = min(sky * .34 / (t - min(...up)), (W / 2 - 16) / x);
+      return clamp(min(k, (hy - (G.cx - x * k > m[2] + 24 ? bar + 20 : m[3] + 26)) / t) / b, .5, 1.8);
+    });
     el.style.setProperty('--sky-hy', hy + 'px');
   }
 
@@ -228,7 +238,7 @@ void main(){
       cap(p); const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
       if (!gl) { flat.style.transform = move; return }
       /* 一年轉得快，星星拖出一點尾巴；手指一停就收回成點 */
-      const d = s.u > 0 && s.u < 1 && !Solunar.still.matches && was !== undefined ? min(12, max(0, abs(s.th - was) * 2.5 - .6)) : 0; was = s.th; if (d) { s.len = max(s.len, d); me.redraw() }
+      const d = p > .69 && p < .93 && !Solunar.still.matches && was !== undefined ? min(12, max(0, abs(s.th - was) * 2.5 - .6)) : 0; was = s.th; if (d) { s.len = max(s.len, d); me.redraw() }
       gl.draw(s, dt); paint(s, lens(s));
     }
   });
