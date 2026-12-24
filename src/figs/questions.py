@@ -1,10 +1,7 @@
-# -*- coding: utf-8 -*-
-"""練習題的附圖。全部重新計算、重新繪製，沒有掃描圖。"""
-import math, random
-from math import sin, cos, tan, asin, acos, atan2, sqrt, pi, radians as R, degrees as DG
-import figs
-from figs import *
-from figs import _uid
+"""題目的附圖：全部重新計算、重新繪製，沒有掃描圖。圖說留空字串。"""
+from ._draw import *
+from ._draw import _uid
+from .concept import *
 
 # ---------------------------------------------------------------- shared: camera star trails
 def cam(lat,az,W,H,alt,fov=88):

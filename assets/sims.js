@@ -11,7 +11,8 @@ const G={
  A:(x1,y1,x2,y2,c,w=1.8,d,s=8)=>{const a=Math.atan2(y2-y1,x2-x1);return G.L(x1,y1,x2-s*.7*Math.cos(a),y2-s*.7*Math.sin(a),c,w,d)+G.H(x2,y2,a,c,s)},
  C:(x,y,r,f='none',s,w=1.5,d,o)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${f}"${s?` stroke="${s}" stroke-width="${w}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
  P:(p,c,w=1.8,d,f='none',o,cl)=>`<path d="M${p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}${cl?'Z':''}" fill="${f}"${c?` stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${d?'butt':'round'}"`:''}${d?` stroke-dasharray="${d}"`:''}${o?` opacity="${o}"`:''}/>`,
- PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.6)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P(p,c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
+ /* 折線加箭頭。線停在箭頭裡面，粗線的圓頭才不會從箭尖凸出來 */
+ PA:(p,c,w=1.8,d,s=8)=>{const n=p.length,e=p[n-1];let i=n-2;while(i>0&&Math.hypot(p[i][0]-e[0],p[i][1]-e[1])<s*.75)i--;const a=Math.atan2(e[1]-p[i][1],e[0]-p[i][0]);return G.P([...p.slice(0,i+1),[e[0]-s*.7*Math.cos(a),e[1]-s*.7*Math.sin(a)]],c,w,d)+G.H(e[0]+1.5*Math.cos(a),e[1]+1.5*Math.sin(a),a,c,s)},
  arc:(x,y,r,a,b,k=40)=>Array.from({length:k+1},(_,i)=>{const t=a+(b-a)*i/k;return[x+r*Co(t),y-r*S(t)]}),
  sun:(x,y,r=13)=>{let s=G.C(x,y,r,'#f7b22a');for(let i=0;i<12;i++)s+=G.L(x+(r+3)*Co(i*30),y+(r+3)*S(i*30),x+(r+6.5)*Co(i*30),y+(r+6.5)*S(i*30),'#f7b22a',2);return s},
  star:(x,y,r=7,c='#ffd95a')=>{let p='';for(let i=0;i<10;i++){const q=i%2?r*.45:r;p+=`${f1(x+q*Co(i*36-90))},${f1(y+q*S(i*36-90))} `}return`<polygon points="${p}" fill="${c}"/>`},
@@ -34,7 +35,103 @@ function chips(ct,items,on,label){const w=document.createElement('div');w.classN
 function playBtn(ct,tick,stopAt){const b=document.createElement('button');b.type='button';b.className='play';let on=false,raf,last;const lab=()=>b.textContent=on?'暫停':'播放';const loop=ts=>{if(!on)return;if(last&&ts-last<30){raf=requestAnimationFrame(loop);return}const dt=Math.min(60,ts-(last||ts));last=ts;if(tick(dt/1000)===false){on=false;lab();return}raf=requestAnimationFrame(loop)};const live=()=>ct.parentNode?.querySelector('.readout')?.setAttribute('aria-live',on?'off':'polite');b.addEventListener('click',()=>{on=!on;last=0;lab();live();if(on)raf=requestAnimationFrame(loop)});lab();ct.append(b);return{stop(){on=false;lab()}}}
 
 const SIM={};
-/* ================= 1. top-down view + horizon view ================= */
+
+/* ---------- 日月的位置：首頁的月曆、開場和場景都用這裡 ---------- */
+function ephem(J){const g=357.529+.98560028*J,L=280.459+.98564736*J+1.915*S(g)+.02*S(2*g);const M=134.963+13.064993*J,D=297.850+12.190749*J,F=93.272+13.22935*J;
+ const lam=218.316+13.176396*J+6.289*S(M)+1.274*S(2*D-M)+.658*S(2*D)+.214*S(2*M)-.186*S(g)-.114*S(2*F),bet=5.128*S(F)+.281*S(M+F)+.278*S(M-F)+.173*S(2*D-F);
+ const eq=(l,b)=>{const o=23.437;return{ra:Math.atan2(S(l)*Co(o)-Tn(b)*S(o),Co(l))/RAD,dec:Math.asin(S(b)*Co(o)+Co(b)*S(o)*S(l))/RAD}};
+ return{sun:eq(L,0),moon:eq(lam,bet),e:mod(lam-L,360)}}
+function skyNow(d=new Date()){const J=d.getTime()/864e5+2440587.5-2451545,lat=25.04,lon=121.56;
+ /* lunar date: whole days (UTC+8) since the last new moon */const dn=x=>Math.floor(x+.5+8/24+.00001),end=dn(J)+.5-8/24;let j=end-ephem(end).e/12.19;for(let i=0;i<4;i++)j-=(mod(ephem(j).e+180,360)-180)/12.19;
+ /* rise, transit, set during today's calendar day in Taipei */const J0=dn(J)-.5-8/24,out={sun:{},moon:{}};
+ for(const k of['sun','moon']){const h0=k==='sun'?-.833:.12;let pa=null,ph=null;for(let m=0;m<=1440;m+=2){const Jt=J0+m/1440,q=ephem(Jt)[k],H=mod(280.4606+360.9856474*Jt+lon-q.ra+180,360)-180,a=Math.asin(S(lat)*S(q.dec)+Co(lat)*Co(q.dec)*Co(H))/RAD;
+   if(pa!==null){if(pa<h0&&a>=h0)out[k].rise=m/60;if(pa>=h0&&a<h0)out[k].set=m/60;if(ph<0&&H>=0&&H-ph<90){out[k].noon=m/60;out[k].dec=q.dec}}pa=a;ph=H}}
+ return{e:ephem(J).e,lunar:Math.max(1,Math.min(30,dn(J)-dn(j)+1)),...out}}
+/* 任一時刻（儒略日，從 J2000 起算）太陽和月亮在臺北天空的位置；v 是（東, 北, 上）單位向量 */
+function skyAt(J,lat=25.04,lon=121.56){const q=ephem(J),g=280.4606+360.9856474*J+lon;const b=k=>{const H=mod(g-q[k].ra+180,360)-180,d=q[k].dec,v=[-Co(d)*S(H),Co(lat)*S(d)-S(lat)*Co(d)*Co(H),S(lat)*S(d)+Co(lat)*Co(d)*Co(H)];return{H,dec:d,v,alt:Math.asin(v[2])/RAD,az:mod(Math.atan2(v[0],v[1])/RAD,360)}};return{e:q.e,sun:b('sun'),moon:b('moon')}}
+/* 站在地上看，月亮亮面朝哪個方向（以畫面右方為 0°、逆時針為正） */
+function litAngle(m,s){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],h=Math.hypot(m[0],m[1])||1e-9,up=[-m[2]*m[0]/h,-m[2]*m[1]/h,h],rt=[m[1]/h,-m[0]/h,0];return Math.atan2(dot(s,up),dot(s,rt))/RAD}
+function mountSims(root){root.querySelectorAll('[data-sim]:not([data-on])').forEach(el=>{el.dataset.on=1;try{SIM[el.dataset.sim](el,JSON.parse(el.dataset.o||'{}'))}catch(err){console.error(el.dataset.sim,err)}})}
+/* 天球：換緯度、換赤緯或日期，看天體的軌跡 */
+const sunDec=d=>23.44*S((d-80)/365.25*360);
+const md=d=>{const x=new Date(Date.UTC(2025,0,1+Math.round(d)-1));return`${x.getUTCMonth()+1} 月 ${x.getUTCDate()} 日`};
+function domeInfo(phi,dec){const c=-Tn(phi)*Tn(dec);const alt=90-Math.abs(phi-dec);let r={alt,dir:Math.abs(phi-dec)<.6?'頭頂（天頂）':dec<phi?'天頂偏南':'天頂偏北'};
+ if(Math.abs(phi)>89.4){r.k=dec*phi>0.2?'up':dec*phi<-0.2?'down':'edge';r.alt=Math.abs(dec);return r}
+ if(c<=-1)r.k='up';else if(c>=1)r.k='down';else{r.k='rs';r.H=Math.acos(c)/RAD;const A=Math.acos(Math.max(-1,Math.min(1,S(dec)/Co(phi))))/RAD;r.off=90-A}return r}
+function domeSVG(phi,dec,H,o={}){const cx=210,cy=178,R0=146,e=21;const pr=(E,N,U)=>[cx+R0*N,cy-R0*(U*Co(e)-E*S(e))];
+ const body=(d,h)=>[-Co(d)*S(h),Co(phi)*S(d)-S(phi)*Co(d)*Co(h),S(phi)*S(d)+Co(phi)*Co(d)*Co(h)];
+ let s=G.C(cx,cy,R0,V('soft'),V('rule'),1.2);const hz=Array.from({length:73},(_,i)=>pr(S(i*5),Co(i*5),0));
+ const track=(d,c,w,main)=>{let up=[],dn=[],out='';const fl=(a,u)=>{if(a.length>1)out+=u?G.P(a,c,w,main?null:'5 5'):G.P(a,c,Math.max(1,w-1),'2 5',undefined,.55)};let cur=null;for(let h=-180;h<=180;h+=3){const v=body(d,h),u=v[2]>=-.001;if(cur===null)cur=u;const q=pr(...v);if(u!==cur){(cur?up:dn).push(q);fl(cur?up:dn,cur);up=[];dn=[];cur=u}(u?up:dn).push(q)}fl(cur?up:dn,cur);return out};
+ let below='',above='';
+ s+=G.P(hz,V('ground'),2,null,V('ground'),null,1).replace('<path','<path fill-opacity=".28"');
+ s+=G.L(...pr(0,-1,0),...pr(0,1,0),V('ground'),1.2)+G.L(...pr(-1,0,0),...pr(1,0,0),V('ground'),1.2);
+ s+=G.P(Array.from({length:37},(_,i)=>pr(0,Co(i*5),S(i*5))),V('ink2'),1,'3 5',undefined,.7);
+ (o.refs||[]).forEach(r=>{s+=track(r[0],r[1],1.5,false)});
+ s+=track(dec,V('path'),3.2,true);
+ const pole=phi>=0?[0,Co(phi),S(phi)]:[0,-Co(phi),-S(phi)],pp=pr(...pole);
+ s+=G.L(cx,cy,pp[0]+(pp[0]-cx)*.1,pp[1]+(pp[1]-cy)*.1,V('axis'),2.4);
+ const lx=phi>=0?Math.min(414,pp[0]+12):Math.max(6,pp[0]-12);
+ s+=G.T(Math.abs(phi)>66?pp[0]+(phi>=0?10:-10):lx,pp[1]-10,phi>=0?'天北極':'天南極',V('axis'),14,phi>=0?(lx>360?'end':'start'):(lx<60?'start':'end'),1,V('paper'));
+ [-1,1].forEach(q=>{const h=q*42,a=body(dec,h-1.5),b=body(dec,h+1.5);if(a[2]>.02&&b[2]>.02){const u=pr(...a),w=pr(...b);s+=G.H(w[0],w[1],Math.atan2(w[1]-u[1],w[0]-u[0]),V('path'),11)}});
+ const v=body(dec,H),q=pr(...v);if(v[2]>=-.02)s+=o.sun?G.sun(q[0],q[1],9):G.star(q[0],q[1],10,V('sun'));else s+=G.C(q[0],q[1],5,V('ink2'),null,0,null,.6);
+ s+=G.man(cx,cy,90,V('ink'),1.05);
+ s+=G.T(cx,cy-R0*Co(e)-8,'天頂',V('ink2'),13,'middle',1,V('paper'));
+ const lab=(p,t,dx,dy)=>G.T(p[0]+dx,p[1]+dy,t,V('ink'),16,'middle',1,V('paper'));
+ s+=lab(pr(0,-1,0),'南',-15,6)+lab(pr(0,1,0),'北',15,6)+lab(pr(1,0,0),'東',0,20)+lab(pr(-1,0,0),'西',0,-8);
+ return svgWrap(420,338,s,'天球與天體的視運動軌跡')}
+function domeText(i,isSun){if(i.k==='up')return['永不落下','—',`${f1(i.alt)}°，${i.dir}`,isSun?'24 小時（永晝）':'24 小時'];if(i.k==='down')return['永不升起','—','在地平線下',isSun?'0 小時（永夜）':'0 小時'];if(i.k==='edge')return['貼著地平線','—','0°','—'];
+ const o=Math.abs(i.off)<.6?['正東','正西']:i.off>0?[`東偏北 ${f1(i.off)}°`,`西偏北 ${f1(i.off)}°`]:[`東偏南 ${f1(-i.off)}°`,`西偏南 ${f1(-i.off)}°`];const m=Math.round(i.H*2/15*60);return[o[0],o[1],`${f1(i.alt)}°，${i.dir}`,`${Math.floor(m/60)} 小時 ${m%60} 分`]}
+const latName=p=>Math.abs(p)<.3?'赤道 0°':(p>0?'北緯 ':'南緯 ')+f1(Math.abs(p))+'°';
+SIM.dome=function(el,o){const sun=o.mode==='sun';let phi=o.lat??25,dec=o.dec??40,doy=o.doy??172,H=0;const{st,rd,ct}=shell(el);
+ function draw(){const d=sun?sunDec(doy):dec;const refs=sun?[[23.44,V('ecl')],[0,V('ink2')],[-23.44,V('blue')]]:[[0,V('eq')]];st.innerHTML=domeSVG(phi,d,H,{sun,refs});const i=domeInfo(phi,d),t=domeText(i,sun);
+  rd.innerHTML=`<table class="ro"><tr><th>升起</th><th>中天</th><th>落下</th><th>${sun?'白天長度':'在地平線上'}</th></tr><tr><td>${t[0]}</td><td>${t[2]}</td><td>${t[1]}</td><td>${t[3]}</td></tr></table>`+(sun?`<p>${md(doy)}，太陽直射${Math.abs(d)<.4?'赤道':(d>0?'北緯 ':'南緯 ')+f1(Math.abs(d))+'°'}。虛線由北到南是夏至、春秋分、冬至的路線。</p>`:`<p>與天${phi>=0?'北':'南'}極的夾角是 ${f1(phi>=0?90-d:90+d)}°；紫色虛線是天球赤道。</p>`)}
+ const s1=slider(ct,'所在緯度',-90,90,.5,phi,latName,v=>{phi=v;c.mark(null);draw()});
+ const c=chips(ct,[['北極',90],['北極圈',66.5],['臺北',25],['赤道',0],['雪梨',-34],['南極',-90]],v=>{phi=v;s1.set(v);draw()});c.mark(phi);
+ if(sun){const s2=slider(ct,'日期',1,365,1,doy,md,v=>{doy=v;c2.mark(null);draw()});const c2=chips(ct,[['春分',80],['夏至',172],['秋分',266],['冬至',356]],v=>{doy=v;s2.set(v);draw()});c2.mark(doy)}
+ else slider(ct,'天體的赤緯',-90,90,1,dec,v=>v===0?'0°（天球赤道上）':(v>0?'+':'−')+Math.abs(v)+'°',v=>{dec=v;draw()});
+ playBtn(ct,dt=>{H=mod(H+dt*45+180,360)-180;draw()});draw()};
+/* ================= 6. 2023-03-24 occultation, real ephemeris =================
+   每 3 分鐘一筆：[18:00 起的分鐘, 月球仰角, 方位角, 金星相對月球的 x, y（度）, 亮面方位, 太陽仰角, 月球視半徑] */
+const OCC=[[0,35.03,270.6,0.115,1.056,178.8,0.6,0.2661],[3,34.37,270.91,0.113,1.037,178.8,-0.1,0.266],[6,33.71,271.22,0.111,1.017,178.8,-0.7,0.266],[9,33.06,271.53,0.11,0.998,178.8,-1.4,0.2659],[12,32.4,271.84,0.108,0.978,178.8,-2.1,0.2659],[15,31.74,272.14,0.106,0.958,178.8,-2.8,0.2658],[18,31.08,272.45,0.104,0.938,178.7,-3.5,0.2658],[21,30.42,272.75,0.103,0.918,178.7,-4.1,0.2657],[24,29.76,273.05,0.101,0.898,178.7,-4.8,0.2657],[27,29.11,273.35,0.1,0.877,178.6,-5.5,0.2656],[30,28.45,273.64,0.098,0.857,178.6,-6.2,0.2656],[33,27.79,273.94,0.096,0.837,178.5,-6.9,0.2655],[36,27.14,274.23,0.095,0.816,178.5,-7.5,0.2655],[39,26.48,274.52,0.093,0.795,178.4,-8.2,0.2654],[42,25.82,274.82,0.092,0.774,178.4,-8.9,0.2653],[45,25.17,275.11,0.091,0.754,178.3,-9.6,0.2653],[48,24.51,275.4,0.09,0.733,178.2,-10.2,0.2652],[51,23.86,275.69,0.088,0.711,178.2,-10.9,0.2652],[54,23.2,275.97,0.087,0.69,178.1,-11.6,0.2651],[57,22.55,276.26,0.086,0.669,178.0,-12.3,0.2651],[60,21.9,276.55,0.085,0.647,177.9,-12.9,0.265],[63,21.25,276.83,0.085,0.626,177.8,-13.6,0.265],[66,20.59,277.12,0.084,0.604,177.8,-14.3,0.2649],[69,19.94,277.41,0.083,0.582,177.7,-14.9,0.2649],[72,19.29,277.69,0.083,0.56,177.6,-15.6,0.2648],[75,18.64,277.98,0.082,0.538,177.5,-16.3,0.2647],[78,17.99,278.26,0.082,0.516,177.4,-17.0,0.2647],[81,17.34,278.55,0.082,0.493,177.3,-17.6,0.2646],[84,16.69,278.84,0.081,0.471,177.2,-18.3,0.2646],[87,16.05,279.12,0.082,0.448,177.1,-19.0,0.2645],[90,15.4,279.41,0.082,0.426,176.9,-19.6,0.2645],[93,14.75,279.69,0.082,0.403,176.8,-20.3,0.2644],[96,14.11,279.98,0.082,0.38,176.7,-21.0,0.2643],[99,13.46,280.27,0.083,0.357,176.6,-21.6,0.2643],[102,12.82,280.56,0.084,0.334,176.5,-22.3,0.2642],[105,12.17,280.85,0.085,0.311,176.3,-22.9,0.2642],[108,11.53,281.13,0.086,0.287,176.2,-23.6,0.2641],[111,10.89,281.42,0.087,0.264,176.1,-24.3,0.2641],[114,10.25,281.72,0.088,0.24,175.9,-24.9,0.264],[117,9.61,282.01,0.09,0.216,175.8,-25.6,0.2639],[120,8.97,282.3,0.091,0.193,175.6,-26.2,0.2639],[123,8.33,282.59,0.093,0.169,175.5,-26.9,0.2638],[126,7.69,282.89,0.095,0.145,175.3,-27.6,0.2638],[129,7.05,283.18,0.097,0.121,175.2,-28.2,0.2637],[132,6.42,283.48,0.1,0.096,175.0,-28.9,0.2637],[135,5.78,283.78,0.102,0.072,174.8,-29.5,0.2636],[138,5.15,284.08,0.105,0.048,174.7,-30.2,0.2635],[141,4.52,284.38,0.108,0.023,174.5,-30.8,0.2635],[144,3.88,284.68,0.111,-0.002,174.3,-31.4,0.2634],[147,3.25,284.98,0.114,-0.026,174.2,-32.1,0.2634],[150,2.62,285.29,0.118,-0.051,174.0,-32.7,0.2633],[153,1.99,285.6,0.122,-0.076,173.8,-33.4,0.2633],[156,1.36,285.91,0.126,-0.101,173.6,-34.0,0.2632],[159,0.74,286.22,0.13,-0.126,173.4,-34.6,0.2631],[162,0.11,286.53,0.135,-0.152,173.2,-35.3,0.2631],[165,-0.51,286.84,0.139,-0.177,173.0,-35.9,0.263],[168,-1.14,287.16,0.144,-0.202,172.8,-36.5,0.263],[171,-1.76,287.48,0.15,-0.228,172.6,-37.2,0.2629],[174,-2.38,287.8,0.155,-0.253,172.4,-37.8,0.2629],[177,-3.0,288.12,0.161,-0.279,172.2,-38.4,0.2628],[180,-3.62,288.45,0.167,-0.305,172.0,-39.0,0.2628],[183,-4.23,288.78,0.173,-0.33,171.8,-39.6,0.2627]];
+SIM.occult=function(el){const Q=OCC;let m=5;const{st,rd,ct}=shell(el);const at=x=>{const i=Math.max(0,Math.min(Q.length-2,Math.floor(x/3))),f=(x-Q[i][0])/3;return Q[i].map((v,j)=>v+(Q[i+1][j]-v)*f)};
+ function draw(){const[, ma,mz,dx,dy,bl,sa,mr]=at(m),hid=Math.hypot(dx,dy)<mr;const g='oc'+(++UID),sky=sa>-4?['#33458f','#ffb36b']:sa>-12?['#1b2658','#7a4d78']:['#10183a','#26326a'];
+  /* wide view: west */const hy=286,X=a=>40+(a-268)*13,Y=h=>hy-h*6.2;let s=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="${g}t"><circle cx="317" cy="140" r="93"/></clipPath><clipPath id="${g}h"><rect width="420" height="${hy}"/></clipPath></defs><rect width="420" height="${hy}" fill="url(#${g})"/>`;
+  s+=`<g clip-path="url(#${g}h)">`+G.P(Q.filter(q=>q[1]>-1).map(q=>[X(q[2]),Y(q[1])]),'#ffffff',1.2,'3 5',undefined,.45);
+  const mx=X(mz),my=Y(ma),k=11/mr;const rot=bl-90;/* moon() lit side is +x; bl clockwise from up */
+  if(!hid)s+=G.C(mx+dx*k,my-dy*k,3.4,'#fffbe0');s+=G.moon(mx,my,11,36,rot,'#39436f','#fffbe8','#8f9bd0')+'</g>';
+  if(!hid&&my-dy*k<hy)s+=G.L(mx+dx*k-6,my-dy*k-3,mx-14,my-dy*k-8,'#fff',1)+G.T(mx-17,my-dy*k-5,'金星','#fff',13,'end',1,'#26326a');
+  s+=`<rect y="${hy}" width="420" height="30" fill="#3f4a33"/>`+G.T(60,hy+20,'偏南','#fff',12.5)+G.T(X(270),hy+20,'',"#fff")+G.T(130,hy+20,'面向西方','#ffd95a',14,'middle',1)+G.T(200,hy+20,'偏北','#fff',12.5);
+  /* telescope */const C=[317,140],kk=58/mr;s+=G.C(C[0],C[1],96,'#0a1030','#cfd6f5',3)+`<g clip-path="url(#${g}t)">`;
+  const vx=C[0]+dx*kk,vy=C[1]+34-dy*kk,ux=C[0],uy=C[1]+34;
+  if(!hid)s+=G.moon(vx,vy,6,126,rot,'#6b5a2a','#fff3bf');
+  s+=G.moon(ux,uy,58,36,rot,'#1d2650','#fffbe8','#56639f');s+='</g>'+G.T(C[0],34,'望遠鏡（跟著月球）','#fff',13.5,'middle',1,'#26326a');
+  s+=G.T(ux,uy-18,'暗面','#97a4dc',13,'middle')+G.T(ux,uy-1,'（東側）','#97a4dc',11.5,'middle');
+  st.innerHTML=svgWrap(420,316,s,'月掩金星的地平視角與望遠鏡視角');
+  const T0=18+m/60;const ev=m<8?'太陽剛下山。金星在眉月正上方約 1°，兩個都還很高。':m<112?`整個畫面往西落（周日運動）；同時月球相對金星往東（往上）移，間距剩 ${Math.hypot(dx,dy).toFixed(2)}°。`:m<115?'金星碰到月球的<b>暗緣</b>，十幾秒內消失。這就是「掩入」。':ma>-.9?'金星躲在月球後面，看不到。':m<170?'月球已經沉到地平線下，臺灣看不到了。望遠鏡視角仍照計算繼續畫。':'金星從<b>亮緣</b>露出來，這叫「復出」。這時臺灣的月亮已經下山，看不到。';
+  rd.innerHTML=`<p><b>臺北 ${hhmm(T0)}</b>，月球${ma>0?'仰角 '+Math.round(ma)+'°':'在地平線下'}。${ev}</p>`}
+ const s1=slider(ct,'時間（2023 年 3 月 24 日）',5,180,1,m,v=>hName(18+v/60)+' '+hhmm(18+v/60),v=>{m=v;c.mark(null);draw()});const c=chips(ct,[['日落 18:07',7],['掩入 19:53',113],['月落 20:47',167],['復出 20:50',171]],v=>{m=v;s1.set(v);draw()});
+ playBtn(ct,dt=>{m+=dt*14;if(m>=180){m=180;s1.set(m);draw();return false}s1.set(m);c.mark(null);draw()});draw()};
+/* 行星的視運動：和太陽夾幾度、亮面、大小 */
+SIM.planet=function(el,o){let pl=o.p??'venus',a=o.a??130;const D={venus:{n:'金星',r:.723,d:.723,c:'#ffe39a'},mars:{n:'火星',r:1.42,d:1.524,c:'#ff9a6b'},jupiter:{n:'木星',r:1.62,d:5.2,c:'#f1cfa6'}};const{st,rd,ct}=shell(el);
+ function draw(){const p=D[pl],k=86,cx=150,cy=168,ex=cx,ey=cy+k;/* angle measured ccw from the far side of the sun */const th=90+a,X=cx+p.r*k*Co(th),Y=cy-p.r*k*S(th);
+  /* real geometry in AU, earth at (0,-1) */const px=p.d*Co(th),py=p.d*S(th),vx=px,vy=py+1,dist=Math.hypot(vx,vy);let el0=Math.atan2(vx,vy)/RAD; /* 0 = toward sun, + = right(west) */const E=-el0, east=E>0, ab=Math.abs(E);
+  const cosph=(px*px+py*py+dist*dist-1)/(2*Math.hypot(px,py)*dist),lit=(1+cosph)/2,ph=Math.acos(Math.max(-1,Math.min(1,cosph)))/RAD;
+  let s=G.C(cx,cy,k,'none',V('blue'),1.3)+G.C(cx,cy,p.r*k,'none',V('ink2'),1.2);s+=G.L(ex,ey,cx,cy,V('sun'),1.4,'4 4')+G.L(ex,ey,X,Y,V('path'),1.6);
+  const a0=90,a1=90+E;s+=G.P(G.arc(ex,ey,30,Math.min(a0,a1),Math.max(a0,a1)),V('path'),2.4);
+  s+=G.sun(cx,cy,13)+G.C(ex,ey,10,V('blue'),V('ink'),1)+G.T(ex-15,ey+6,'地球',V('ink'),13.5,'end',1,V('paper'));
+  const sd=Math.atan2(-(cy-Y),cx-X)/RAD;s+=G.half(X,Y,9,sd,p.c,'#4d4436',V('ink'))+G.T(X+(X<cx-2?-15:15),Y+(Y>ey?6:-9),p.n,V('ink'),14,X<cx-2?'end':'start',1,V('paper'));
+  s+=G.T(4,15,'太陽東側（傍晚看）',V('axis'),12.5,'start',1)+G.T(300,15,'西側（清晨看）',V('axis'),12.5,'end',1);
+  /* telescope */const sz=pl==='venus'?Math.max(9,Math.min(44,12/dist)):pl==='mars'?Math.max(7,Math.min(30,11.5/dist)):Math.max(20,130/dist);
+  s+=`<rect x="312" y="40" width="102" height="118" rx="6" fill="${NIGHT}"/>`+G.T(363,30,'望遠鏡裡',V('ink'),13,'middle',1)+(dist?G.moon(363,99,sz,east?180-ph:180+ph,0,'#4d4436',p.c):'');
+  s+=G.T(363,180,`亮面 ${Math.round(lit*100)}%`,V('ink'),13)+G.T(363,199,`距離 ${dist.toFixed(2)} AU`,V('ink2'),12.5);
+  st.innerHTML=svgWrap(420,326,s,'行星相對太陽的位置');
+  const tr=Math.round((12+E/15)*6)/6;let m='';
+  if(pl==='venus'){m=ab<9?(dist<1?'在<b>下合</b>附近，夾在日地之間，暗面朝向我們，又被陽光蓋住':'在<b>上合</b>附近，躲在太陽後面，看不到'):east?`在太陽<b>東側</b> ${Math.round(ab)}°，是<b>昏星</b>：日落後在<b>西方</b>低空，約 ${f1(ab/15)} 小時後落下`:`在太陽<b>西側</b> ${Math.round(ab)}°，是<b>晨星</b>：日出前約 ${f1(ab/15)} 小時從<b>東方</b>升起`;if(ab>45.3)m+='。這就是<b>大距</b>，離太陽最遠'}
+  else{m=ab>172?'在<b>衝</b>的位置，和太陽反方向：日落升起、子夜中天、日出落下，整夜可見，也最近最亮':ab<8?'在<b>合</b>的位置，和太陽同方向，看不到':Math.abs(ab-90)<5?(east?'在<b>東方照</b>：日落時剛好在中天，子夜落下':'在<b>西方照</b>：子夜升起，日出時剛好在中天'):`在太陽${east?'東':'西'}側 ${Math.round(ab)}°`}
+  rd.innerHTML=`<p><b>${p.n}</b>${m}。</p><p>約 ${hhmm(tr-6)} 升起、${hhmm(tr)} 中天、${hhmm(tr+6)} 落下。</p>`}
+ const c=chips(ct,[['金星','venus'],['火星','mars'],['木星','jupiter']],v=>{pl=v;draw()});c.mark(pl);
+ const s1=slider(ct,'行星在軌道上的位置',0,360,1,a,v=>v+'°',v=>{a=v;draw()});playBtn(ct,dt=>{a=mod(a+dt*28*(pl==='venus'?1:-1),360);s1.set(a);draw()});draw()};
+/* 俯視圖加上地面看到的天空：星星、太陽、月亮在什麼時刻、什麼方位 */
 SIM.sky=function(el,o){
  const moonMode=o.mode==='moon';let t=o.t??18,day=o.day??8,dir=o.dir??90,hide=false,exact=null;/* exact: exact elongation while a quiz answer is shown */const {st,rd,ct}=shell(el);
  function skyc(a){return a>6?['#7db9ea','#dcefFB','#17305c']:a>-6?['#3a4a92','#ffb870','#fff']:a>-14?['#1d2757','#5a4a7a','#fff']:['#121a3d','#27336b','#fff']}
@@ -94,47 +191,7 @@ SIM.sky=function(el,o){
  }
  draw();
 };
-
-/* ================= 2. celestial dome ================= */
-const sunDec=d=>23.44*S((d-80)/365.25*360);
-const md=d=>{const x=new Date(Date.UTC(2025,0,1+Math.round(d)-1));return`${x.getUTCMonth()+1} 月 ${x.getUTCDate()} 日`};
-function domeInfo(phi,dec){const c=-Tn(phi)*Tn(dec);const alt=90-Math.abs(phi-dec);let r={alt,dir:Math.abs(phi-dec)<.6?'頭頂（天頂）':dec<phi?'天頂偏南':'天頂偏北'};
- if(Math.abs(phi)>89.4){r.k=dec*phi>0.2?'up':dec*phi<-0.2?'down':'edge';r.alt=Math.abs(dec);return r}
- if(c<=-1)r.k='up';else if(c>=1)r.k='down';else{r.k='rs';r.H=Math.acos(c)/RAD;const A=Math.acos(Math.max(-1,Math.min(1,S(dec)/Co(phi))))/RAD;r.off=90-A}return r}
-function domeSVG(phi,dec,H,o={}){const cx=210,cy=178,R0=146,e=21;const pr=(E,N,U)=>[cx+R0*N,cy-R0*(U*Co(e)-E*S(e))];
- const body=(d,h)=>[-Co(d)*S(h),Co(phi)*S(d)-S(phi)*Co(d)*Co(h),S(phi)*S(d)+Co(phi)*Co(d)*Co(h)];
- let s=G.C(cx,cy,R0,V('soft'),V('rule'),1.2);const hz=Array.from({length:73},(_,i)=>pr(S(i*5),Co(i*5),0));
- const track=(d,c,w,main)=>{let up=[],dn=[],out='';const fl=(a,u)=>{if(a.length>1)out+=u?G.P(a,c,w,main?null:'5 5'):G.P(a,c,Math.max(1,w-1),'2 5',undefined,.55)};let cur=null;for(let h=-180;h<=180;h+=3){const v=body(d,h),u=v[2]>=-.001;if(cur===null)cur=u;const q=pr(...v);if(u!==cur){(cur?up:dn).push(q);fl(cur?up:dn,cur);up=[];dn=[];cur=u}(u?up:dn).push(q)}fl(cur?up:dn,cur);return out};
- let below='',above='';
- s+=G.P(hz,V('ground'),2,null,V('ground'),null,1).replace('<path','<path fill-opacity=".28"');
- s+=G.L(...pr(0,-1,0),...pr(0,1,0),V('ground'),1.2)+G.L(...pr(-1,0,0),...pr(1,0,0),V('ground'),1.2);
- s+=G.P(Array.from({length:37},(_,i)=>pr(0,Co(i*5),S(i*5))),V('ink2'),1,'3 5',undefined,.7);
- (o.refs||[]).forEach(r=>{s+=track(r[0],r[1],1.5,false)});
- s+=track(dec,V('path'),3.2,true);
- const pole=phi>=0?[0,Co(phi),S(phi)]:[0,-Co(phi),-S(phi)],pp=pr(...pole);
- s+=G.L(cx,cy,pp[0]+(pp[0]-cx)*.1,pp[1]+(pp[1]-cy)*.1,V('axis'),2.4);
- const lx=phi>=0?Math.min(414,pp[0]+12):Math.max(6,pp[0]-12);
- s+=G.T(Math.abs(phi)>66?pp[0]+(phi>=0?10:-10):lx,pp[1]-10,phi>=0?'天北極':'天南極',V('axis'),14,phi>=0?(lx>360?'end':'start'):(lx<60?'start':'end'),1,V('paper'));
- [-1,1].forEach(q=>{const h=q*42,a=body(dec,h-1.5),b=body(dec,h+1.5);if(a[2]>.02&&b[2]>.02){const u=pr(...a),w=pr(...b);s+=G.H(w[0],w[1],Math.atan2(w[1]-u[1],w[0]-u[0]),V('path'),11)}});
- const v=body(dec,H),q=pr(...v);if(v[2]>=-.02)s+=o.sun?G.sun(q[0],q[1],9):G.star(q[0],q[1],10,V('sun'));else s+=G.C(q[0],q[1],5,V('ink2'),null,0,null,.6);
- s+=G.man(cx,cy,90,V('ink'),1.05);
- s+=G.T(cx,cy-R0*Co(e)-8,'天頂',V('ink2'),13,'middle',1,V('paper'));
- const lab=(p,t,dx,dy)=>G.T(p[0]+dx,p[1]+dy,t,V('ink'),16,'middle',1,V('paper'));
- s+=lab(pr(0,-1,0),'南',-15,6)+lab(pr(0,1,0),'北',15,6)+lab(pr(1,0,0),'東',0,20)+lab(pr(-1,0,0),'西',0,-8);
- return svgWrap(420,338,s,'天球與天體的視運動軌跡')}
-function domeText(i,isSun){if(i.k==='up')return['永不落下','—',`${f1(i.alt)}°，${i.dir}`,isSun?'24 小時（永晝）':'24 小時'];if(i.k==='down')return['永不升起','—','在地平線下',isSun?'0 小時（永夜）':'0 小時'];if(i.k==='edge')return['貼著地平線','—','0°','—'];
- const o=Math.abs(i.off)<.6?['正東','正西']:i.off>0?[`東偏北 ${f1(i.off)}°`,`西偏北 ${f1(i.off)}°`]:[`東偏南 ${f1(-i.off)}°`,`西偏南 ${f1(-i.off)}°`];const m=Math.round(i.H*2/15*60);return[o[0],o[1],`${f1(i.alt)}°，${i.dir}`,`${Math.floor(m/60)} 小時 ${m%60} 分`]}
-const latName=p=>Math.abs(p)<.3?'赤道 0°':(p>0?'北緯 ':'南緯 ')+f1(Math.abs(p))+'°';
-SIM.dome=function(el,o){const sun=o.mode==='sun';let phi=o.lat??25,dec=o.dec??40,doy=o.doy??172,H=0;const{st,rd,ct}=shell(el);
- function draw(){const d=sun?sunDec(doy):dec;const refs=sun?[[23.44,V('ecl')],[0,V('ink2')],[-23.44,V('blue')]]:[[0,V('eq')]];st.innerHTML=domeSVG(phi,d,H,{sun,refs});const i=domeInfo(phi,d),t=domeText(i,sun);
-  rd.innerHTML=`<table class="ro"><tr><th>升起</th><th>中天</th><th>落下</th><th>${sun?'白天長度':'在地平線上'}</th></tr><tr><td>${t[0]}</td><td>${t[2]}</td><td>${t[1]}</td><td>${t[3]}</td></tr></table>`+(sun?`<p>${md(doy)}，太陽直射${Math.abs(d)<.4?'赤道':(d>0?'北緯 ':'南緯 ')+f1(Math.abs(d))+'°'}。虛線由北到南是夏至、春秋分、冬至的路線。</p>`:`<p>與天${phi>=0?'北':'南'}極的夾角是 ${f1(phi>=0?90-d:90+d)}°；紫色虛線是天球赤道。</p>`)}
- const s1=slider(ct,'所在緯度',-90,90,.5,phi,latName,v=>{phi=v;c.mark(null);draw()});
- const c=chips(ct,[['北極',90],['北極圈',66.5],['臺北',25],['赤道',0],['雪梨',-34],['南極',-90]],v=>{phi=v;s1.set(v);draw()});c.mark(phi);
- if(sun){const s2=slider(ct,'日期',1,365,1,doy,md,v=>{doy=v;c2.mark(null);draw()});const c2=chips(ct,[['春分',80],['夏至',172],['秋分',266],['冬至',356]],v=>{doy=v;s2.set(v);draw()});c2.mark(doy)}
- else slider(ct,'天體的赤緯',-90,90,1,dec,v=>v===0?'0°（天球赤道上）':(v>0?'+':'−')+Math.abs(v)+'°',v=>{dec=v;draw()});
- playBtn(ct,dt=>{H=mod(H+dt*45+180,360)-180;draw()});draw()};
-
-/* ================= 3. star trails camera ================= */
+/* 星跡：換方位、換緯度 */
 function trails(lat,az,hours,o={}){const W=420,Hh=250,al=o.alt??27,f=[S(az)*Co(al),Co(az)*Co(al),S(al)],rt=[Co(az),-S(az),0],up=[-S(az)*S(al),-Co(az)*S(al),Co(al)],k=(W/2)/Tn(44),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const enu=(h,d)=>[-Co(d)*S(h),Co(lat)*S(d)-S(lat)*Co(d)*Co(h),S(lat)*S(d)+Co(lat)*Co(d)*Co(h)];let oy=Hh*.5;const hy=Math.min(Hh-30,oy+k*Tn(al));oy=hy-k*Tn(al);
  const pr=v=>{const z=dot(v,f);return z<.12?null:[W/2+k*dot(v,rt)/z,oy-k*dot(v,up)/z]};let seed=(o.seed||11)*7919+Math.round(lat*3)+az;const rn=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -157,8 +214,7 @@ SIM.trails=function(el,o){let lat=o.lat??25,az=o.az??90,hr=2,seed=11,hide=false;
   mk(r1,'h',[['北半球',1],['南半球',-1]]);mk(r2,'z',[['面北',0],['面東',90],['面南',180],['面西',270]]);qz.append(r1,r2);
   const done=()=>{const ok=a.h===Math.sign(lat)&&a.z===az;hide=false;ctl.forEach(x=>x.hidden=false);c1.mark(az);s1.set(lat);s2.set(hr);draw();qz.innerHTML=`<p class="${ok?'ok':'no'}"><b>${ok?'答對了':'答案是'+(lat>0?'北':'南')+'半球、面'+{0:'北',90:'東',180:'南',270:'西'}[az]}</b>。${why(lat,az)}。</p>`;go('再出一題')}}
  qz.innerHTML='<p>拉一拉滑桿，再來考考自己：</p>';go('隨機出一張星跡圖');draw()};
-
-/* ================= 4. zodiac clock ================= */
+/* 黃道星座與四季星空 */
 SIM.zodiac=function(el,o){const Z=['室女','天秤','天蠍','人馬','摩羯','寶瓶','雙魚','白羊','金牛','雙子','巨蟹','獅子'];let doy=o.doy??80,t=o.t??0;const{st,rd,ct}=shell(el);
  const near=a=>Z[mod(Math.round((mod(a,360)-90)/30),12)];
  function draw(){const al=90+(doy-80)/365.25*360,cx=210,cy=212,ro=82,rz=166,x=cx+ro*Co(al),y=cy-ro*S(al),zen=al+15*t;let s=G.C(cx,cy,ro,'none',V('blue'),1.3)+G.C(cx,cy,rz,'none',V('rule'),1.2);
@@ -175,63 +231,3 @@ SIM.zodiac=function(el,o){const Z=['室女','天秤','天蠍','人馬','摩羯',
   rd.innerHTML=`<p><b>${md(doy)} ${hName(t)} ${hhmm(t)}</b>。太陽在<b>${near(al+180)}座</b>方向，這個星座今天看不到。${day?'現在是白天，天空太亮，但星座的位置照樣可以推：':''}中天是<b>${near(zen)}座</b>，東方地平線是<b>${near(zen+90)}座</b>（正要升起），西方地平線是<b>${near(zen-90)}座</b>（正要落下）。</p>`}
  const s1=slider(ct,'日期',1,365,1,doy,md,v=>{doy=v;c.mark(null);draw()});const c=chips(ct,[['春分',80],['夏至',172],['秋分',266],['冬至',356]],v=>{doy=v;s1.set(v);draw()});c.mark(doy);
  slider(ct,'時刻（從子夜往前後拉）',-6,6,.5,t,v=>`${hName(v)} ${hhmm(v)}`,v=>{t=v;draw()});draw()};
-
-/* ================= 5. planets ================= */
-SIM.planet=function(el,o){let pl=o.p??'venus',a=o.a??130;const D={venus:{n:'金星',r:.723,d:.723,c:'#ffe39a'},mars:{n:'火星',r:1.42,d:1.524,c:'#ff9a6b'},jupiter:{n:'木星',r:1.62,d:5.2,c:'#f1cfa6'}};const{st,rd,ct}=shell(el);
- function draw(){const p=D[pl],k=86,cx=150,cy=168,ex=cx,ey=cy+k;/* angle measured ccw from the far side of the sun */const th=90+a,X=cx+p.r*k*Co(th),Y=cy-p.r*k*S(th);
-  /* real geometry in AU, earth at (0,-1) */const px=p.d*Co(th),py=p.d*S(th),vx=px,vy=py+1,dist=Math.hypot(vx,vy);let el0=Math.atan2(vx,vy)/RAD; /* 0 = toward sun, + = right(west) */const E=-el0, east=E>0, ab=Math.abs(E);
-  const cosph=(px*px+py*py+dist*dist-1)/(2*Math.hypot(px,py)*dist),lit=(1+cosph)/2,ph=Math.acos(Math.max(-1,Math.min(1,cosph)))/RAD;
-  let s=G.C(cx,cy,k,'none',V('blue'),1.3)+G.C(cx,cy,p.r*k,'none',V('ink2'),1.2);s+=G.L(ex,ey,cx,cy,V('sun'),1.4,'4 4')+G.L(ex,ey,X,Y,V('path'),1.6);
-  const a0=90,a1=90+E;s+=G.P(G.arc(ex,ey,30,Math.min(a0,a1),Math.max(a0,a1)),V('path'),2.4);
-  s+=G.sun(cx,cy,13)+G.C(ex,ey,10,V('blue'),V('ink'),1)+G.T(ex-15,ey+6,'地球',V('ink'),13.5,'end',1,V('paper'));
-  const sd=Math.atan2(-(cy-Y),cx-X)/RAD;s+=G.half(X,Y,9,sd,p.c,'#4d4436',V('ink'))+G.T(X+(X<cx-2?-15:15),Y+(Y>ey?6:-9),p.n,V('ink'),14,X<cx-2?'end':'start',1,V('paper'));
-  s+=G.T(4,15,'太陽東側（傍晚看）',V('axis'),12.5,'start',1)+G.T(300,15,'西側（清晨看）',V('axis'),12.5,'end',1);
-  /* telescope */const sz=pl==='venus'?Math.max(9,Math.min(44,12/dist)):pl==='mars'?Math.max(7,Math.min(30,11.5/dist)):Math.max(20,130/dist);
-  s+=`<rect x="312" y="40" width="102" height="118" rx="6" fill="${NIGHT}"/>`+G.T(363,30,'望遠鏡裡',V('ink'),13,'middle',1)+(dist?G.moon(363,99,sz,east?180-ph:180+ph,0,'#4d4436',p.c):'');
-  s+=G.T(363,180,`亮面 ${Math.round(lit*100)}%`,V('ink'),13)+G.T(363,199,`距離 ${dist.toFixed(2)} AU`,V('ink2'),12.5);
-  st.innerHTML=svgWrap(420,326,s,'行星相對太陽的位置');
-  const tr=Math.round((12+E/15)*6)/6;let m='';
-  if(pl==='venus'){m=ab<9?(dist<1?'在<b>下合</b>附近，夾在日地之間，暗面朝向我們，又被陽光蓋住':'在<b>上合</b>附近，躲在太陽後面，看不到'):east?`在太陽<b>東側</b> ${Math.round(ab)}°，是<b>昏星</b>：日落後在<b>西方</b>低空，約 ${f1(ab/15)} 小時後落下`:`在太陽<b>西側</b> ${Math.round(ab)}°，是<b>晨星</b>：日出前約 ${f1(ab/15)} 小時從<b>東方</b>升起`;if(ab>45.3)m+='。這就是<b>大距</b>，離太陽最遠'}
-  else{m=ab>172?'在<b>衝</b>的位置，和太陽反方向：日落升起、子夜中天、日出落下，整夜可見，也最近最亮':ab<8?'在<b>合</b>的位置，和太陽同方向，看不到':Math.abs(ab-90)<5?(east?'在<b>東方照</b>：日落時剛好在中天，子夜落下':'在<b>西方照</b>：子夜升起，日出時剛好在中天'):`在太陽${east?'東':'西'}側 ${Math.round(ab)}°`}
-  rd.innerHTML=`<p><b>${p.n}</b>${m}。</p><p>約 ${hhmm(tr-6)} 升起、${hhmm(tr)} 中天、${hhmm(tr+6)} 落下。</p>`}
- const c=chips(ct,[['金星','venus'],['火星','mars'],['木星','jupiter']],v=>{pl=v;draw()});c.mark(pl);
- const s1=slider(ct,'行星在軌道上的位置',0,360,1,a,v=>v+'°',v=>{a=v;draw()});playBtn(ct,dt=>{a=mod(a+dt*28*(pl==='venus'?1:-1),360);s1.set(a);draw()});draw()};
-
-/* ================= 6. 2023-03-24 occultation, real ephemeris =================
-   每 3 分鐘一筆：[18:00 起的分鐘, 月球仰角, 方位角, 金星相對月球的 x, y（度）, 亮面方位, 太陽仰角, 月球視半徑] */
-const OCC=[[0,35.03,270.6,0.115,1.056,178.8,0.6,0.2661],[3,34.37,270.91,0.113,1.037,178.8,-0.1,0.266],[6,33.71,271.22,0.111,1.017,178.8,-0.7,0.266],[9,33.06,271.53,0.11,0.998,178.8,-1.4,0.2659],[12,32.4,271.84,0.108,0.978,178.8,-2.1,0.2659],[15,31.74,272.14,0.106,0.958,178.8,-2.8,0.2658],[18,31.08,272.45,0.104,0.938,178.7,-3.5,0.2658],[21,30.42,272.75,0.103,0.918,178.7,-4.1,0.2657],[24,29.76,273.05,0.101,0.898,178.7,-4.8,0.2657],[27,29.11,273.35,0.1,0.877,178.6,-5.5,0.2656],[30,28.45,273.64,0.098,0.857,178.6,-6.2,0.2656],[33,27.79,273.94,0.096,0.837,178.5,-6.9,0.2655],[36,27.14,274.23,0.095,0.816,178.5,-7.5,0.2655],[39,26.48,274.52,0.093,0.795,178.4,-8.2,0.2654],[42,25.82,274.82,0.092,0.774,178.4,-8.9,0.2653],[45,25.17,275.11,0.091,0.754,178.3,-9.6,0.2653],[48,24.51,275.4,0.09,0.733,178.2,-10.2,0.2652],[51,23.86,275.69,0.088,0.711,178.2,-10.9,0.2652],[54,23.2,275.97,0.087,0.69,178.1,-11.6,0.2651],[57,22.55,276.26,0.086,0.669,178.0,-12.3,0.2651],[60,21.9,276.55,0.085,0.647,177.9,-12.9,0.265],[63,21.25,276.83,0.085,0.626,177.8,-13.6,0.265],[66,20.59,277.12,0.084,0.604,177.8,-14.3,0.2649],[69,19.94,277.41,0.083,0.582,177.7,-14.9,0.2649],[72,19.29,277.69,0.083,0.56,177.6,-15.6,0.2648],[75,18.64,277.98,0.082,0.538,177.5,-16.3,0.2647],[78,17.99,278.26,0.082,0.516,177.4,-17.0,0.2647],[81,17.34,278.55,0.082,0.493,177.3,-17.6,0.2646],[84,16.69,278.84,0.081,0.471,177.2,-18.3,0.2646],[87,16.05,279.12,0.082,0.448,177.1,-19.0,0.2645],[90,15.4,279.41,0.082,0.426,176.9,-19.6,0.2645],[93,14.75,279.69,0.082,0.403,176.8,-20.3,0.2644],[96,14.11,279.98,0.082,0.38,176.7,-21.0,0.2643],[99,13.46,280.27,0.083,0.357,176.6,-21.6,0.2643],[102,12.82,280.56,0.084,0.334,176.5,-22.3,0.2642],[105,12.17,280.85,0.085,0.311,176.3,-22.9,0.2642],[108,11.53,281.13,0.086,0.287,176.2,-23.6,0.2641],[111,10.89,281.42,0.087,0.264,176.1,-24.3,0.2641],[114,10.25,281.72,0.088,0.24,175.9,-24.9,0.264],[117,9.61,282.01,0.09,0.216,175.8,-25.6,0.2639],[120,8.97,282.3,0.091,0.193,175.6,-26.2,0.2639],[123,8.33,282.59,0.093,0.169,175.5,-26.9,0.2638],[126,7.69,282.89,0.095,0.145,175.3,-27.6,0.2638],[129,7.05,283.18,0.097,0.121,175.2,-28.2,0.2637],[132,6.42,283.48,0.1,0.096,175.0,-28.9,0.2637],[135,5.78,283.78,0.102,0.072,174.8,-29.5,0.2636],[138,5.15,284.08,0.105,0.048,174.7,-30.2,0.2635],[141,4.52,284.38,0.108,0.023,174.5,-30.8,0.2635],[144,3.88,284.68,0.111,-0.002,174.3,-31.4,0.2634],[147,3.25,284.98,0.114,-0.026,174.2,-32.1,0.2634],[150,2.62,285.29,0.118,-0.051,174.0,-32.7,0.2633],[153,1.99,285.6,0.122,-0.076,173.8,-33.4,0.2633],[156,1.36,285.91,0.126,-0.101,173.6,-34.0,0.2632],[159,0.74,286.22,0.13,-0.126,173.4,-34.6,0.2631],[162,0.11,286.53,0.135,-0.152,173.2,-35.3,0.2631],[165,-0.51,286.84,0.139,-0.177,173.0,-35.9,0.263],[168,-1.14,287.16,0.144,-0.202,172.8,-36.5,0.263],[171,-1.76,287.48,0.15,-0.228,172.6,-37.2,0.2629],[174,-2.38,287.8,0.155,-0.253,172.4,-37.8,0.2629],[177,-3.0,288.12,0.161,-0.279,172.2,-38.4,0.2628],[180,-3.62,288.45,0.167,-0.305,172.0,-39.0,0.2628],[183,-4.23,288.78,0.173,-0.33,171.8,-39.6,0.2627]];
-SIM.occult=function(el){const Q=OCC;let m=5;const{st,rd,ct}=shell(el);const at=x=>{const i=Math.max(0,Math.min(Q.length-2,Math.floor(x/3))),f=(x-Q[i][0])/3;return Q[i].map((v,j)=>v+(Q[i+1][j]-v)*f)};
- function draw(){const[, ma,mz,dx,dy,bl,sa,mr]=at(m),hid=Math.hypot(dx,dy)<mr;const g='oc'+(++UID),sky=sa>-4?['#33458f','#ffb36b']:sa>-12?['#1b2658','#7a4d78']:['#10183a','#26326a'];
-  /* wide view: west */const hy=286,X=a=>40+(a-268)*13,Y=h=>hy-h*6.2;let s=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="${g}t"><circle cx="317" cy="140" r="93"/></clipPath><clipPath id="${g}h"><rect width="420" height="${hy}"/></clipPath></defs><rect width="420" height="${hy}" fill="url(#${g})"/>`;
-  s+=`<g clip-path="url(#${g}h)">`+G.P(Q.filter(q=>q[1]>-1).map(q=>[X(q[2]),Y(q[1])]),'#ffffff',1.2,'3 5',undefined,.45);
-  const mx=X(mz),my=Y(ma),k=11/mr;const rot=bl-90;/* moon() lit side is +x; bl clockwise from up */
-  if(!hid)s+=G.C(mx+dx*k,my-dy*k,3.4,'#fffbe0');s+=G.moon(mx,my,11,36,rot,'#39436f','#fffbe8','#8f9bd0')+'</g>';
-  if(!hid&&my-dy*k<hy)s+=G.L(mx+dx*k-6,my-dy*k-3,mx-14,my-dy*k-8,'#fff',1)+G.T(mx-17,my-dy*k-5,'金星','#fff',13,'end',1,'#26326a');
-  s+=`<rect y="${hy}" width="420" height="30" fill="#3f4a33"/>`+G.T(60,hy+20,'偏南','#fff',12.5)+G.T(X(270),hy+20,'',"#fff")+G.T(130,hy+20,'面向西方','#ffd95a',14,'middle',1)+G.T(200,hy+20,'偏北','#fff',12.5);
-  /* telescope */const C=[317,140],kk=58/mr;s+=G.C(C[0],C[1],96,'#0a1030','#cfd6f5',3)+`<g clip-path="url(#${g}t)">`;
-  const vx=C[0]+dx*kk,vy=C[1]+34-dy*kk,ux=C[0],uy=C[1]+34;
-  if(!hid)s+=G.moon(vx,vy,6,126,rot,'#6b5a2a','#fff3bf');
-  s+=G.moon(ux,uy,58,36,rot,'#1d2650','#fffbe8','#56639f');s+='</g>'+G.T(C[0],34,'望遠鏡（跟著月球）','#fff',13.5,'middle',1,'#26326a');
-  s+=G.T(ux,uy-18,'暗面','#97a4dc',13,'middle')+G.T(ux,uy-1,'（東側）','#97a4dc',11.5,'middle');
-  st.innerHTML=svgWrap(420,316,s,'月掩金星的地平視角與望遠鏡視角');
-  const T0=18+m/60;const ev=m<8?'太陽剛下山。金星在眉月正上方約 1°，兩個都還很高。':m<112?`整個畫面往西落（周日運動）；同時月球相對金星往東（往上）移，間距剩 ${Math.hypot(dx,dy).toFixed(2)}°。`:m<115?'金星碰到月球的<b>暗緣</b>，十幾秒內消失。這就是「掩入」。':ma>-.9?'金星躲在月球後面，看不到。':m<170?'月球已經沉到地平線下，臺灣看不到了。望遠鏡視角仍照計算繼續畫。':'金星從<b>亮緣</b>露出來，這叫「復出」。這時臺灣的月亮已經下山，看不到。';
-  rd.innerHTML=`<p><b>臺北 ${hhmm(T0)}</b>，月球${ma>0?'仰角 '+Math.round(ma)+'°':'在地平線下'}。${ev}</p>`}
- const s1=slider(ct,'時間（2023 年 3 月 24 日）',5,180,1,m,v=>hName(18+v/60)+' '+hhmm(18+v/60),v=>{m=v;c.mark(null);draw()});const c=chips(ct,[['日落 18:07',7],['掩入 19:53',113],['月落 20:47',167],['復出 20:50',171]],v=>{m=v;s1.set(v);draw()});
- playBtn(ct,dt=>{m+=dt*14;if(m>=180){m=180;s1.set(m);draw();return false}s1.set(m);c.mark(null);draw()});draw()};
-
-/* ================= the live sky over Taipei (home page) ================= */
-function ephem(J){const g=357.529+.98560028*J,L=280.459+.98564736*J+1.915*S(g)+.02*S(2*g);const M=134.963+13.064993*J,D=297.850+12.190749*J,F=93.272+13.22935*J;
- const lam=218.316+13.176396*J+6.289*S(M)+1.274*S(2*D-M)+.658*S(2*D)+.214*S(2*M)-.186*S(g)-.114*S(2*F),bet=5.128*S(F)+.281*S(M+F)+.278*S(M-F)+.173*S(2*D-F);
- const eq=(l,b)=>{const o=23.437;return{ra:Math.atan2(S(l)*Co(o)-Tn(b)*S(o),Co(l))/RAD,dec:Math.asin(S(b)*Co(o)+Co(b)*S(o)*S(l))/RAD}};
- return{sun:eq(L,0),moon:eq(lam,bet),e:mod(lam-L,360)}}
-function skyNow(d=new Date()){const J=d.getTime()/864e5+2440587.5-2451545,lat=25.04,lon=121.56;
- /* lunar date: whole days (UTC+8) since the last new moon */const dn=x=>Math.floor(x+.5+8/24+.00001),end=dn(J)+.5-8/24;let j=end-ephem(end).e/12.19;for(let i=0;i<4;i++)j-=(mod(ephem(j).e+180,360)-180)/12.19;
- /* rise, transit, set during today's calendar day in Taipei */const J0=dn(J)-.5-8/24,out={sun:{},moon:{}};
- for(const k of['sun','moon']){const h0=k==='sun'?-.833:.12;let pa=null,ph=null;for(let m=0;m<=1440;m+=2){const Jt=J0+m/1440,q=ephem(Jt)[k],H=mod(280.4606+360.9856474*Jt+lon-q.ra+180,360)-180,a=Math.asin(S(lat)*S(q.dec)+Co(lat)*Co(q.dec)*Co(H))/RAD;
-   if(pa!==null){if(pa<h0&&a>=h0)out[k].rise=m/60;if(pa>=h0&&a<h0)out[k].set=m/60;if(ph<0&&H>=0&&H-ph<90){out[k].noon=m/60;out[k].dec=q.dec}}pa=a;ph=H}}
- return{e:ephem(J).e,lunar:Math.max(1,Math.min(30,dn(J)-dn(j)+1)),...out}}
-/* 任一時刻（儒略日，從 J2000 起算）太陽和月亮在臺北天空的位置；v 是（東, 北, 上）單位向量 */
-function skyAt(J,lat=25.04,lon=121.56){const q=ephem(J),g=280.4606+360.9856474*J+lon;const b=k=>{const H=mod(g-q[k].ra+180,360)-180,d=q[k].dec,v=[-Co(d)*S(H),Co(lat)*S(d)-S(lat)*Co(d)*Co(H),S(lat)*S(d)+Co(lat)*Co(d)*Co(H)];return{H,dec:d,v,alt:Math.asin(v[2])/RAD,az:mod(Math.atan2(v[0],v[1])/RAD,360)}};return{e:q.e,sun:b('sun'),moon:b('moon')}}
-/* 站在地上看，月亮亮面朝哪個方向（以畫面右方為 0°、逆時針為正） */
-function litAngle(m,s){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],h=Math.hypot(m[0],m[1])||1e-9,up=[-m[2]*m[0]/h,-m[2]*m[1]/h,h],rt=[m[1]/h,-m[0]/h,0];return Math.atan2(dot(s,up),dot(s,rt))/RAD}
-function mountSims(root){root.querySelectorAll('[data-sim]:not([data-on])').forEach(el=>{el.dataset.on=1;try{SIM[el.dataset.sim](el,JSON.parse(el.dataset.o||'{}'))}catch(err){console.error(el.dataset.sim,err)}})}

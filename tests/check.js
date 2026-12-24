@@ -1,0 +1,336 @@
+/* 檢查整個網站能不能用。首頁的動畫只檢查有沒有錯誤和溢出，好不好看要自己看。
+   用法：node tests/check.js              全部檢查，大約一分鐘
+         node tests/check.js nav sims     只檢查其中幾組（組名在最下面的 GROUPS）
+   先執行 python3 src/build.py。需要 Node 和 Playwright（npm i -g playwright && npx playwright install chromium）。
+   一項印一行 OK 或 FAIL，「注意」只是提醒。只要有一項 FAIL，結束代碼就是 1。 */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.dirname(__dirname), wait = ms => new Promise(r => setTimeout(r, ms));
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
+
+/* 臨時的網站。和上線時一樣放在 /solunar/ 底下，路徑寫錯才會被發現 */
+const serve = () => new Promise(ok => {
+  const s = http.createServer((q, r) => {
+    let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
+    fs.readFile(u.startsWith('/solunar/') ? path.join(ROOT, path.normalize(u.slice(6))) : '', (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[u.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : d) });
+  }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/solunar/`, close: () => new Promise(k => { s.close(k); s.closeAllConnections() }) }));
+});
+
+/* ==================== 在網頁裡執行的工具，放在 window.K ==================== */
+const LIB = () => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], seen = e => !!e.getClientRects().length;
+  const sec = id => document.getElementById('s' + id), uniq = a => [...new Set(a)], brief = e => (e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+  const label = e => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.replace(/ /g, '.') : '') + '「' + brief(e) + '」';
+  const ids = () => $$('main>section').map(s => s.id.slice(1)), go = id => $(`.toc a[data-go="${id}"]`).click();
+
+  /* 作答一題。how：right 答對、wrong 答錯、see 只看詳解。傳回選了什麼 */
+  function answer(q, how) {
+    const a = q.dataset.a, all = $$('.ops>li', q).map(l => l.dataset.k), press = t => $$('.act button', q).find(b => b.textContent === t).click();
+    if (how === 'see') { $('.see', q).click(); return '' }
+    if (q.dataset.y === 'open') { press('看答案'); press(how === 'right' ? '我答對了' : '我答錯了'); return '' }
+    const pick = how === 'right' ? a : q.dataset.y === 'single' ? all.find(k => k !== a) : all.length > a.length ? all.join('') : a.slice(1);
+    [...pick].forEach(k => $(`.ops>li[data-k="${k}"] .op`, q).click()); if (q.dataset.y === 'multi') press('對答案'); return pick;
+  }
+  const still = () => document.getAnimations().forEach(a => { try { a.finish() } catch (e) { } });      /* 轉場直接到終點，量到的位置才對 */
+  /* 打開一節，答案全部攤開：答對、答錯、只看詳解輪流，三種樣子都會出現 */
+  function unfold(id) { go(id); const S = sec(id); $$('details', S).forEach(d => d.open = true); $$('.q:not(.done)', S).forEach((q, i) => answer(q, ['wrong', 'right', 'see'][i % 3])); still(); return S }
+
+  /* ---------- 版面 ---------- */
+  function layout(S) {
+    const W = document.documentElement.clientWidth, over = [], table = [], cut = [], edge = [], small = [], lone = [];
+    if (document.documentElement.scrollWidth > W) over.push('整頁寬 ' + document.documentElement.scrollWidth);
+    const free = e => { for (let p = e.parentElement; p && p !== S; p = p.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(p).overflowX)) return false; return true };
+    for (const e of $$('*', S)) {
+      if (!seen(e) || e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.clipPath !== 'none') continue;
+      const text = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+      if ((r.right > W + 1 || r.left < -1) && free(e)) over.push(label(e) + ` ${r.left.toFixed()}～${r.right.toFixed()}`);
+      else if (text && (r.left < 8 || r.right > W - 8) && free(e) && c.position !== 'absolute') edge.push(label(e));
+      if (e.matches('.tw')) { if (e.scrollWidth > e.clientWidth + 1) table.push(`${brief(e)}… ${e.scrollWidth}＞${e.clientWidth}`) }
+      else if (text && c.overflowX !== 'visible' && c.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 1) cut.push(label(e));
+      if (W < 800 && e.matches('button,summary,input,.pn a,.tq,.toc li a,.idx-u a,.chk-list :is(label,a),.btn,.pill,.brand') && !(e.matches('input') && e.closest('label')) && (r.height < 43.5 || r.width < 43.5)) small.push(label(e) + ` ${r.width.toFixed()}×${r.height.toFixed()}`);
+      if (e.matches('h1,h2,h3,h4,.d')) { const n = lastLine(e); if (n === 1) lone.push(label(e)) }
+    }
+    return Object.fromEntries(Object.entries({ over, table, cut, edge, small, lone }).map(([k, v]) => [k, uniq(v)]));
+  }
+  /* 標題最後一行有幾個字（標點不算）；只有一行就傳回 0 */
+  function lastLine(e) {
+    const w = document.createTreeWalker(e, 4), ch = []; for (let n; n = w.nextNode();) [...n.data].forEach((c, i) => { if (/[\p{L}\p{N}]/u.test(c)) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width) ch.push(b.bottom) } });
+    const z = ch[ch.length - 1], n = ch.filter(b => Math.abs(b - z) < 6).length; return n === ch.length ? 0 : n;
+  }
+
+  /* ---------- 圖裡的字：有沒有超出畫布、互相重疊、出現算錯的數字 ---------- */
+  const opaque = (e, top) => { let o = 1; for (; e && e !== top; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden') return 0; o *= +c.opacity } return o };
+  const words = svg => { const m = svg.getScreenCTM().inverse(); return $$('text', svg).filter(t => t.textContent.trim() && opaque(t, svg.parentElement) > .05).map(t => { const r = t.getBoundingClientRect(); return { e: t, t: t.textContent.trim(), x: r.left * m.a + m.e, y: r.top * m.d + m.f, w: r.width * m.a, h: r.height * m.d } }) };
+  function figure(svg) {
+    const v = svg.viewBox.baseVal, T = words(svg), out = []; if (/NaN|undefined|Infinity/.test(svg.outerHTML)) out.push('出現算錯的數字');
+    T.forEach(t => { if (t.x < v.x - 1 || t.y < v.y - 1 || t.x + t.w > v.x + v.width + 1 || t.y + t.h > v.y + v.height + 3) out.push(`「${t.t}」超出畫布`) });
+    T.forEach((A, i) => T.slice(i + 1).forEach(B => { const w = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x), h = Math.min(A.y + A.h * .82, B.y + B.h * .82) - Math.max(A.y + A.h * .2, B.y + B.h * .2); if (w > 2 && h > 2) out.push(`「${A.t}」和「${B.t}」重疊`) }));
+    return uniq(out);
+  }
+
+  /* ---------- 對比（WCAG：一般的字 4.5，大字 3） ---------- */
+  const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }), done = new Map();
+  /* 一層一層把顏色疊上去，讀出最後看到的顏色 */
+  const paint = (layers, a = 1) => { const k = layers.join() + a; if (!done.has(k)) { layers.forEach((c, i) => { g.globalAlpha = i === layers.length - 1 ? a : 1; g.fillStyle = c; g.fillRect(0, 0, 1, 1) }); g.globalAlpha = 1; done.set(k, [...g.getImageData(0, 0, 1, 1).data]) } return done.get(k) };
+  const lum = c => { const [r, G, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * G + .0722 * b }, ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+  const COLOR = /rgba?\([^)]*\)|color\([^)]*\)/g, clear = c => /, 0\)|\/ 0\)|^transparent$/.test(c);
+  /* 一個元素背後的底色。漸層取每一個色標，各算一次 */
+  function behind(e, own) {
+    let st = [own ? [own] : []]; const full = c => c && /^rgb\(/.test(c);
+    for (; e; e = e.parentElement) {
+      if (full(st[0][0])) break; const c = getComputedStyle(e), im = [c.backgroundClip.startsWith('text') ? '' : c.backgroundImage, c.borderImageSource].join().match(/gradient\((?:[^()]|\([^()]*\))*\)/), stops = im ? uniq(im[0].match(COLOR) || []) : [];
+      if (stops.length) st = stops.flatMap(x => st.map(s => [x, ...s])); if (full(st[0][0])) break; if (!clear(c.backgroundColor)) st = st.map(s => [c.backgroundColor, ...s]);
+    }
+    return st;
+  }
+  const need = c => parseFloat(c.fontSize) >= 24 || parseFloat(c.fontSize) >= 18.6 && +c.fontWeight >= 700 ? 3 : 4.5;
+  function contrast(root) {
+    const low = {}; let n = 0; const test = (e, c, own, what) => { n++; const o = opaque(e), k = Math.min(...behind(e, own).map(s => ratio(paint(s), paint([...s, c.color], o)))); if (k < need(c)) low[what] = Math.min(low[what] ?? 99, k) };
+    for (const e of [root, ...$$('*', root)]) {
+      if (e.closest('svg') || !seen(e) || !opaque(e)) continue; const c = getComputedStyle(e);
+      if (parseFloat(c.fontSize) && !clear(c.color) && [...e.childNodes].some(t => t.nodeType === 3 && t.data.trim())) test(e, c, 0, label(e));
+      if (e.matches('input[type=search]')) test(e, { ...{ fontSize: c.fontSize, fontWeight: c.fontWeight }, color: getComputedStyle(e, '::placeholder').color }, 0, '搜尋框的提示');
+      for (const s of ['::before', '::after']) { const p = getComputedStyle(e, s); if (/[\p{L}\p{N}×]/u.test(p.content.replace(/^(none|normal)$|url\([^)]*\)| \/ .*/g, '')) && p.display !== 'none') test(e, p, clear(p.backgroundColor) ? 0 : p.backgroundColor, label(e) + s) }
+    }
+    return { n, low };
+  }
+  /* 圖裡的字：把沒有字的圖畫到畫布上，再看每個字底下是什麼顏色。有描邊的字，底色就是描邊 */
+  async function labels(svg) {
+    const v = svg.viewBox.baseVal, T = words(svg), c = svg.cloneNode(true), cs = getComputedStyle(svg), k = 2, W = Math.round(v.width * k), H = Math.round(v.height * k), low = {}; if (!T.length || !W) return { n: 0, low };
+    uniq(svg.outerHTML.match(/--[\w-]+/g) || []).forEach(x => c.style.setProperty(x, cs.getPropertyValue(x))); $$('text', c).forEach(t => t.remove()); c.setAttribute('width', W); c.setAttribute('height', H); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(c)); await im.decode();
+    const x = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); behind(svg)[0].forEach(f => { x.fillStyle = f; x.fillRect(0, 0, W, H) }); x.drawImage(im, 0, 0, W, H); const px = x.getImageData(0, 0, W, H).data;
+    for (const t of T) {
+      const s = getComputedStyle(t.e), halo = s.stroke !== 'none' && parseFloat(s.strokeWidth) >= 2 && s.paintOrder.startsWith('stroke'), o = opaque(t.e, svg), all = [];
+      if (halo) all.push(ratio(paint([s.stroke]), paint([s.stroke, s.fill], o)));
+      else for (let b = Math.max(0, (t.y - v.y + t.h * .25) * k | 0); b < Math.min(H, (t.y - v.y + t.h * .85) * k); b += 2) for (let a = Math.max(0, (t.x - v.x) * k | 0); a < Math.min(W, (t.x - v.x + t.w) * k); a += 2) { const i = (b * W + a) * 4, p = `rgb(${px[i]}, ${px[i + 1]}, ${px[i + 2]})`; all.push(ratio(paint([p]), paint([p, s.fill], o))) }
+      const r = all.sort((a, b) => a - b)[all.length >> 2]; if (r < need(s)) low[`「${t.t}」`] = Math.min(low[`「${t.t}」`] ?? 99, r);      /* 有四分之三的底色夠清楚就算過，線從字後面穿過去沒關係 */
+    }
+    return { n: T.length, low };
+  }
+  window.K = { $, $$, seen, sec, ids, go, answer, unfold, still, layout, figure, contrast, labels, brief, uniq, cur: () => $('main>section.on').id.slice(1), log: () => JSON.parse(localStorage.getItem('solunar') || '{}'), theme: t => document.documentElement.dataset.theme = t };
+};
+
+/* ==================== 各組檢查 ==================== */
+let browser, site;
+/* 開一頁。預設是手機大小、不啟動首頁的動畫（?only=none）。errs 收集所有錯誤 */
+async function open(hash = '', { url = site.url, q = '?only=none', js = true, ...o } = {}) {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', javaScriptEnabled: js, ...o }), p = await c.newPage(); p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); p.on('response', r => r.status() >= 400 && p.errs.push(r.status() + ' ' + r.url()));
+  await p.addInitScript(LIB); await p.goto(url + q + hash); if (!js) await p.evaluate(LIB); await p.evaluate(() => document.fonts.ready.then(() => 1)); return p;
+}
+const cur = p => p.evaluate(() => K.cur()), top = p => p.evaluate(() => Math.round(scrollY)), drawer = p => p.evaluate(() => !document.querySelector('#toc').hidden), few = (a, n = 4) => a.slice(0, n).join('；') + (a.length > n ? `；……共 ${a.length} 個` : '');
+
+const GROUPS = {
+  async quiz(t) {
+    const p = await open(), r = await p.evaluate(() => {
+      const { $, $$ } = K, bad = [], count = [], uid = new Set(), type = {}; let n = 0;
+      for (const id of K.ids()) {
+        const S = K.sec(id), Q = $$('.q', S); if (!Q.length) continue; K.go(id); $$('details', S).forEach(d => d.open = true);
+        Q.forEach((q, i) => {
+          const { u, y, a } = q.dataset, no = x => bad.push(q.id.slice(1) + ' ' + x), rec = () => K.log().q[u], L = $$('.ops>li', q), notes = $$('.why,.rev', q), act = c => $('.act ' + c, q); n++; type[y] = (type[y] || 0) + 1;
+          if (uid.has(u)) no('代號重複'); uid.add(u);
+          if (notes.some(K.seen)) no('還沒作答就看得到說明');
+          L.forEach(l => { if ($('.why', l).textContent.replace(/^應選/, '').trim().length < 4) no(l.dataset.k + ' 沒有說明') });
+          const m = $('.stem .tx', q).textContent.match(/應選\s*(\d)\s*項/); if (m && +m[1] !== a.length) no('應選的數目不符'); if (y === 'single' ? a.length !== 1 : y === 'multi' && a.length < 2) no('答案的數目不對');
+          if (y === 'multi') { const o = $('.op', q); if (!act('.chk').disabled) no('還沒選就能對答案'); o.click(); if (q.classList.contains('done') || act('.chk').disabled) no('選了一個之後，應該等按「對答案」'); o.click(); if (!act('.chk').disabled) no('取消選取後還能對答案') }
+          const s = K.answer(q, 'wrong'); if (!q.classList.contains('wrong') || rec()?.r !== 0 || rec().s !== s) no('答錯沒有判錯'); if (!notes.every(K.seen)) no('批改後看不到說明'); if (L.length) { $(`[data-k="${a[0]}"] .op`, q).click(); if (rec()?.s !== s) no('批改後還能改答案') }
+          act('.redo').click(); if (rec() || q.classList.contains('done') || $('.op[aria-pressed=true]', q) || notes.some(K.seen)) no('重做沒有還原');
+          K.answer(q, 'see'); if (rec()?.r !== 2 || q.matches('.right,.wrong')) no('只看詳解不能算對或錯'); act('.redo').click();
+          K.answer(q, 'right'); if (!q.classList.contains('right') || rec()?.r !== 1) no('答對沒有判對');
+          /* 進度：目錄、目次、這一節的開頭、最下面的成績 */
+          const k = i + 1, N = Q.length, now = [$(`.toc .pg[data-n="${id}"]`).textContent, $(`.lv[data-n="${id}"]`).style.getPropertyValue('--f'), $('.art small', S).textContent.replace(/\s/g, ''), $('.score', S).textContent].join('｜');
+          const want = [`${k}/${N}`, (k / N).toFixed(3), k < N ? `做了${k}/${N}題` : `${N}題全部做完`, `這一節做了 ${k} 題，答對 ${k} 題。`].join('｜'); if (now !== want) count.push(`${q.id.slice(1)} 應為 ${want}，實際 ${now}`);
+        });
+      }
+      return { n, type, bad, count, claim: +$('meta[name=description]').content.match(/(\d+) 題/)[1], total: $('#total').textContent, saved: Object.keys(K.log().q).length };
+    });
+    t.ok(`${r.n} 題：答錯判錯、重做還原、答對判對、只看詳解不算分`, !r.bad.length, few(r.bad)); t.note(`單選 ${r.type.single}、多選 ${r.type.multi}、問答 ${r.type.open}`);
+    t.ok('題數和網頁說明寫的一樣', r.claim === r.n, `${r.n}／${r.claim}`);
+    t.ok('做一題，目錄、目次、開頭、成績的數字都跟著變', !r.count.length, few(r.count, 2));
+    t.ok('紀錄存在 localStorage 的 solunar', r.saved === r.n && r.total === `做了 ${r.n} 題，共 ${r.n} 題。`, `${r.saved} 筆，${r.total}`);
+    const kept = await p.evaluate(() => { const L = K.log(); L.q[document.querySelector('#q9-2').dataset.u].r = 0; localStorage.setItem('solunar', JSON.stringify(L)) }).then(() => p.reload()).then(() => p.evaluate(() => [K.$$('.q.right').length, K.$$('.q.wrong').length])); t.ok('重新整理後紀錄還在', kept[0] === r.n - 1 && kept[1] === 1, kept.join('／'));
+    /* 用鍵盤作答，焦點要留在這一題 */
+    await p.evaluate(() => { K.go('9'); K.$$('#s9 .q .redo').forEach(b => b.click()); K.$('#q9-1 .op').focus() }); await p.keyboard.press('Enter'); t.ok('用鍵盤作答', await p.evaluate(() => K.$('#q9-1').classList.contains('done') && !!document.activeElement.closest('#q9-1'))); return p;
+  },
+
+  async book(t) {
+    const p = await open('#s2'), W = () => p.evaluate(() => { K.go('W'); return { li: K.$$('#wl li').map(l => l.textContent), text: K.$('#wl').textContent, badge: K.$('.toc .pg[data-n="W"]').textContent, head: K.$('#sW .art').textContent } });
+    t.ok('沒有錯題時有說明', /還沒有錯題/.test((await W()).text) && !await p.$('#clr button'));
+    await p.evaluate(() => { K.go('2'); K.answer(K.$('#q2-3'), 'wrong'); K.answer(K.$('#q2-1'), 'right'); K.go('9'); K.answer(K.$('#q9-1'), 'wrong') });
+    let w = await W(); t.ok('答錯的才會收進來', w.li.length === 2 && /第 2 節.*第 3 題/.test(w.li[0]) && w.badge === '2 題' && /還有 2 題/.test(w.head), JSON.stringify(w));
+    await p.click('#wl li:first-child button'); await wait(60);
+    const at = await p.evaluate(() => { const q = K.$('#q2-3'), r = q.getBoundingClientRect(); return [K.cur(), q.classList.contains('done'), r.top] }); t.ok('「再做一次」回到那一題，題目還原', at[0] === '2' && !at[1] && at[2] > 40 && at[2] < 200, at.join());
+    w = await W(); t.ok('再做一次之後就離開錯題本', w.li.length === 1);
+    await p.goBack(); await p.goBack(); t.ok('從錯題本按上一頁回到原本的節', await cur(p) === 'W', await cur(p)); await W();
+    await p.click('#clr button'); const ask = await p.textContent('#clr'); await p.click('#clr button:has-text("先不要")'); const keep = await p.evaluate(() => Object.keys(K.log().q).length);
+    await p.click('#clr button'); await p.click('#clr button:has-text("確定清除")'); const left = await p.evaluate(() => [Object.keys(K.log().q).length, K.$$('.q.done').length, K.$('.toc .pg[data-n="2"]').textContent, K.$('#wl').textContent]);
+    t.ok('清除紀錄會先問，「先不要」不會清掉', /歸零/.test(ask) && keep === 2, ask + keep); t.ok('確定清除後全部歸零', left[0] === 0 && left[1] === 0 && left[2].startsWith('0/') && /還沒有錯題/.test(left[3]), left.join());
+    await p.evaluate(() => { K.go('3'); K.answer(K.$('#q3-2'), 'wrong'); K.answer(K.$('#q3-4'), 'wrong') }); await p.click('#s3 .score button'); t.ok('「重做答錯的題目」全部還原，回到第一題', await p.evaluate(() => { const r = K.$('#q3-2').getBoundingClientRect(); return !K.$$('#s3 .q.done').length && r.top > 40 && r.top < 200 })); return p;
+  },
+
+  async nav(t) {
+    const p = await open('#s9'), at = async (s, y) => [await cur(p), await top(p), s, y].join(); t.ok('網址 #s9 直接打開第 9 節', await cur(p) === '9' && await top(p) === 0, await at());
+    for (const q of ['18-1', '2-18']) { await p.goto('about:blank'); await p.goto(site.url + '?only=none#q' + q); await wait(120); const r = await p.evaluate(q => { const e = document.getElementById('q' + q); return [K.cur(), K.seen(e), Math.round(e.getBoundingClientRect().top)] }, q); t.ok(`網址 #q${q} 直接打開那一題`, r[0] === q.split('-')[0] && r[1] && r[2] > 40 && r[2] < 200, r.join()) }
+    await p.goto('about:blank'); await p.goto(site.url + '?only=none#s99'); t.ok('不存在的節會回到首頁', await cur(p) === '0');
+    /* 前後節：從第 1 節一路按到錯題本，再一路按回首頁 */
+    const seq = await p.evaluate(() => { const all = K.ids(), a = [], b = []; K.go('1'); for (let i = 0; i < 40 && K.cur() !== 'W'; i++) { a.push(K.cur()); K.$('.on .pn .nx').click() } a.push(K.cur()); K.go('D'); for (let i = 0; i < 40 && K.cur() !== '0'; i++) { b.push(K.cur()); K.$('.on .pn a').click() } return [all.slice(1).join(), a.join(), b.reverse().join() + ',W'] }); t.ok('上一節、下一節把每一節都串起來', seq[0] === seq[1] && seq[0] === seq[2], seq.join(' ／ '));
+    /* 像平常一樣從首頁點進一節，再往下捲。瀏覽器第一次「上一頁」的行為和之後不同，所以每次都重新載入 */
+    const read = async (id, y) => { await p.goto('about:blank'); await p.goto(site.url + '?only=none'); await p.evaluate(([id, y]) => { K.$(`.idx a[data-go="${id}"]`).click(); scrollTo(0, y) }, [id, y]); await wait(60); return top(p) }, near = async y => Math.abs(await top(p) - y) < 3;
+    const y3 = await read('3', 1e6); await p.click('.on .pn .nx'); const n = [await cur(p), await top(p)]; await p.goBack(); await wait(120); t.ok('換節從最上面開始，按上一頁回到原來捲到的地方', n.join() === '4,0' && await cur(p) === '3' && y3 > 2000 && await near(y3), [n, await cur(p), y3, await top(p)].join('／'));
+    await p.evaluate(() => scrollTo(0, 1800)); await wait(60); await p.reload(); const y4 = await top(p); await p.goBack(); await wait(120); t.ok('重新整理後停在原來的地方，再按上一頁回到首頁原來的地方', Math.abs(y4 - 1800) < 3 && await cur(p) === '0' && await top(p) === 0, [y4, await cur(p), await top(p)].join('／'));
+
+    /* 目錄抽屜 */
+    const state = () => p.evaluate(() => [!K.$('#toc').hidden, K.$('main').inert, K.$('.bar').inert, document.body.style.overflow, document.activeElement.id].join()), OPEN = 'true,true,true,hidden,tocX', SHUT = 'false,false,false,,btnToc', closed = [];
+    for (const [name, f] of Object.entries({ 關閉鈕: () => p.click('#tocX'), Escape: () => p.keyboard.press('Escape'), 旁邊的陰影: () => p.mouse.click(195, 4), 上一頁: () => p.goBack() })) {
+      await read('5', 1500); for (const k of ['第一次', '第二次']) { await p.click('#btnToc'); await wait(60); const a = await state(); await f(); await wait(120); const b = await state(); if (a !== OPEN || b !== SHUT || await cur(p) !== '5' || !await near(1500) || !p.url().endsWith('#s5')) closed.push(`${name}${k}：開 ${a}，關 ${b}，第 ${await cur(p)} 節，捲到 ${await top(p)}`) }
+    }
+    t.ok('抽屜打開後，後面的頁面不能操作；關閉鈕、Escape、陰影、上一頁都關得掉，焦點回到「目錄」，頁面不動', !closed.length, closed.join('；'));
+    await p.click('#btnToc'); for (let i = 0, out = 0; i < 45; i++) { await p.keyboard.press('Tab'); out += await p.evaluate(() => document.activeElement !== document.body && !document.activeElement.closest('#toc')); if (i === 44) t.ok('抽屜開著時，Tab 不會跑到後面的頁面', !out, out + ' 次') }
+    await p.evaluate(() => K.go('12')); const s12 = [await cur(p), await drawer(p), await top(p)].join(); await p.goBack(); await wait(120); t.ok('從抽屜選一節再按上一頁，回到原來那一節的位置', s12 === '12,false,0' && await cur(p) === '5' && await near(1500) && !await drawer(p), [s12, await cur(p), await top(p)].join('／'));
+    await p.click('#btnToc'); await p.evaluate(() => K.go('5')); await wait(120); const same = [await cur(p), await top(p), await drawer(p)].join(); await p.goBack(); await wait(120); t.ok('在抽屜裡選目前這一節：回到最上面，不多留瀏覽紀錄', same === '5,0,false' && await cur(p) === '0', same + '／' + await cur(p));
+    await read('5', 1500); await p.click('#btnToc'); await p.reload(); await wait(150); const re = [await state(), await cur(p)].join('／'); await p.click('#btnToc'); const again = await state(); await p.click('#tocX'); await wait(100); await p.evaluate(() => K.go('6')); t.ok('抽屜開著時重新整理，頁面照常能用', re.startsWith('false,false,false') && re.endsWith('5') && again === OPEN && await cur(p) === '6', re + '／' + again);
+    await p.goto('about:blank'); await p.goto(site.url + '?only=none#s5'); await p.click('#btnToc'); await p.click('#tocX'); await wait(100); await p.goBack(); t.ok('開關抽屜不會多留瀏覽紀錄', p.url() === 'about:blank', p.url());
+
+    /* 繼續讀 */
+    await p.goto(site.url + '?only=none#s9'); await p.goto('about:blank'); await p.goto(site.url + '?only=none'); const go = await p.evaluate(() => { const o = ['#resume', '#barGo'].map(s => { const b = K.$(s), a = [b.textContent, b.getAttribute('href'), K.seen(b)]; b.click(); a.push(K.cur()); K.go('0'); return a.join() }); return o }); t.ok('讀過第 9 節，首頁和導覽列的按鈕都接回第 9 節', go.join('／') === '回到第 9 節,#s9,true,9／繼續讀,#s9,true,9', go.join('／')); return p;
+  },
+
+  async search(t) {
+    const p = await open('#s5'); await p.click('#btnToc'); const type = async v => { await p.fill('#find', v); return p.evaluate(() => [K.$$('#hits button').length, K.$('#hits').hidden ? '' : K.$('#hits p').textContent, K.$('#tocList').hidden]) };
+    const h = await type('沃克環流'), list = await p.$$eval('#hits button', b => b.map(x => x.textContent)); t.ok('搜尋「沃克環流」找得到', h[0] > 0 && h[2] && list.every(x => x.includes('沃克環流')), h.join());
+    /* 每一筆結果都點一次：要跳到那個地方、看得見、有標出來 */
+    const bad = await p.evaluate(async () => { const o = [], tick = () => new Promise(r => requestAnimationFrame(() => r())); let n = 0; for (const w of ['沃克環流', '湧升流']) for (let i = 0; ; i++) { if (K.$('#toc').hidden) K.$('#btnToc').click(); const f = K.$('#find'); f.value = w; f.dispatchEvent(new Event('input')); const b = K.$$('#hits button')[i]; if (!b) break; const name = b.textContent.slice(0, 24); n++; b.click(); await tick(); const e = K.$('.on .found'), r = e?.getBoundingClientRect(); if (!e || !K.seen(e) || r.top < 48 || r.top > innerHeight - 40 || !e.textContent.includes(w)) o.push(name); if (!K.$('#toc').hidden) o.push('抽屜沒關'); e?.classList.remove('found') } K.$('#tocX').click(); return { n, o } }); t.ok(`${bad.n} 筆結果都跳得到，並且標出來`, !bad.o.length, few(bad.o)); await wait(80);
+    await p.click('#btnToc'); const a = await type('ctd'), b = await type('ＣＴＤ '); t.ok('大小寫、全形半形、空白都不影響', a[0] > 0 && a[0] === b[0], `${a[0]}／${b[0]}`);
+    const none = await type('量子糾纏'); t.ok('找不到時有說明', none[0] === 0 && /找不到/.test(none[1]), none[1]);
+    const ime = await type('沃克ㄏㄨㄢˊ'); t.ok('注音還沒選字時，先用已經選好的字找', ime[0] > 0, ime[1]);
+    await p.focus('#find'); await p.keyboard.press('Escape'); const c = [await p.inputValue('#find'), await p.evaluate(() => K.$('#hits').hidden && !K.$('#tocList').hidden), await drawer(p)].join(); await p.keyboard.press('Escape'); await wait(80); t.ok('Escape 先清掉搜尋，再關抽屜', c === ',true,true' && !await drawer(p), c);
+    await p.click('#btnToc'); await type('湧升流'); await p.click('#tocX'); await wait(80); await p.click('#btnToc'); t.ok('重新打開抽屜時搜尋是空的', await p.inputValue('#find') === ''); return p;
+  },
+
+  async theme(t) {
+    const p = await open('#s3', { colorScheme: 'light' }), look = async want => { /* 電腦忙的時候，系統換配色的通知會晚一點到，所以等到狀態對了為止，最多 2 秒 */
+      const now = () => p.evaluate(() => [getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' ? '深' : '淺', K.$('meta[name=theme-color]').content, K.$('#btnTheme').textContent, K.log().theme || '沒存'].join());
+      for (let i = 0; i < 40; i++) { await wait(50); if (await now() === want) break } return now() };
+    const day = '淺,#ffffff,夜間,沒存', night = '深,#000000,日間,沒存', a = await look(day); await p.emulateMedia({ colorScheme: 'dark' }); const b = await look(night); await p.emulateMedia({ colorScheme: 'light' }); t.ok('沒選過就跟著系統，系統變了也跟著變', a === day && b === night, a + '／' + b);
+    const dark = '深,#000000,日間,dark'; await p.click('#btnTheme'); const c = await look(dark); await p.reload(); const d = await look(dark); t.ok('按一下變成夜間，重新整理還在', c === dark && d === dark, c + '／' + d);
+    await p.click('#btnTheme'); await p.emulateMedia({ colorScheme: 'dark' }); await p.reload(); await wait(200); const e = await look('淺,#ffffff,夜間,light'); t.ok('選了日間，系統是夜間也不變', e === '淺,#ffffff,夜間,light', e);
+    const h = await open('', { colorScheme: 'light' }); t.ok('首頁的狀態列跟著開場的深色', await h.evaluate(() => K.$('meta[name=theme-color]').content) === '#000000'); p.errs.push(...h.errs); return p;
+  },
+
+  async links(t) {
+    const p = await open(), r = await p.evaluate(() => {
+      const bad = [], A = K.$$('[data-go]'); A.forEach(a => { const { go, q } = a.dataset; if (!K.sec(go)) bad.push('沒有這一節 ' + go); if (q && !K.sec(go)?.contains(document.getElementById('q' + q))) bad.push('沒有這一題 ' + q); if (a.id !== 'barGo' && a.id !== 'resume' && a.getAttribute('href') !== (q ? '#q' + q : '#s' + go)) bad.push(`${K.brief(a)} 的 href 和 data-go 不同`) });
+      K.$$('[data-to]').forEach(a => { if (!document.getElementById(a.dataset.to)) bad.push('首頁沒有這一段 ' + a.dataset.to) }); K.$$('a:not([data-go])').forEach(a => { const h = a.getAttribute('href') || ''; if (!/^https:\/\//.test(h)) bad.push('奇怪的連結 ' + h); if (a.target && !/noopener/.test(a.rel)) bad.push('少了 noopener ' + h) }); return { n: A.length, bad: K.uniq(bad) };
+    }); t.ok(`${r.n} 個站內連結都有目標`, !r.bad.length, few(r.bad));
+    const c = await p.evaluate(() => { K.go('B'); const i = K.$$('#sB .chk-list input'); [0, 3, 5].forEach(k => i[k].click()); i[3].click(); return i.length }); await p.reload(); const k = await p.evaluate(() => K.$$('#sB .chk-list input').map((x, i) => x.checked ? i : -1).filter(i => i >= 0).join()); t.ok(`檢核表 ${c} 項，打勾會記住`, k === '0,5', k);
+    await p.evaluate(() => K.go('D')); await p.click('.lic summary'); await p.waitForFunction(() => K.$('.lic pre').textContent.length > 1000, null, { timeout: 5000 }).catch(() => { }); t.ok('授權全文打得開', (await p.textContent('.lic pre')).length > 1000);
+    const tq = await p.evaluate(() => { K.go('A'); const a = K.$('#sA .tq'); a.click(); return [K.cur(), a.dataset.go, K.seen(document.getElementById('q' + a.dataset.q))].join() }); t.ok('老師強調總整理的題號連到那一題', /^(\w+),\1,true$/.test(tq), tq); return p;
+  },
+
+  async nojs(t) {
+    const p = await open('', { js: false, q: '' }), r = await p.evaluate(() => {
+      const { $$, seen } = K, S = $$('main>section:not(.home,#sW)'), hid = (s, f = e => !seen(e)) => $$(s).filter(f).length;
+      return { sec: S.filter(s => !seen(s) || s.offsetHeight < 400).map(s => s.id), n: S.length, why: hid('.why,.rev'), ans: $$('.q:not([data-y=open])').filter(q => getComputedStyle(K.$('.br i', q), '::after').content !== `"${q.dataset.a}"` && !getComputedStyle(K.$('.br i', q), '::after').content.includes('attr')).length, sim: $$('.sim').filter(s => !K.$('.stage svg', s) || !seen(K.$('.stage svg', s)) || s.querySelector('.ctl')).map(s => s.dataset.sim), sims: $$('.sim').length, dead: $$('button').filter(b => seen(b) && !b.matches('.op')).map(b => (b.closest('.home') ? '首頁的' : '') + K.brief(b)), over: $$('main>section:not(.home)').flatMap(s => seen(s) ? K.layout(s).over : []), home: $$('.home :is(h2,h3),.home .beat:has(h2,h3)').filter(e => !seen(e) || +getComputedStyle(e).opacity < .9).map(K.brief), msg: seen(K.$('.nojs-msg')) };
+    });
+    t.ok(`關掉 JavaScript：${r.n} 節全部攤開`, !r.sec.length && r.msg, r.sec.join()); t.ok('關掉 JavaScript：答案和說明都看得到', !r.why && !r.ans, `${r.why} 段說明、${r.ans} 個答案看不到`); t.ok(`關掉 JavaScript：${r.sims} 個模擬器都有第一張圖`, !r.sim.length, r.sim.join()); t.ok('關掉 JavaScript：首頁的字都在', !r.home.length, few(r.home)); t.ok('關掉 JavaScript：沒有按了沒反應的按鈕、沒有左右溢出', !r.dead.length && !r.over.length, few([...r.dead, ...r.over])); return p;
+  },
+
+  /* 下載回來直接點兩下打開（file://）：瀏覽器不讓 WebGL 讀圖片，首頁改用定格的圖，聖嬰的圖要跟著字幕換。字型載不進來不算錯，會用系統字型 */
+  async disk(t) {
+    const p = await open('', { url: 'file://' + path.join(ROOT, 'index.html'), q: '' }), year = () => p.evaluate(() => K.$('[data-e=year]').textContent), told = () => p.evaluate(() => K.$('.enso-still svg').getAttribute('aria-label').split('的')[0]), got = [];
+    for (const [at, want] of [[.3, '正常年'], [.62, '聖嬰年'], [.86, '反聖嬰年']]) {
+      await p.evaluate(f => { const e = K.$('.enso'); scrollTo({ top: scrollY + e.getBoundingClientRect().top + (e.offsetHeight - innerHeight) * f, behavior: 'instant' }) }, at);
+      for (let i = 0; i < 40 && await year() !== want; i++) await wait(50); got.push(await year() + await told());
+    }
+    const n = await p.evaluate(() => K.$$('.scene:has(canvas)').length), r = { n, gl: 0 }; for (let i = 0; i < n; i++) if (!await p.waitForFunction(i => { const e = K.$$('.scene:has(canvas)')[i]; scrollTo({ top: scrollY + e.getBoundingClientRect().top + 9, behavior: 'instant' }); return e.matches('.no-gl') && K.seen(K.$('.still', e)) }, i, { timeout: 3000 }).catch(() => 0)) r.gl++;      /* 場景捲到附近才會啟動 */
+    t.ok(`從電腦直接打開：${r.n} 個場景換成定格的圖`, r.n > 0 && !r.gl, `${r.gl} 個沒換`);
+    t.ok('從電腦直接打開：聖嬰的圖跟著字幕換', got.join() === '正常年正常年,聖嬰年聖嬰年,反聖嬰年反聖嬰年', got.join()); t.ok('從電腦直接打開：可以作答', await p.evaluate(() => { K.go('1'); const q = K.$('#s1 .q'); K.answer(q, 'right'); return q.classList.contains('done') }));
+    p.errs = p.errs.filter(e => !/font|ERR_FAILED/.test(e)); return p;
+  },
+
+  async offline(t) {
+    const s = await serve(), p = await open('', { url: s.url, serviceWorkers: 'allow', q: 'assets/licenses.txt' });
+    /* 同一個網域還有別的網站：先放兩個別人的快取，和一個自己的舊版本 */
+    await p.evaluate(async () => { for (const n of ['solunar-1', 'other', 'solunar-old']) await (await caches.open(n)).put('x', new Response('1')) });
+    await p.goto(s.url + '?only=none'); for (let i = 0; i < 100 && !await p.evaluate(async () => !!navigator.serviceWorker.controller && !(await caches.keys()).includes('solunar-old')); i++) await wait(100);
+    const k = await p.evaluate(() => caches.keys()); t.ok('快取只清自己的舊版本，不動別的網站', k.includes('solunar-1') && k.includes('other') && !k.includes('solunar-old') && k.filter(n => n.startsWith('solunar-')).length === 1 && k.length === 3, k.join());
+    const miss = await p.evaluate(async () => { const c = await caches.open((await caches.keys()).find(n => n.startsWith('solunar-'))), have = (await c.keys()).map(r => new URL(r.url).pathname.split('/').pop()), src = [document.documentElement.outerHTML, ...await Promise.all(K.$$('script[src],link[rel=stylesheet]').map(e => fetch(e.src || e.href).then(r => r.text())))].join(); return K.uniq([...src.matchAll(/(?:asset\(['"]|assets\/)([\w-]+\.(?:webp|png|jpg|svg|woff2|js|css|txt|mp4))/g)].map(m => m[1])).filter(n => !have.includes(n) && !/^(icon-|share)/.test(n)) }); t.ok('頁面用到的檔案都在離線清單裡', !miss.length, miss.join());
+    await s.close(); p.errs.length = 0; const go = async h => { await p.goto('about:blank'); await p.goto(s.url + h); await wait(150); return cur(p) };
+    const a = [await go('?only=none'), await go('?only=none#s9'), await go('?only=none#q18-1'), await go('index.html#sC')].join(); t.ok('斷線後打得開首頁、第 9 節、某一題', a === '0,9,18,C', a);
+    const m = await p.evaluate(async () => { const pic = n => { const i = new Image(); i.src = 'assets/' + n; return i.decode().then(() => i.naturalWidth > 0, () => false) }, font = async f => (await document.fonts.load(f, '潮T')).some(x => x.status === 'loaded'); K.go('17'); const sim = !!K.$('#s17 .sim .stage svg') && !!K.$('#s17 .sim .ctl'); return { 字型: await font('700 16px "Solunar Sans"') && await font('700 16px "Solunar TC"'), 月球: await pic('moon.webp'), 地球: await pic('earth.webp') && await pic('earth-h.webp'), 樣式: getComputedStyle(K.$('.bar')).position === 'fixed', 模擬器: sim } }); t.ok('斷線後字型、月球、地球、樣式、模擬器都在', Object.values(m).every(Boolean), JSON.stringify(m));
+    await p.evaluate(() => { K.go('D'); K.$('.lic summary').click() }); await wait(300); t.ok('斷線後授權全文打得開', (await p.textContent('.lic pre')).length > 1000); await p.reload(); t.ok('斷線後重新整理也行', await cur(p) === 'D'); return p;
+  },
+
+  /* 每一節在四種寬度：答案全部攤開（對、錯、只看詳解各三分之一） */
+  async layout(t) {
+    const one = async w => {
+      const p = await open('', { viewport: { width: w, height: w > 800 ? 900 : 844 }, hasTouch: w < 800 }), all = { over: [], table: [], cut: [], edge: [], small: [], lone: [], fig: [] };
+      const add = r => Object.keys(r).forEach(k => all[k].push(...r[k])); for (const id of await p.evaluate(() => K.ids().slice(1))) add(await p.evaluate(([id, w]) => { const S = K.unfold(id), r = K.layout(S), n = id + ' '; r.fig = w === 390 ? K.$$('svg', S).flatMap(s => K.figure(s).map(x => (s.dataset.f || s.closest('.sim')?.dataset.sim) + ' ' + x)) : []; Object.keys(r).forEach(k => r[k] = r[k].map(x => '第 ' + n + x)); return r }, [id, w]));
+      add(await p.evaluate(() => K.layout(K.$('.bar')))); await p.click('#btnToc'); add(await p.evaluate(() => { K.still(); return K.layout(K.$('#toc')) })); await p.fill('#find', '海'); add(await p.evaluate(() => K.layout(K.$('#toc'))));
+      t.ok(`寬 ${w}：每一節和抽屜都沒有左右溢出`, !all.over.length, few(all.over)); t.ok(`寬 ${w}：沒有被切掉、貼到邊緣的字`, !all.cut.length && !all.edge.length, few([...all.cut, ...all.edge])); if (w < 800) t.ok(`寬 ${w}：按鈕和連結都夠大（44px）`, !all.small.length, few(all.small)); if (w < 400) t.ok(`寬 ${w}：標題最後一行不會只剩一個字`, !all.lone.length, few(all.lone));
+      if (w === 390) t.ok('每一張圖的字都在畫布裡，沒有重疊', !all.fig.length, few(all.fig)); if (all.table.length) t.note(`寬 ${w} 要左右捲的表格：${few(all.table)}`); return p.errs;
+    }; return { errs: (await Promise.all([360, 390, 768, 1440].map(one))).flat() };
+  },
+
+  /* 首頁：真的把動畫跑起來，從頭捲到尾 */
+  async home(t) {
+    const errs = [], one = async w => {
+      const p = await open('', { q: '', viewport: { width: w, height: w > 800 ? 900 : w < 390 ? 640 : 844 }, hasTouch: w < 800 }), bad = await p.evaluate(async () => { const o = new Set(), tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 1.3) { scrollTo(0, y); await tick(); if (document.documentElement.scrollWidth > innerWidth) o.add('整頁寬 ' + document.documentElement.scrollWidth) } const r = K.layout(K.sec('0')); r.over.forEach(x => o.add(x)); if (innerWidth < 400) r.lone.forEach(x => o.add('標題剩一個字 ' + x)); return [...o] });
+      t.ok(`首頁寬 ${w}：從頭捲到尾沒有左右溢出`, !bad.length, few(bad)); errs.push(...p.errs); await p.context().close();
+    }; await one(360); await one(390); await one(768); await one(1440);
+    /* 今天的海：考前、考試當天、考完、離考試還很久，都要畫得出來 */
+    const p = await open(), out = []; for (const d of ['2026-12-24', '2027-01-21', '2027-01-22', '2027-01-25', '2026-07-01', '2028-02-29']) { await p.clock.setFixedTime(new Date(d + 'T10:00:00+08:00')); await p.reload(); const r = await p.evaluate(() => [K.$('.until .big').textContent, K.$$('.solunar li').length, /NaN|undefined/.test(K.$('.until').innerHTML), K.$('.until .now').textContent.slice(0, 9)]); if (!r[0] || r[1] < 1 || r[2] || !/農曆/.test(r[3])) out.push(d + ' ' + r.join()); else out.ok = (out.ok || []).concat(`${d.slice(2)} ${r[0]}`) }
+    t.ok('今天的海：不同日期都畫得出來', !out.length, few(out.length ? out : out.ok)); return { errs: [...errs, ...p.errs] };
+  },
+
+  /* 模擬器：每個滑桿拉到兩端和中間，每個按鈕按一次，考考自己每個選項都答一次 */
+  async sims(t) {
+    const p = await open(), list = await p.evaluate(() => K.$$('.sim').map(s => [s.closest('section').id.slice(1), s.dataset.sim])); let steps = 0; const bad = [], dead = [], dim = {};
+    for (const [id, name] of list) {
+      const r = await p.evaluate(async ([id, name]) => {
+        const { $, $$ } = K; K.go(id); const E = $(`#s${id} [data-sim=${name}]`), bad = [], dead = [], dim = {}; let n = 0; const pic = () => $('.stage', E).innerHTML + $('.readout', E).innerHTML, svg = () => $('.stage svg', E);
+        const look = async w => { n++; const s = svg(); if (/NaN|undefined|Infinity/.test(E.textContent + $('.stage', E).innerHTML)) bad.push(`${w}：出現算錯的數字`); if (s && K.seen(s)) { K.figure(s).forEach(x => bad.push(`${w}：${x}`)); for (const c of ['light', 'dark']) { K.theme(c); Object.entries((await K.labels(s)).low).forEach(([k, v]) => dim[`${c === 'dark' ? '夜間' : '日間'}${k}`] ??= v.toFixed(1)) } } const o = K.layout(E.parentElement.closest('section')).over; o.forEach(x => bad.push(`${w}：${x}`)) };
+        await look('一開始'); const buttons = () => $$('.ctl button', E).filter(b => K.seen(b) && !b.closest('.quiz') && !b.matches('.play'));
+        const slide = async w => { for (const [i, r] of $$('input[type=range]', E).entries()) { if (!K.seen(r)) continue; const all = new Set(), v0 = r.value, set = async v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); all.add(pic()); await look(`${w}滑桿 ${i + 1} 在 ${r.value}`) }; for (const q of [0, .5, 1]) await set(+r.min + (r.max - r.min) * q); if (all.size < 3) dead.push(`${w}滑桿 ${i + 1}`); await set(v0) } };
+        await slide(''); for (let i = 0; i < buttons().length; i++) { const b = buttons()[i], on = b.getAttribute('aria-pressed') === 'true', a = pic(); b.click(); if (!on && pic() === a) dead.push('「' + b.textContent + '」'); await look('「' + b.textContent + '」') }
+        /* 播放：畫面會動，再按一次會停。電腦忙的時候第一格會晚一點，最多等 2 秒 */
+        const play = $('.play', E); if (play) { const a = pic(); play.click(); for (let i = 0; i < 40 && pic() === a; i++) await new Promise(r => setTimeout(r, 50)); if (pic() === a) dead.push('播放'); await look('播放中'); if (play.textContent === '暫停') play.click(); const c = pic(); await new Promise(r => setTimeout(r, 90)); if (pic() !== c) dead.push('暫停') }
+        /* 考考自己 */
+        for (let i = 0; i < 4 && $('.go', E); i++) { $('.go', E).click(); const b = $$('.quiz .chips button', E); if (!b.length) { dead.push('考考自己'); break } await look('出題'); b[i % b.length].click(); if (!$('.quiz :is(.ok,.no)', E)) dead.push('考考自己沒有批改'); await look('批改') }
+        return { n, bad: K.uniq(bad), dead: K.uniq(dead), dim };
+      }, [id, name]); steps += r.n; bad.push(...r.bad.map(x => name + ' ' + x)); dead.push(...r.dead.map(x => name + ' ' + x)); Object.entries(r.dim).forEach(([k, v]) => dim[`${name} ${k} ${v}`] = 1);
+    }
+    t.ok(`${list.length} 個模擬器，${steps} 種設定：數字都對、字在圖裡、沒有重疊`, !bad.length, few(bad, 6)); t.ok('每個滑桿和按鈕按了都有變化', !dead.length, few(dead, 6)); t.ok('模擬器圖上的字，日間和夜間都看得清楚', !Object.keys(dim).length, few(Object.keys(dim), 6)); return p;
+  },
+
+  async contrast(t) {
+    const one = async theme => {
+      const p = await open('', { colorScheme: theme }), low = {}; let n = 0, m = 0;
+      for (const id of await p.evaluate(() => K.ids().slice(1))) {
+        const r = await p.evaluate(async id => { const a = K.contrast((K.go(id), K.sec(id))), S = K.unfold(id), b = K.contrast(S), L = await Promise.all(K.$$('svg', S).filter(K.seen).map(async s => [(s.dataset.f || s.closest('.sim')?.dataset.sim) + ' ', await K.labels(s)])); return { n: b.n, m: L.reduce((x, y) => x + y[1].n, 0), low: { ...a.low, ...b.low, ...Object.assign({}, ...L.map(([f, x]) => Object.fromEntries(Object.entries(x.low).map(([k, v]) => [f + k, v])))) } } }, id);
+        n += r.n; m += r.m; Object.entries(r.low).forEach(([k, v]) => { const key = k.replace(/「.*?」(?=::|$)/, x => k.includes(' ') ? x : ''); if (!(low[key]?.[0] <= v)) low[key] = [v, id, k] });
+      }
+      await p.click('#btnToc'); for (const q of ['', '海', '量子糾纏']) { await p.fill('#find', q); await p.evaluate(() => K.still()); Object.entries((await p.evaluate(() => K.contrast(K.$('#toc')))).low).forEach(([k, v]) => low[k] = [v, '目錄', k]) } await p.click('#tocX'); Object.entries((await p.evaluate(() => K.contrast(K.$('.bar')))).low).forEach(([k, v]) => low[k] = [v, '導覽列', k]);
+      const L = Object.values(low).sort((a, b) => a[0] - b[0]); t.ok(`${theme === 'dark' ? '夜間' : '日間'}：${n} 段內文、${m} 個圖上的字都看得清楚（4.5:1，大字 3:1）`, !L.length, few(L.map(x => `${x[0].toFixed(2)} 第 ${x[1]} 節 ${x[2]}`), 8)); return p.errs;
+    }; return { errs: (await Promise.all(['light', 'dark'].map(one))).flat() };
+  },
+
+  async print(t) {
+    const p = await open('#s9', { viewport: { width: 700, height: 900 } }); await p.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    const r = await p.evaluate(() => { dispatchEvent(new Event('beforeprint')); const S = K.sec('9'), hide = ['.bar', '.act', '.pn', '.ctl', '.toc'].filter(s => K.$$(s).some(K.seen)); return { hide, why: K.$$('.why,.rev', S).filter(e => !K.seen(e)).length, over: K.layout(S).over, dim: Object.keys(K.contrast(S).low), pages: K.$$('main>section').filter(K.seen).length } });
+    t.ok('列印：只印這一節，答案和說明都在，按鈕不印', !r.hide.length && !r.why && r.pages === 1, JSON.stringify(r)); t.ok('列印：白底黑字，沒有左右溢出', !r.over.length && !r.dim.length, few([...r.over, ...r.dim])); const pdf = await p.pdf({ preferCSSPageSize: true, format: 'A4' }); t.ok('存成 PDF', pdf.length > 5e4, `${(pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length} 頁`); return p;
+  }
+};
+
+/* ==================== 執行：各組同時進行，一組做完就印出來 ==================== */
+(async () => {
+  const pick = process.argv.slice(2), wrong = pick.filter(n => !GROUPS[n]); if (wrong.length) { console.log(`沒有這一組：${wrong.join('、')}。可以用的：${Object.keys(GROUPS).join(' ')}`); process.exit(1) }
+  const t0 = Date.now(), names = pick.length ? pick : Object.keys(GROUPS); let fail = 0, total = 0; browser = await chromium.launch(); site = await serve();
+  const run = async name => {
+    const lines = [], put = (tag, n, x) => lines.push(`${tag} ${name}　${n}${x ? '　｜' + x : ''}`), t = { ok(n, v, x = '') { total++; if (!v) fail++; put(v ? 'OK  ' : 'FAIL', n, v ? '' : x || '不對') }, note: n => put('注意', n) };
+    try { const r = await GROUPS[name](t); const errs = [...new Set(r.errs)]; t.ok('沒有程式錯誤', !errs.length, few(errs)) } catch (e) { t.ok('檢查中斷', false, e.message.split('\n').slice(0, 3).join(' ')) }
+    console.log(lines.join('\n'));
+  };
+  const queue = [...names].sort((a, b) => ['layout', 'contrast', 'sims'].includes(b) - ['layout', 'contrast', 'sims'].includes(a)); await Promise.all(Array.from({ length: 5 }, async () => { for (let n; n = queue.shift();) await run(n) }));
+  await browser.close(); await site.close(); console.log(`\n${total} 項，${fail ? fail + ' 項沒過' : '全部通過'}，${Math.round((Date.now() - t0) / 1000)} 秒`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1) });

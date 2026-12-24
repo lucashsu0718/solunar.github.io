@@ -1,4 +1,5 @@
 __pycache__/
 .DS_Store
+node_modules/
 src/*.ttf
-src/moon-map.png
+src/ui/tc.new

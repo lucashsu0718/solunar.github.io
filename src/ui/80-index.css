@@ -1,0 +1,23 @@
+/* 目次：像規格表，一個單元一欄 */
+.idx h2{font-size:clamp(2.2rem,.9rem + 6.2vw,5.6rem)}      /* 「一節只講一件事。」在小手機上剛好放進一行 */
+.idx-g{display:grid;gap:clamp(2.2rem,5vw,3.5rem) clamp(2rem,4vw,4rem)}
+@media (min-width:44rem){.idx-g{grid-template-columns:1fr 1fr}}
+@media (min-width:72rem){.idx-g{grid-template-columns:1fr 1fr 1fr}}
+.idx-u header{border-top:1px solid var(--fg);padding-top:.9rem;margin-bottom:.4rem}
+.idx-u header b{font:600 .82rem/1 var(--display);color:var(--fg3);letter-spacing:.04em}
+.idx-u h3{font-size:1.5rem;line-height:1.25;margin-top:.35rem}
+.idx-u header p{margin:.15rem 0 0;color:var(--fg2);font-size:.95rem}
+.idx-u ol{list-style:none;margin:0;padding:0}
+.idx-u li{border-top:1px solid var(--hair)}
+.idx-u a{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:center;gap:.2rem .5rem;padding:.78rem 0;color:var(--fg);min-height:3.2rem}
+.idx-u a:hover{text-decoration:none;color:var(--accent)}
+.idx-u .n{font:600 .82rem/1 var(--display);color:var(--fg3);font-variant-numeric:tabular-nums}
+.idx-u .t{font-weight:600;line-height:1.4;word-break:keep-all}
+.idx-u em{font-style:normal;font-weight:600;font-size:.7rem;color:var(--accent);border:1px solid currentColor;border-radius:99rem;padding:.08em .6em;margin-left:.5em;white-space:nowrap;vertical-align:.12em}
+.idx-u .wn{font-size:.82rem;color:var(--bad);font-weight:600}
+/* 進度：一個小月亮，做幾成圓幾成（--f 由 app.js 設定）。右半亮起來是上弦，之後亮面再往左長；兩個橢圓疊在左右各半的底色上，就是月相 */
+@property --f{syntax:"<number>";inherits:true;initial-value:0}
+.lv{--f:0;--dk:var(--bg3);--lt:var(--accent);display:block;width:1.3rem;height:1.3rem;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair);transition:--f .9s var(--ease);
+ background:radial-gradient(closest-side,var(--dk) 97%,#0000) center/max(0%,(1 - 2*var(--f))*100%) 100% no-repeat,radial-gradient(closest-side,var(--lt) 97%,#0000) center/max(0%,(2*var(--f) - 1)*100%) 100% no-repeat,linear-gradient(90deg,var(--dk) 50%,var(--lt) 0)}
+@media (prefers-reduced-motion:reduce){.lv{transition:none}}
+#total{display:block;font-size:.95rem;font-weight:500;margin-top:.5rem;color:var(--fg3)}

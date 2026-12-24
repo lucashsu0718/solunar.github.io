@@ -1,0 +1,65 @@
+/* 內頁的模擬器（標記由 assets/sims.js 的 shell、slider、chips、playBtn 產生）：一張卡片，圖在最上面。
+   手機：圖 → 控制 → 讀數 → 考考自己 → 圖說。控制緊貼著圖，拉的時候看得到變化；讀數放在控制下面，
+   它的行數變了，手指正在拉的滑桿也不會跟著跳。寬螢幕：圖和讀數在左，控制在右，不用捲動就看得到全部。 */
+.text figure.sim{--sims-p:1.15rem;display:flex;flex-direction:column;gap:1.15rem;width:auto;max-width:none;margin:2.6rem calc(var(--gut)*-.5) 2.8rem;padding:1.1rem 0 1.4rem;border:0;border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--sans);text-align:start;box-shadow:0 0 0 1px var(--hair),var(--shadow)}
+.sim .ctl{display:contents}
+.sim .ctl>*{order:2;margin:0 var(--sims-p)}
+.sim .readout{order:3}
+.sim .ctl>.quiz{order:4}
+.sim .ctl>.quiz:has(.ok,.no){order:1}      /* 作答時控制會收起來，答完又出現；把結果留在圖的下面，才不會被推走 */
+
+/* ---------- 圖與讀數 ---------- */
+.sim .stage{position:static;width:auto;height:auto;padding:0 .55rem}
+.sim .stage svg{width:100%;height:auto;max-width:34rem;margin:0 auto;border-radius:.75rem}
+.sim .readout{margin:0 var(--sims-p);font-variant-numeric:tabular-nums}
+.sim .readout:empty{display:none}
+.sim .readout p{margin:0 0 .5em}.sim .readout p:last-child{margin:0}
+.sim .ro{width:100%;min-width:0;border:0;border-collapse:collapse;margin:.8rem 0 0;font-size:.9375rem;line-height:1.45}
+.sim .ro :is(th,td){padding:.55rem .3rem;border:0;border-top:1px solid var(--hair);text-align:left;vertical-align:top;font-weight:400;background:none}
+.sim .ro :is(th,td):first-child{padding-left:0;color:var(--ink2)}
+.sim .ro tr:first-child th{border-top:0;color:var(--ink2);font-size:.8125rem;font-weight:500}
+.text .sim figcaption{order:5;margin:.2rem var(--sims-p) 0;max-width:none;font:400 .8125rem/1.7 var(--sans);color:var(--ink2);text-align:start}
+.text .sim figcaption b{display:inline;color:var(--ink)}
+
+/* ---------- 滑桿：軌道看得見，圓鈕夠大 ---------- */
+.sim .sl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:1rem;line-height:1.5}
+.sim .sl-t,.sim .chips-t{font-size:.9375rem;font-weight:500;color:var(--ink2)}
+.sim .sl output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sim .sl input{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:2.75rem;margin:0 0 -.4rem;background:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.sim .sl input::-webkit-slider-runnable-track{height:.375rem;border-radius:99rem;background:var(--rule)}
+.sim .sl input::-moz-range-track{height:.375rem;border-radius:99rem;background:var(--rule)}
+.sim .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2rem;height:2rem;margin-top:-.8125rem;border:0;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .32rem,#fff .36rem);box-shadow:0 0 0 1px rgba(14,19,24,.12),0 3px 10px rgba(14,19,24,.22)}
+.sim .sl input::-moz-range-thumb{width:2rem;height:2rem;border:0;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .32rem,#fff .36rem);box-shadow:0 0 0 1px rgba(14,19,24,.12),0 3px 10px rgba(14,19,24,.22)}
+.sim .sl input:focus-visible{outline:0}
+.sim .sl input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:3px}
+.sim .sl input:focus-visible::-moz-range-thumb{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 選項與按鈕 ---------- */
+.sim .chips{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.sim .chips-t{flex:0 0 100%;line-height:1.5}
+.sim .chips button,.sim .play,.sim .go{min-height:2.75rem;padding:0 .75rem;border:0;border-radius:99rem;background:var(--soft);color:var(--ink);font:500 .9375rem/1.2 var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,transform .25s var(--ease)}
+.sim .chips button{flex:1 0 0;min-width:max-content;max-width:11rem;box-shadow:inset 0 0 0 1px var(--hair)}      /* 一列放得下就平分成一樣寬 */
+.sim .chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600;box-shadow:none}
+.sim .play,.sim .go{align-self:flex-start;justify-self:start;padding:0 1.5rem;font-weight:600}
+.sim .play{background:var(--accent-s);color:var(--accent)}
+.sim .go{background:var(--accent);color:var(--card)}
+.sim .chips button:active,.sim .play:active,.sim .go:active{transform:scale(.96)}
+
+/* ---------- 考考自己 ---------- */
+.sim .quiz{padding:1.1rem 1.1rem 1.2rem;border-radius:1.15rem;background:var(--soft)}
+.sim .quiz p{margin:0 0 .85rem}
+.sim .quiz>:last-child{margin-bottom:0}
+.sim .quiz .ok b{color:var(--quiz-okt)}.sim .quiz .no b{color:var(--quiz-badt)}
+.sim .quiz :is(.ok,.no) b::before{content:"";display:inline-block;width:1.25em;height:1.25em;margin-right:.4em;vertical-align:-.24em;background:var(--ok);-webkit-mask:var(--quiz-yes) center/contain no-repeat;mask:var(--quiz-yes) center/contain no-repeat}
+.sim .quiz .no b::before{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+.sim .quiz .chips button{background:var(--card)}
+
+/* ---------- 寬螢幕：卡片比內文欄寬，左右對稱往外伸；圖放大，控制在右邊 ---------- */
+@media (min-width:46rem){.text figure.sim{--sims-p:1.75rem;margin-inline:0;padding:1.75rem 0}.sim .stage{padding:0 1.25rem}}
+@media (min-width:62rem){
+ .js .text figure.sim{--sims-p:0;--sims-w:min(60rem,100vw - var(--gut)*2);display:grid;grid-template-columns:minmax(0,32.5rem) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:1.25rem 2.5rem;margin:3.4rem calc((100% - var(--sims-w))/2) 3.6rem;padding:2rem}
+ .js .sim .stage{grid-area:1/1;padding:0}.js .sim .readout{grid-area:2/1}.js .text .sim figcaption{grid-area:3/1/auto/-1}
+ .js .sim .ctl{grid-area:1/2/3;display:grid;align-content:start;gap:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){.sim button{transition:none!important;transform:none!important}}
+@media (forced-colors:active){.sim,.sim .quiz,.sim :is(.chips button,.play,.go){border:1px solid}.sim .sl input{forced-color-adjust:none}.sim .chips button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}.sim .quiz b::before{forced-color-adjust:none}}
