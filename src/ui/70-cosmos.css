@@ -1,0 +1,16 @@
+/* 宇宙：光譜、星系、第一道光都由 70-cosmos.js 畫在一張畫布上；這裡排標示、計數和字幕 */
+.cosmos{background:#000}
+.cosmos .beat p:not(.d,.eyebrow){word-break:keep-all}
+.cosmos-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cosmos-art path,.cosmos-art circle{fill:none;stroke:#e9eef4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:0}
+.cosmos-art [data-f=rest]{stroke-dasharray:3 4}
+.cosmos-art [data-f=moved]{stroke:var(--accent);stroke-width:2}
+.cosmos-tags,.cosmos-tags span{position:absolute;left:0;top:0;pointer-events:none}
+.cosmos-tags span{font:600 .84rem/1.35 var(--sans);white-space:nowrap;color:#dfe6ee;opacity:0;will-change:transform,opacity}
+.cosmos-tags b{display:block;font-weight:600}.cosmos-tags i{display:block;font-style:normal;color:var(--accent)}
+.cosmos-gauge{position:absolute;left:var(--gut);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.9rem,3vh,2rem));margin:0;color:#fff;opacity:0;visibility:hidden;will-change:opacity}
+.cosmos-gauge span{display:block;font:600 clamp(.95rem,.86rem + .4vw,1.2rem)/1.3 var(--sans);color:#c6d2dd}
+.cosmos-gauge b{font-size:clamp(3.6rem,min(24vw,13vh),10.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.cosmos-gauge i{font:600 clamp(1.05rem,.9rem + .9vw,1.7rem)/1 var(--sans);font-style:normal;color:#c6d2dd;margin-left:.35em}
+.no-gl .cosmos-art,.no-gl .cosmos-tags,.no-gl .cosmos-gauge,.nojs .cosmos-art,.nojs .cosmos-tags,.nojs .cosmos-gauge{display:none}
+@media (min-width:60rem){.cosmos-tags span{font-size:.98rem}}
