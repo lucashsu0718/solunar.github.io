@@ -1,6 +1,11 @@
 <section class="scene dark moon" style="--len:960vh" aria-labelledby="moon-h">
 <div class="pin">
 <canvas aria-hidden="true"></canvas>
+<!-- 疊在畫面上的標籤，位置和濃淡由 50-moon.js 決定 -->
+<svg class="moon-map" aria-hidden="true"><defs><linearGradient id="moon-ray"><stop stop-color="#ffc061" stop-opacity="0"/><stop offset="1" stop-color="#ffc061"/></linearGradient></defs>
+<g data-g="orbit"><text data-k="here">從臺灣看</text><text data-k="pole">從北極上空看</text><text data-k="sun" class="moon-sun">陽光</text><path data-k="ray" stroke="url(#moon-ray)" stroke-width="1.5"/></g>
+<g data-g="dusk"><text data-k="six">每天傍晚 6 點</text><text data-k="east">東</text><text data-k="south">南</text><text data-k="west">西</text></g>
+<g data-g="first"><text data-k="d3">初三</text></g><g data-g="step"><path data-k="arc"/><text data-k="deg">約 13°</text></g><g data-g="last"><text data-k="d8">初八</text></g></svg>
 <!-- 沒有 WebGL 或沒有 JavaScript 時的畫面：一個月的三十個月相排成一圈，和軌道圖同一個方向（新月在右、上弦在上、滿月在左、下弦在下） -->
 <div class="still moon-ring" aria-hidden="true"><i class="ph" style="--k:0"></i><i class="ph" style="--k:1"></i><i class="ph" style="--k:2"></i><i class="ph" style="--k:3"></i><i class="ph" style="--k:4"></i><i class="ph" style="--k:5"></i><i class="ph" style="--k:6"></i><i class="ph" style="--k:7"></i><i class="ph" style="--k:8"></i><i class="ph" style="--k:9"></i><i class="ph" style="--k:10"></i><i class="ph" style="--k:11"></i><i class="ph" style="--k:12"></i><i class="ph" style="--k:13"></i><i class="ph" style="--k:14"></i><i class="ph" style="--k:15"></i><i class="ph" style="--k:16"></i><i class="ph" style="--k:17"></i><i class="ph" style="--k:18"></i><i class="ph" style="--k:19"></i><i class="ph" style="--k:20"></i><i class="ph" style="--k:21"></i><i class="ph" style="--k:22"></i><i class="ph" style="--k:23"></i><i class="ph" style="--k:24"></i><i class="ph" style="--k:25"></i><i class="ph" style="--k:26"></i><i class="ph" style="--k:27"></i><i class="ph" style="--k:28"></i><i class="ph" style="--k:29"></i></div>
 <div class="safe">
@@ -9,10 +14,10 @@
 <div class="beat" data-at=".23 .30"><p class="moon-day d">初七、初八</p><h3>上弦月，<wbr><span>中午升，半夜落。</span></h3></div>
 <div class="beat" data-at=".31 .38"><p class="moon-day d">十五、十六</p><h3>滿月，<wbr><span>傍晚升，清晨落。</span></h3></div>
 <div class="beat" data-at=".39 .46"><p class="moon-day d">廿二、廿三</p><h3>下弦月，<wbr><span>半夜升，中午落。</span></h3></div>
-<div class="beat" data-at=".505 .605"><h3>每天晚 50 分鐘。</h3><p>月球自己也往東走，一天大約 13°。</p></div>
-<div class="beat" data-at=".64 .735"><h3>月球擋在中間，<wbr>就是日食。</h3><p>在農曆初一，影子只掃過地表一小塊。</p></div>
-<div class="beat" data-at=".76 .845"><h3>不是每個月都有。</h3><p>月球的軌道斜了大約 5°，多數時候剛好錯過。</p></div>
-<div class="beat" data-at=".885 1"><h3>走進地球的影子，<wbr>就是月食。</h3><p>在農曆十五前後，整個夜晚那一半的地球都看得到。</p></div>
+<div class="beat" data-at=".505 .612"><h3>每天晚 50 分鐘。</h3><p>月球自己也往東走，一天大約 13°。</p></div>
+<div class="beat" data-at=".64 .735"><h3>月球擋在中間，<wbr>就是日食。</h3><p>在農曆初一，<span>影子只掃過地表一小塊。</span></p></div>
+<div class="beat" data-at=".76 .845"><h3>不是每個月都有。</h3><p><span>月球的軌道斜了大約 5°，</span><wbr><span>多數時候剛好錯過。</span></p></div>
+<div class="beat" data-at=".885 1"><h3>走進地球的影子，<wbr>就是月食。</h3><p>在農曆十五前後，<span>整個夜晚那一半的地球都看得到。</span></p></div>
 <p class="moon-note">示意圖，大小、距離和角度都沒有照比例。</p>
 </div>
 </div>
