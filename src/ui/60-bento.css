@@ -1,7 +1,10 @@
 /* 再往外看：十格，每格一件事、一張圖。從陽光開始，到銀河系外面結束。
    真的在發光的東西放黑底（.dark），其餘跟著日間／夜間；石墨（.gra）和金色的格子兩種配色都一樣。
    順序是排過的：手機上深淺一格隔一格，寬螢幕照同一個順序從左上讀到右下 */
-.bento{--bento-p:1.15rem;--bento-fo:var(--accent)}
+/* --bento-sh 磁層的淡藍、--bento-sl 它在「極光」兩個字那裡的顏色、--bento-air 大氣、--bento-lit 大氣窗裡的光有多亮 */
+.bento{--bento-p:1.15rem;--bento-fo:var(--accent);--bento-sh:#d2dfec;--bento-sl:#dde7f1;--bento-air:#1a222b;--bento-lit:0}
+:root[data-theme=dark] .bento{--bento-sh:#2b3745;--bento-sl:#242f3a;--bento-air:#46535f;--bento-lit:.2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bento{--bento-sh:#2b3745;--bento-sl:#242f3a;--bento-air:#46535f;--bento-lit:.2}}
 .bento-g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:0;padding:0;list-style:none}
 .bento-g>li{display:grid;min-width:0;grid-column:span 2}
 .bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun){grid-column:auto}
@@ -41,7 +44,7 @@
 .bento-mg{fill:none;stroke:var(--blue);stroke-width:1.5}
 .bento-mw{fill:none;stroke:var(--sun);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 7;stroke-dashoffset:calc(var(--bento-q,0)*-140px)}
 .bento-mo{fill:none;stroke:#2fe08c;stroke-width:2.4}
-.bento-mt{fill:var(--accent);transform:translate(-127px,5px)}.bento-mu{fill:var(--fg);transform:translate(-5px,-46px)}.bento-mu{paint-order:stroke;stroke:color-mix(in srgb,var(--blue) 15%,var(--card));stroke-width:5px;stroke-linejoin:round}
+.bento-mt{fill:var(--accent);transform:translate(-127px,5px)}.bento-mu{fill:var(--fg);transform:translate(-5px,-46px)}.bento-mu{paint-order:stroke;stroke:var(--bento-sl);stroke-width:5px;stroke-linejoin:round}
 /* 彗星 */
 .bento-ar{fill:none;stroke:#dfe8f1;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.8}
 .bento-orb{fill:none;stroke:#c8d4e2;stroke-opacity:.34;stroke-width:1.1}
@@ -63,8 +66,6 @@
 .bento-q span{display:flex;gap:.55em;padding:.82em 0;border-top:1px solid var(--line);font-size:clamp(.86rem,3.9vw,1rem);line-height:1.3;white-space:nowrap}.bento-q span:last-child{padding-bottom:.2em}
 .bento-q i{font-style:normal;color:var(--accent);min-width:.62em}.bento-q em{display:none;margin-left:auto;font:500 .86rem/1.7 var(--sans);color:var(--fg2)}
 /* 大氣窗：小格畫五條線，寬的格子畫完整的波段 */
-.bento-win{--bento-air:#1a222b;--bento-lit:0}
-:root[data-theme=dark] .bento-win{--bento-air:#46535f;--bento-lit:.2}
 .bento-win svg{left:calc(50% - 84.5px*var(--k));top:0}
 .bento-wr,.bento-we,.bento-wl,.bento-wg{fill:none;stroke-linecap:round}
 .bento-wr{stroke:#8996a3;stroke-width:1.4}.bento-we{stroke:#aeb9c4;stroke-width:5}
@@ -143,4 +144,3 @@
  .bento-hue svg{--k:.84}.bento-win svg{--k:.82;top:3.6rem}.bento-m1{transform:translate(-100px,0)}.bento-m2{transform:translate(100px,0)}
  .bento-q span{font-size:1.1rem;padding:.9em 0}.bento-q em{font-size:.86rem;line-height:1.7}.bento-gal svg{--k:.88}
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bento-win{--bento-air:#46535f;--bento-lit:.2}}
