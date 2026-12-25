@@ -174,6 +174,9 @@ body:not(.at-home) #barGo{display:none}
 .remote[data-play=done] .remote-next svg{animation:remote-next 1.6s var(--ease) 1.2s 3}
 @keyframes remote-next{40%{transform:translateY(.28rem)}}
 
+/* 橫著拿的手機：控制列排在字幕下面、靠左，不擋右邊的畫面 */
+@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:16.5rem}}
+
 /* 亮框：這裡可以動手。慢慢亮三下就停（全部不到 5 秒） */
 .ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none!important;opacity:0;box-shadow:inset 0 0 0 2px var(--accent),0 0 1.7rem -.1rem var(--accent)}
 .ring.on,.remote.free[data-play=done]>.ring{animation:ring 1.5s ease-in-out var(--wait,.5s) 3}
@@ -409,8 +412,9 @@ body:not(.at-home) #barGo{display:none}
  .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
 }
 @media (min-width:35rem) and (max-height:30rem){      /* 手機橫放 */
- .sky .beat{bottom:.9rem}.sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
- .sky-end ul{margin-top:.1rem;gap:0 1.6rem}.sky-end a.more{font-size:.9rem}
+ .sky .beat{bottom:.9rem;margin-inline:0;max-width:calc(100% - 16.5rem);text-align:left}.sky .remote.remote{left:auto;right:var(--gut);bottom:.9rem}      /* 天空要高，所以字幕留在最下面，控制列改到右邊 */
+ .sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
+ .sky .sky-end{max-width:calc(100% - 6rem)}.sky-end ul{justify-content:flex-start;margin-top:.1rem;gap:0 1.3rem}.sky-end a.more{font-size:.9rem}
  .sky-read b{font-size:2.6rem}.sky-read i{margin-bottom:.1em}
 }
 /* 沒有 JavaScript：先看星跡，字幕接在山脊下面 */
@@ -453,7 +457,7 @@ body:not(.at-home) #barGo{display:none}
  .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
 }
 @media (min-width:35rem) and (max-height:30rem){      /* 手機橫放：左邊讀數和字幕，右邊儀器 */
- .sun .beat{max-width:22rem;bottom:1.4rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
+ .sun .beat{max-width:22rem;bottom:3.9rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
  .sun .safe>.sun-read{top:calc(var(--bar-h) + .8rem)}.sun-high b{font-size:3.2rem}
 }
 /* 沒有 JavaScript：先看圖，字幕接在下面。圖是正午的三個太陽 */

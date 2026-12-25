@@ -53,6 +53,9 @@
 .remote[data-play=done] .remote-next svg{animation:remote-next 1.6s var(--ease) 1.2s 3}
 @keyframes remote-next{40%{transform:translateY(.28rem)}}
 
+/* 橫著拿的手機：控制列排在字幕下面、靠左，不擋右邊的畫面 */
+@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:16.5rem}}
+
 /* 亮框：這裡可以動手。慢慢亮三下就停（全部不到 5 秒） */
 .ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none!important;opacity:0;box-shadow:inset 0 0 0 2px var(--accent),0 0 1.7rem -.1rem var(--accent)}
 .ring.on,.remote.free[data-play=done]>.ring{animation:ring 1.5s ease-in-out var(--wait,.5s) 3}
