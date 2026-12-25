@@ -1,6 +1,7 @@
 /* 七個重點：一排可以左右滑的大卡片。捲動完全交給瀏覽器，25-highlights.js 只更新圓點和按鈕。
    每張圖畫在 400×640 的格子裡，寬度跟著卡片、底邊對齊卡片底邊；卡片比較矮時，少掉的是上面的天空 */
-.highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(27rem,64vh,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem)}
+.highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(26rem,100svh - 20.6rem,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem);display:grid;align-content:center;grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:100lvh;padding:calc(var(--bar-h) + clamp(1rem,3vh,2.6rem)) 0 clamp(1rem,3vh,2.4rem)}
+.highlights.highlights>.wrap>header{margin-bottom:clamp(1.1rem,3vh,2.4rem)}
 .hl-row{display:flex;gap:var(--hl-gap);margin:-1rem 0 -2.4rem;padding:1rem var(--hl-x) 2.4rem;list-style:none;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--hl-x);scrollbar-width:none}
 .hl-row::-webkit-scrollbar{display:none}
 .hl-row>li{flex:none;width:var(--hl-w);scroll-snap-align:start;scroll-snap-stop:always}
@@ -17,6 +18,7 @@
 /* 右上角的小箭頭：點下去會到那一節 */
 .hl-card::before,.hl-card::after{content:"";position:absolute;z-index:1;top:1.2rem;right:1.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(235,242,250,.12);transition:background-color .25s}
 .hl-card::after{top:1.86rem;right:1.93rem;width:.5rem;height:.5rem;border-radius:0;background:none;border:solid #dfe8f1;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){.js:not(.knows) .hl-on .hl-card::before{color:#fff;animation:ping 1.5s ease-out 3s 3}.js:not(.knows) .hl-on .hl-noon::before{color:#c87410}}
 /* 圖 */
 .hl-art{position:absolute;z-index:-1;left:-5%;right:-5%;bottom:0;aspect-ratio:400/640}
 .hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -37,14 +39,14 @@
 .hl-noon::before{background:rgba(120,80,10,.1)}.hl-noon::after{border-color:#5d4a2c}
 .hl-noon .hl-art text{fill:#5d4a2c}
 /* 圓點與按鈕 */
-.hl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.6rem}
+.hl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.1rem}
 .hl-dots{--hl-a:0;--hl-n:1;position:relative;display:flex;gap:.6rem;height:.5rem;margin:0 auto 0 0;width:9.35rem}
 .hl-dots i{width:.5rem;height:.5rem;border-radius:1rem;background:color-mix(in srgb,var(--fg) 26%,transparent);transform:translateX(calc(clamp(0,var(--hl-k) - var(--hl-a) - var(--hl-n) + 1,1)*1.25rem));transition:transform .45s var(--ease)}
-.hl-dots b{position:absolute;left:0;top:0;z-index:1;height:.5rem;width:calc(1.75rem + (var(--hl-n) - 1)*1.1rem);border-radius:1rem;background:var(--fg);transform:translateX(calc(var(--hl-a)*1.1rem));transition:transform .45s var(--ease)}
-.hl-ctl button{display:grid;place-items:center;width:3rem;height:3rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);transition:background-color .2s,opacity .2s,transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.hl-dots b{position:absolute;left:0;top:0;z-index:1;height:.5rem;width:calc(1.75rem + (var(--hl-n) - 1)*1.1rem);border-radius:1rem;background:linear-gradient(var(--fg) 0 0) 0 0/calc(var(--hl-p,1)*100%) 100% no-repeat color-mix(in srgb,var(--fg) 30%,var(--bg2));transform:translateX(calc(var(--hl-a)*1.1rem));transition:transform .45s var(--ease)}
+.hl-ctl button:not(.go){display:grid;place-items:center;width:3rem;height:3rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);transition:background-color .2s,opacity .2s,transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
 .hl-ctl button:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}.hl-ctl button:active{transform:scale(.94)}
-.hl-ctl button::before{content:"";width:.62rem;height:.62rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.12rem) rotate(45deg)}
-.hl-ctl .hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
+.hl-ctl button:not(.go)::before{content:"";width:.62rem;height:.62rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.12rem) rotate(45deg)}
+.hl-ctl button.hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
 .hl-ctl button[aria-disabled=true]{opacity:.36;cursor:default;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .nojs .hl-ctl{display:none}
 @media (prefers-reduced-motion:reduce){.hl-dots :is(b,i),.hl-card{transition:none}}
@@ -81,17 +83,17 @@
 }}
 @keyframes hl-pan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
 @media (min-width:60rem){
- .highlights{--hl-w:26.25rem;--hl-h:clamp(34rem,70vh,42rem);--hl-gap:1.25rem}
+ .highlights{--hl-w:26.25rem;--hl-h:clamp(30rem,100svh - 22rem,42rem);--hl-gap:1.25rem}
  .hl-row>li{scroll-snap-stop:normal}
  .hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
- .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:2rem}.hl-dots{margin:0 1rem 0 0}
+ .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:1.5rem}.hl-dots{margin:0 1rem 0 0}
 }
 /* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
 @media (max-width:374px){.hl-art text{font-size:15.8px}}
 @media (max-width:339px){.hl-art text{font-size:17.6px}}
 /* 手機橫放：卡片變矮變寬，字在左邊，圖在右邊。圖的大小跟著卡片的高度，構圖才不會變 */
 @media (max-height:30rem) and (orientation:landscape){
- .highlights{--hl-w:min(33rem,100vw - var(--gut)*2);--hl-h:clamp(15.5rem,100vh - 5.8rem,19rem)}
+ .highlights{--hl-w:min(33rem,100vw - var(--gut)*2);--hl-h:clamp(15.5rem,100vh - 5.8rem,19rem);min-height:0}
  .hl-txt{width:15rem;padding:1.35rem 0 0 1.4rem;background:none}
  .hl-txt h3{font-size:1.72rem}.hl-txt p{font-size:.92rem}
  .hl-art{left:auto;right:-.6rem;width:calc(var(--hl-h)*1.03);--hl-l:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 5%,#000 11%);-webkit-mask-image:var(--hl-l);mask-image:var(--hl-l)}.hl-art text{font-size:17.1px}

@@ -150,7 +150,7 @@ void main(){
   const geo = (a, b, t) => exp(mix(log(a), log(b), t));       /* 放大縮小要用比例來平分，快慢才均勻 */
   const disc = o => o.f / sqrt((o.f / o.u) ** 2 - 1);         /* 地球在畫面上的半徑。鏡頭有透視，看到的輪廓比 u 大一點點 */
 
-  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), cap = Solunar.captions(el), note = el.querySelector('.moon-note'), tag = {}, set = {};
+  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), note = el.querySelector('.moon-note'), tag = {}, set = {};
   el.querySelectorAll('.moon-map [data-k]').forEach(e => tag[e.dataset.k] = e); el.querySelectorAll('.moon-map [data-g]').forEach(e => set[e.dataset.g] = e);
   let W = 0, H = 0, BAR = 48, wide = false, tops = [], left = 0, right = 0, S;
   /* 一段字幕真正寫到哪裡（方塊比字寬，不能用方塊的寬） */
@@ -189,6 +189,7 @@ void main(){
   /* 從 a 飛到 b。z：縮放走到哪，q：其他的走到哪。limb：讓地球的上緣（不是球心）走直線，落到地平線時才接得起來 */
   const fly = (a, b, z, q = z, limb) => { const o = {}; for (const k in a) o[k] = k === 'f' || k === 'u' ? geo(a[k], b[k], z) : mix(a[k], b[k], q); if (limb) o.y = mix(a.y - disc(a), b.y - disc(b), q) + disc(o); return o };
   function flight(p) {
+    if (p < .10) { const k = 1.3 ** (1 - ramp(p, 0, .10)), o = { ...S.face }; o.f *= k; o.u *= k; o.y += S.face.u * .30 * (1 - k); o.x += S.face.u * .05 * (1 - k); return o }      /* 開場從南邊的環形山慢慢往後退，看到整個月亮 */
     if (p < .16) { const o = fly(S.face, S.orbit, ramp(p, .105, .16), ramp(p, .115, .16)); o.e = mix(0, S.orbit.e, ramp(p, .105, .158)); return o }
     if (p < .55) return fly(S.orbit, S.land, ramp(p, .46, .508), ramp(p, .46, .503), true);
     if (p < .69) return fly(S.land, S.sun, ramp(p, .61, .65), ramp(p, .61, .65), true);
@@ -250,7 +251,7 @@ void main(){
       g.texture('dust', dust(), { wrap: true }); g.texture('earth', Solunar.asset('earth.webp'), { mip: true, wrap: true });
       prepare().then(async ([c, r]) => { g.texture('moon', c, { mip: true }); const m = await r; born = performance.now(); g.texture('relief', m, { mip: true }) });
     },
-    frame(p) { cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
+    frame(p) { if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
   });
   /* 起伏要算零點幾秒，比場景早兩個畫面開始算，捲到時月面才不會還是平的。從電腦直接打開時讀不到圖片的內容，也不會有 WebGL，就不算 */
   if (me && self.WebGLRenderingContext && self.origin !== 'null' && location.protocol !== 'file:') { const early = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { early.disconnect(); prepare() } }, { rootMargin: '200% 0px' }); early.observe(el) }

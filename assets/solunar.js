@@ -1,36 +1,9 @@
-/* 首頁的滑動敘事。這個檔是共用工具：捲動進度、字幕、WebGL；每個場景各一個檔案。
-   一個場景是一段很高的 <section class="scene">，裡面的 .pin 會黏在畫面上，捲動進度 p 從 0 走到 1。
-   沒有 .pin 的段落也可以用：p 是它從畫面下緣進來（0）到上緣離開（1）。 */
+/* 首頁用的共用工具：緩動、WebGL、進場、導覽列的深淺。翻頁、播放、控制列和亮框在 02-pages.js；每個場景各一個檔案。 */
 const Solunar = (() => {
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
   const ramp = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t) };      /* p 從 a 走到 b 時，平滑地由 0 變 1 */
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-
-  /* ---------- 捲動：只有看得到的場景才會畫；沒有東西在動就停下來，不耗電 ---------- */
-  const list = []; let raf = 0, last = 0;
-  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; s.o.start?.() } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
-  const only = new URLSearchParams(location.search).get('only');      /* 開發用：網址加 ?only=sky，只跑 .sky 那一個場景 */
-  function scene(el, o) { if (!el || (only && !el.matches('.' + only))) return; const s = { el, o, pin: el.querySelector('.pin'), p: null, near: false, ready: false, dirty: true }; list.push(s); watch.observe(el); return { redraw() { s.dirty = true; wake() }, get p() { return s.p ?? 0 } } }
-  function tick(t) {
-    raf = 0; const dt = Math.min(.05, (t - last) / 1000); last = t; let busy = false; const H = innerHeight;
-    for (const s of list) if (s.near && !document.hidden) {
-      const r = s.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) continue;
-      const goal = clamp(s.pin ? -r.top / Math.max(1, r.height - s.pin.offsetHeight) : (H - r.top) / (H + r.height)), live = s.o.live && !still.matches;
-      const p = s.p === null || still.matches ? goal : goal + (s.p - goal) * Math.exp(-dt * 11), at = Math.abs(p - goal) < 3e-4 ? goal : p;
-      if (at !== s.p || live || s.dirty) { s.p = at; s.dirty = false; s.o.frame(at, still.matches ? 8 : t / 1000, dt) }
-      if (live || at !== goal) busy = true;
-    }
-    if (busy) raf = requestAnimationFrame(tick);
-  }
-  const wake = () => { if (!raf) raf = requestAnimationFrame(tick) };
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { list.forEach(s => s.dirty = true); wake() }); document.addEventListener('visibilitychange', wake);
-
-  /* ---------- 字幕：<div class="beat" data-at="起 迄">，進度走到這一段才出現 ---------- */
-  function captions(el) {
-    const b = [...el.querySelectorAll('.beat')].map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, on: null } });
-    return p => { for (const x of b) { const w = Math.min(.045, (x.z - x.a) * .28), i = x.a <= 0 ? 1 : ramp(p, x.a, x.a + w), o = x.z >= 1 ? 0 : ramp(p, x.z - w, x.z), v = i * (1 - o); if (v === x.on) continue; x.on = v; x.e.style.opacity = v.toFixed(3); x.e.style.transform = `translate3d(0,${((1 - i) * 34 - o * 34).toFixed(1)}px,0)`; x.e.style.visibility = v < .01 ? 'hidden' : 'visible' } };
-  }
 
   /* ---------- WebGL：一張畫布、一段片段著色器 ---------- */
   const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -80,14 +53,12 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
   /* 導覽列的深淺：看畫面最上面那條線落在哪一段。.dark 的段落永遠是深色，其餘跟著日間／夜間 */
   function bar(tone) { if (document.body.dataset.bar === tone) return; document.body.dataset.bar = tone; dispatchEvent(new Event('bartone')) }      /* 手機狀態列的顏色由 app.js 跟著改 */
   function barTone() { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) bar(getComputedStyle(e.target).colorScheme.includes('dark') ? 'dark' : 'light') }), { rootMargin: '-24px 0px -96% 0px' }), all = document.querySelectorAll('.home>.scene,.home>.band'); all.forEach(e => io.observe(e)); new MutationObserver(() => all.forEach(e => { io.unobserve(e); io.observe(e) })).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }) }
-  /* <button data-to="idx">：捲到 id 是 idx 的那一段。不用 #網址，才不會被當成換節 */
-  document.addEventListener('click', e => { const b = e.target.closest('[data-to]'), to = b && document.getElementById(b.dataset.to); if (to) { e.preventDefault(); scrollTo({ top: scrollY + to.getBoundingClientRect().top - 48, behavior: still.matches ? 'auto' : 'smooth' }) } });
   const asset = n => 'assets/' + n;
   /* 日間／夜間切換時要重畫的東西：theme(f)，f 會在換配色之後執行 */
   const theme = f => { new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', f) };
 
   const starts = []; let begun = false;
-  return { clamp, mix, ramp, css, still, bar, scene, captions, gl, stage, wake, reveal, asset, theme, add: f => starts.push(f), begin() { if (begun) return; begun = true; starts.forEach(f => { try { f() } catch (e) { console.error(e) } }); reveal(); barTone() } };
+  return { clamp, mix, ramp, css, still, bar, gl, stage, reveal, asset, theme, add: f => starts.push(f), begin() { if (begun) return; begun = true; starts.forEach(f => { try { f() } catch (e) { console.error(e) } }); reveal(); barTone() } };
 })();
 /* 真實的星空，由 src/stars.py 產生，不要直接改。資料：Hipparcos 星表（d3-celestial，BSD 3-Clause）。座標是 J2000。
    Solunar.stars()  [{ra, dec, mag, bv, name}…]，由亮到暗，1627 顆，5 等以內；ra、dec 是度，bv 是色指數
@@ -99,6 +70,195 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
   Solunar.lines = once(() => { const b = bytes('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'); let k = 0; return RUN.map(n => Array.from({ length: n }, () => { const p = [ra(two(b, k)), dec(two(b, k + 2))]; k += 4; return p })) });
   /* 色指數換成溫度（Ballesteros 2012），再換成偏淡的顏色：人眼看星星，顏色本來就很淡 */
   Solunar.tint = bv => { const t = 4600 * (1 / (.92 * bv + 1.7) + 1 / (.92 * bv + .62)), k = Solunar.clamp((t - 3000) / 9000); return k < .33 ? [1, .74 + k * .72, .5 + k * 1.4] : [1 - (k - .33) * .42, .98 - (k - .33) * .18, 1] };
+})();
+/* 一頁一頁：滑一下只到下一頁；到了那一頁，動畫照自己的速度播完；播完控制列會亮，換你動手。
+   停靠是瀏覽器的 scroll-snap，手指怎麼滑都不攔截。只有滑鼠滾輪例外：一小格捲不到半頁，瀏覽器會彈回原位，所以由這裡一次翻一頁。
+
+   .scene 裡的每一個 .beat 是一頁。畫面的樣子全部由進度 p 決定，p 由時間推著走，不跟手指：
+     data-at="起 迄"   這一頁的動畫從哪裡播到哪裡。上一頁的迄到這一頁的起，是鏡頭飛過來的路。
+                       後面可以再寫一個數字：中間有一段畫面不動時，直接從那裡開始飛，才不會滑了卻沒有反應
+     data-s="飛 播"    飛過來幾秒、播幾秒
+     data-ask="…"      播完以後控制列上的字，例如「左右拖，改變緯度」。沒寫的那一頁就不能拖
+     data-late=".4"    鏡頭飛了四成，字幕才出現（舊的標籤要先退場）。不寫數字就是飛到了才出現
+     data-quiet        控制列縮成右下角的一顆圓鈕
+   還沒播完就滑走、往回滑、一次跳好幾頁：都不快轉，畫面暗一下，直接換過去。 */
+(() => {
+  const { clamp, mix, still } = Solunar, root = document.documentElement, nums = s => (s || '').split(' ').filter(Boolean).map(Number);
+  const list = [], acts = new Set(), reels = [], only = new URLSearchParams(location.search).get('only');      /* 開發用：網址加 ?only=sky，只跑 .sky 那一個場景 */
+  let raf = 0, last = 0;
+
+  /* 播放、暫停、重播是同一顆鈕。外層的 data-play 是 play（正在播）、stop（停著）、drag（正在拖）、done（播完），決定露出哪一個圖案 */
+  const GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go-1" d="M8.6 5.4v13.2L19 12z"/><path class="go-2" d="M7.4 5.6h3.3v12.8H7.4zM13.3 5.6h3.3v12.8h-3.3z"/><path class="go-3" d="M18.4 8.2A7.4 7.4 0 1 0 19.4 12M18.9 4.2v4.4h-4.4"/></svg>', SAY = { play: '暫停動畫', stop: '繼續播放', drag: '繼續播放', done: '重播動畫' };
+
+  /* ---------- 時間 ---------- */
+  /* 前 a 秒慢慢加速、中間等速、最後 b 秒慢慢停。t 從 0 走到 T，傳回 0 到 1 */
+  function glide(t, T, a, b) {
+    if (t >= T) return 1; const k = Math.min(1, T / (a + b)), f = u => u * u * u * (1 - u / 2); a *= k; b *= k;
+    const v = 1 / (T - (a + b) / 2); return t <= 0 ? 0 : t < a ? v * a * f(t / a) : t > T - b ? 1 - v * b * f((T - t) / b) : v * (t - a / 2);
+  }
+  /* 接下來要走的路，一段一段。to 走到哪、T 幾秒 */
+  const start = (s, ...todo) => { s.todo = todo; s.at = 0; s.from = s.p; s.goal = null; wake() };
+  const film = q => ({ to: q.z, T: q.run, a: Math.min(.9, q.run * .3), b: Math.min(1.4, q.run * .4) }), part = s => { const q = s.pages[s.i]; return q && q.z > q.a ? clamp((s.p - q.a) / (q.z - q.a)) : 1 };
+
+  function advance(s, dt) {
+    if (s.cut) {      /* 暗一下，換過去 */
+      const c = s.cut; c.t += dt; if (c.t >= .17 && !c.done) { c.done = true; s.p = c.to } s.veil.style.opacity = clamp(c.t < .2 ? c.t / .17 : 1 - (c.t - .2) / .34).toFixed(3);
+      if (c.t > .54) { s.cut = null; start(s, ...c.todo) } return;
+    }
+    /* 用手拖：畫面追著手指走，但是再快也只到平常的四倍半，不會一下衝過去 */
+    if (s.goal !== null) { const q = s.pages[s.i], d = s.goal - s.p, v = (q.z - q.a) / Math.max(.8, q.run * .22) * dt; s.p = Math.abs(d) < 2e-4 ? s.goal : s.p + clamp(d * (1 - Math.exp(-dt * 16)), -v, v); if (s.p === s.goal && s.mode !== 'drag') s.goal = null; return }
+    const g = s.todo[0]; if (!g || s.mode === 'stop') return;
+    s.at += dt; s.p = mix(s.from, g.to, glide(s.at, g.T, g.a ?? g.T * .45, g.b ?? g.T * .55));
+    if (s.at >= g.T) { s.todo.shift(); s.at = 0; s.from = s.p = g.to; if (!s.todo.length && s.mode === 'play') finish(s) }
+  }
+  /* 播完了。第一次播完時自己往回動一下再回來，讓人看到畫面跟著控制列走 */
+  function finish(s) { s.mode = 'done'; const q = s.pages[s.i]; if (!q.ask || s.taught || still.matches) return; s.taught = true; start(s, { to: s.p, T: .9 }, { to: mix(q.z, q.a, .2), T: 1.1 }, { to: q.z, T: 1.1 }) }
+  function dip(s, to, ...todo) { s.cut = { t: 0, to, todo, done: false }; s.todo = []; s.goal = null; wake() }
+
+  function turn(s, i) {
+    const old = s.i, q = s.pages[i], b = s.pages[old], end = s.pages[s.n].z; s.i = i; s.mode = 'play'; s.off = s.p;
+    if (still.matches) { s.p = q.z; s.todo = []; s.goal = null; s.mode = 'done' }
+    else if (old < 0) { if (i === s.n && s.p >= end) { s.todo = []; s.mode = 'done' } else { s.p = q.a; start(s, { to: q.a, T: .55 }, film(q)) } }
+    else if (i === old + 1 && s.p > mix(b.a, b.z, .94)) { if (s.p < q.off) s.p = q.off; s.off = s.p; start(s, { to: q.a, T: q.fly }, film(q)) }
+    else if (i > old) dip(s, q.a, film(q)); else { dip(s, q.z); s.mode = 'done' }
+    s.dots.forEach((e, k) => e.classList.toggle('on', k === i));
+  }
+
+  /* ---------- 場景 ---------- */
+  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; s.o.start?.() } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  function scene(el, o) {
+    if (!el || (only && !el.matches('.' + only))) return;
+    const pages = [...el.querySelectorAll('.beat')].map(e => { const [a, z, off = 0] = nums(e.dataset.at), [fly = 1.2, run = 4] = nums(e.dataset.s); return { e, a, z, off, fly, run, ask: e.dataset.ask || '', late: 'late' in e.dataset ? +e.dataset.late || 1 : 0, quiet: 'quiet' in e.dataset } });
+    const s = { el, o, pages, n: pages.length - 1, pin: el.querySelector('.pin'), i: -1, p: pages[0].a, off: 0, t: 8, todo: [], at: 0, from: 0, goal: null, cut: null, mode: '', near: false, ready: false, dirty: true, taught: false };
+    control(s); list.push(s); watch.observe(el); return { redraw() { s.dirty = true; wake() }, get p() { return s.p } };
+  }
+  /* 一格。傳回 true：還在動，要再畫下一格 */
+  function show(s, dt) {
+    const H = innerHeight, r = s.el.getBoundingClientRect(), h = s.pin.offsetHeight;
+    if (r.bottom <= 0 || r.top >= H) { if (s.i >= 0) Object.assign(s, { i: -1, todo: [], goal: null, cut: null, mode: '', dirty: true }); s.p = r.top >= H ? s.pages[0].a : s.pages[s.n].z; s.veil.style.opacity = 0; return false }
+    const pos = clamp(-r.top / h, 0, s.n); if (r.top < H * .45 && r.bottom > H * .55) { const i = s.i < 0 || Math.abs(pos - s.i) > .55 ? Math.round(pos) : s.i; if (i !== s.i) turn(s, i) }
+    words(s, pos, h); if (s.i >= 0) advance(s, dt);
+    const live = s.o.live && !still.matches && s.mode !== 'stop'; if (live) s.t += dt;
+    if (s.p !== s.was || live || s.dirty) { s.was = s.p; s.dirty = false; s.o.frame(s.p, s.t, dt) } panel(s);
+    return live || !!s.cut || s.goal !== null && s.goal !== s.p || s.todo.length > 0 && s.mode !== 'stop';
+  }
+  /* 字幕跟著手指走一小段，畫面本身不動：手指一碰就有反應，才知道正在翻頁 */
+  function words(s, pos, h) {
+    s.pages.forEach((q, j) => {
+      const d = pos - j, k = clamp((Math.abs(d) - .06) / .34), v = +((1 - k * k * (3 - 2 * k)) * (q.late && j === s.i && s.p < q.a ? clamp(((s.p - s.off) / (q.a - s.off) - q.late) / .15 + 1) : 1)).toFixed(3), y = still.matches || !v ? 0 : +(-d * h * .42).toFixed(1); if (v === q.v && y === q.y) return; q.v = v; q.y = y;
+      q.e.style.opacity = v; q.e.style.transform = y ? `translate3d(0,${y}px,0)` : 'none'; q.e.style.visibility = v < .01 ? 'hidden' : 'visible';
+    });
+  }
+
+  /* ---------- 控制列：播放中是一顆小膠囊；播完展開、發亮，換你拖。右邊的箭頭是下一頁 ---------- */
+  function control(s) {
+    const safe = s.pin.querySelector('.safe');
+    safe.insertAdjacentHTML('beforeend', `<i class="veil" aria-hidden="true"></i><p class="leaves" aria-hidden="true">${'<i></i>'.repeat(s.n + 1)}</p><div class="remote" role="group" aria-label="這一頁的動畫"><button type="button" class="remote-go">${GO}</button><label class="remote-bar"><span class="remote-ask" aria-hidden="true"></span><i class="remote-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i><input type="range" min="0" max="1" step=".001" value="0" aria-label="拖曳來控制這一頁的動畫"></label><button type="button" class="remote-next" aria-label="下一頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.4l6 6 6-6"/></svg></button><i class="ring" aria-hidden="true"></i></div>`);
+    s.veil = safe.querySelector('.veil'); s.dots = [...safe.querySelectorAll('.leaves i')]; s.box = safe.querySelector('.remote'); s.go = s.box.querySelector('.remote-go'); s.ask = s.box.querySelector('.remote-ask'); s.bar = s.box.querySelector('input');
+    s.go.addEventListener('click', () => {
+      const q = s.pages[s.i]; if (!q || s.cut) return; if (s.mode === 'play') s.mode = 'stop'; else if (s.mode === 'stop') { s.mode = 'play'; if (!s.todo.length) start(s, { ...film(q), T: Math.max(.8, q.run * (1 - part(s))) }) } else { s.mode = 'play'; dip(s, q.a, film(q)) } wake();
+    });
+    s.box.querySelector('.remote-next').addEventListener('click', () => go(1));
+    const seek = k => { const q = s.pages[s.i]; s.goal = mix(q.a, q.z, clamp(k)); wake() }, hold = () => { if (s.mode !== 'drag') s.after = s.mode === 'play' && part(s) < 1 ? 'play' : ''; s.mode = 'drag'; s.todo = []; s.cut = null; s.veil.style.opacity = 0; s.taught = true };
+    /* 放手：剛才還在播的就接著播，不然停在放手的地方 */
+    const drop = () => { if (s.mode !== 'drag') return; const q = s.pages[s.i], k = (s.goal - q.a) / (q.z - q.a); s.mode = k > .995 ? 'done' : 'stop'; if (s.after && k <= .995) { s.mode = 'play'; start(s, { ...film(q), T: Math.max(.8, q.run * (1 - part(s))) }) } wake() };
+    s.bar.addEventListener('input', () => { hold(); seek(+s.bar.value) }); s.bar.addEventListener('change', drop);
+    /* 直接在畫面上左右拖也可以。上下滑還是翻頁：樣式裡寫了 touch-action:pan-y */
+    let id = null, on = false, x0 = 0, y0 = 0, k0 = 0, slid = 0;
+    s.pin.addEventListener('pointerdown', e => { const q = s.pages[s.i]; if (e.button || !q?.ask || s.cut || s.p < q.a - 1e-6 || e.target.closest('a,button,label')) return; id = e.pointerId; on = false; x0 = e.clientX; y0 = e.clientY });
+    s.pin.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return; const dx = e.clientX - x0;
+      if (!on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; on = true; x0 = e.clientX; k0 = part(s); try { s.pin.setPointerCapture(id) } catch (x) { } hold(); s.el.classList.add('held') }
+      seek(k0 + (e.clientX - x0) / (s.pin.clientWidth * .8));
+    });
+    for (const t of ['pointerup', 'pointercancel']) s.pin.addEventListener(t, e => { if (e.pointerId !== id) return; id = null; if (on) { slid = e.timeStamp; s.el.classList.remove('held'); drop() } });
+    /* 點一下畫面：播放中就停、停著就接著播；播完了就讓控制列再亮一次，告訴人手要放在哪裡 */
+    s.pin.addEventListener('click', e => { if (e.timeStamp - slid < 60 || e.target.closest('a,button,label') || getSelection()?.toString()) return; if (s.mode === 'done') s.box.lastElementChild.getAnimations().forEach(a => { a.cancel(); a.play() }); else s.go.click() });
+  }
+  function panel(s) {
+    const q = s.pages[s.i], m = q ? s.mode : 'play', k = !q ? 0 : +(s.goal === null ? part(s) : (s.goal - q.a) / (q.z - q.a)).toFixed(4), id = m + (q ? s.i : '');
+    if (id !== s.shown) { s.shown = id; s.box.dataset.play = m; s.box.classList.toggle('free', !!q?.ask); s.box.classList.toggle('mini', !!q?.quiet); s.box.classList.toggle('off', !q); s.ask.textContent = q?.ask || ''; s.go.setAttribute('aria-label', SAY[m] || SAY.play); s.bar.disabled = !q?.ask }
+    if (k !== s.k) { s.k = k; s.pin.style.setProperty('--k', k); if (m !== 'drag') s.bar.value = k }
+  }
+
+  /* ---------- 沒有黏住的段落：el 露出 at 這麼多時，花 T 秒把 f 從 0 播到 1，只播一次。減少動態時直接給 1 ---------- */
+  function play(el, T, f, at = .5) {
+    if (!el) return; if (still.matches) return f(1); f(0); const a = { T, f, t: 0 }, io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); acts.add(a); wake() }, { threshold: at }); io.observe(el);
+  }
+
+  /* 一張一張、一天一天往下播：el 露出 at 這麼多時才計時，每 T 秒叫一次 next()，next 傳回 false 就是播到底了。
+     box 是放播放鈕的那一塊，按鈕由這裡加進去；tick(k) 拿到這一格播了幾成；again() 是重播之前要做的事。使用者自己動手時叫 stop() */
+  function reel(el, box, T, { next, tick, again, at = .6, where = 'afterbegin', name = '自動播放' }) {
+    const a = { T, t: 0, see: false, m: '', tick, next }, b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.innerHTML = GO; box.insertAdjacentElement(where, b);
+    const set = m => { if (m === a.m) return; a.m = box.dataset.play = m; b.setAttribute('aria-label', { play: '暫停', stop: '開始', done: '重新' }[m] + name); if (m !== 'play') tick?.(1); else { a.t = 0; wake() } }; a.end = () => set('done');
+    b.addEventListener('click', () => { if (a.m === 'done') again?.(); set(a.m === 'play' ? 'stop' : 'play') });
+    new IntersectionObserver(es => { a.see = es[es.length - 1].isIntersecting; if (a.see) wake() }, { threshold: at }).observe(el); reels.push(a); set(still.matches ? 'stop' : 'play'); return { stop() { if (a.m === 'play') set('stop') } };
+  }
+
+  function tick(now) {
+    raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; if (document.hidden) return; let busy = false;
+    for (const s of list) if (s.near && show(s, dt)) busy = true;
+    for (const a of acts) { a.t += dt; a.f(clamp(a.t / a.T)); if (a.t >= a.T) acts.delete(a); busy = true }
+    for (const a of reels) if (a.m === 'play' && a.see) { a.t += dt; a.tick?.(clamp(a.t / a.T)); if (a.t >= a.T) { a.t = 0; if (a.next() === false) a.end() } busy = true }
+    if (busy) raf = requestAnimationFrame(tick);
+  }
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick) } };
+  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { list.forEach(s => s.dirty = true); wake() }); document.addEventListener('visibilitychange', wake);
+
+  /* ---------- 翻頁 ---------- */
+  /* 每一個停靠點的捲動位置，由上到下 */
+  const parts = () => [...document.querySelectorAll('.home>:is(.scene,.band)')];
+  function stops() {
+    const out = [], H = innerHeight, max = root.scrollHeight - H;
+    for (const e of parts()) { const r = e.getBoundingClientRect(), y = r.top + scrollY, n = e.matches('.scene') ? e.querySelectorAll('.snap').length : 1; for (let i = 0; i < n; i++) out.push(y + i * r.height / n); if (e.matches('.tall')) out.push(y + r.height - H) }
+    return [...new Set(out.map(y => Math.round(Math.min(y, max))))].sort((a, b) => a - b);
+  }
+  let aim = null;
+  function go(d, from) {
+    const y = from ?? aim ?? scrollY, all = stops(), to = d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3); if (to === undefined) return;
+    aim = to; clearTimeout(go.t); go.t = setTimeout(() => aim = null, 700); scrollTo({ top: to, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+  const middle = () => parts().find(x => { const r = x.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2 }), inside = (e, d) => { const r = e?.getBoundingClientRect(); return !!e?.matches('.tall') && (d > 0 ? r.bottom > innerHeight + 6 : r.top < -6) };      /* inside：在比畫面高的段落裡，往那個方向還有東西沒看到 */
+  const paged = () => root.classList.contains('paged') && !document.body.style.overflow;
+  /* 手指：快滑由瀏覽器自己翻頁。滑得慢時瀏覽器會彈回原來那一頁，好像沒反應；放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去 */
+  let from = null, trail = [], at = null;
+  addEventListener('touchstart', e => { trail = []; from = e.touches.length === 1 && paged() ? scrollY : null; at = from === null ? null : middle() }, { passive: true });
+  addEventListener('touchmove', e => { if (from !== null && trail.push([e.timeStamp, e.touches[0].clientY]) > 6) trail.shift() }, { passive: true });
+  addEventListener('touchend', e => {
+    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const d = scrollY - from, s = Math.sign(d), v = (trail[0][1] - trail[trail.length - 1][1]) / Math.max(8, e.timeStamp - trail[0][0]) * s;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
+    if (Math.abs(d) < 32 || v < .1 || at?.matches('.tall') && (inside(at, s) || (s > 0 ? at.getBoundingClientRect().bottom + d > innerHeight + 6 : at.getBoundingClientRect().top + d < -6))) return;
+    if (Math.abs(d) + v * 330 < innerHeight * .56) go(s, from); else { const y = scrollY, back = from; setTimeout(() => { if ((scrollY - y) * s < 0) go(s, back) }, 90) }      /* 夠快的交給瀏覽器；要是它還是往回彈，再接手 */
+  }, { passive: true });
+  /* 滾輪：一次撥動翻一頁。撥一下之後的慣性不算；比畫面高的段落裡照平常捲，捲到頭才翻頁 */
+  let past = 0, sum = 0, busy = 0;
+  addEventListener('wheel', e => {
+    if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const d = Math.sign(e.deltaY), now = e.timeStamp, quiet = now - past > 160; past = now;
+    if (quiet) sum = 0; sum += e.deltaY * (e.deltaMode ? 30 : 1);
+    if (inside(middle(), d)) { busy = now; return }
+    e.preventDefault(); if (now < busy + 650 || Math.abs(sum) < 24) return; busy = now; sum = -1e9 * d; go(d);
+  }, { passive: false });
+  document.addEventListener('click', e => { if (e.target.closest('[data-next]')) go(1); if (e.target.closest('.hl-card,.bento-t')) root.classList.add('knows') });
+  /* <button data-to="idx">：到 id 是 idx 的那一段。隔很遠時不一路捲過去：暗一下，直接換位置 */
+  document.addEventListener('click', e => {
+    const to = document.getElementById(e.target.closest('[data-to]')?.dataset.to), home = to?.closest('.home'); if (!to) return; e.preventDefault(); const y = scrollY + to.getBoundingClientRect().top;
+    if (still.matches) scrollTo(0, y); else if (Math.abs(y - scrollY) < innerHeight * 2) scrollTo({ top: y, behavior: 'smooth' });
+    else home.animate({ opacity: [1, 0] }, { duration: 180, fill: 'forwards' }).onfinish = a => { scrollTo({ top: y, behavior: 'instant' }); a.target.cancel(); home.animate({ opacity: [0, 1] }, 420) };
+  });
+
+  /* ---------- 亮框：看到的時候慢慢亮三下，意思是「這裡可以動手」。動過手就不再亮 ----------
+     el 要有 position。o：on 動哪裡才算（預設 el）、by 哪些事件、at 露出多少才亮、wait 晚幾秒 */
+  function hint(el, o = {}) {
+    if (!el) return; const ring = document.createElement('i'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); if (o.wait) ring.style.setProperty('--wait', o.wait + 's'); el.append(ring);
+    const io = new IntersectionObserver(es => ring.classList.toggle('on', es[es.length - 1].isIntersecting), { threshold: o.at ?? .7 }); io.observe(el);
+    const off = () => { io.disconnect(); ring.remove() }; for (const t of o.by || ['click', 'input']) (o.on || el).addEventListener(t, off, { once: true }); return off;
+  }
+
+  Object.assign(Solunar, { scene, play, reel, hint, go, wake });
+  Solunar.add(() => {
+    document.querySelectorAll('.home>.scene').forEach(e => { const n = e.querySelectorAll('.beat').length; e.style.setProperty('--n', n); e.insertAdjacentHTML('beforeend', Array.from({ length: n }, (_, i) => `<i class="snap" style="--i:${i}"></i>`).join('')) });
+    const bands = [...document.querySelectorAll('.home>.band')], fit = () => bands.forEach(e => e.classList.toggle('tall', e.offsetHeight > innerHeight + 24)), ro = new ResizeObserver(fit); bands.forEach(e => { e.insertAdjacentHTML('beforeend', '<i class="snap end"></i>'); ro.observe(e) }); addEventListener('resize', fit); fit();
+  });
 })();
 /* 開場：日全食，再到第三次接觸，太陽從右邊露出來，光漫成下一段的底色。
    面向南方看：上北、左東、右西。月亮往東（左）走，所以太陽的右緣先出來。
@@ -171,7 +331,7 @@ void main(){
   const RAD = Math.PI / 180, TILT = 20 * RAD, VALE = [[0, .0060], [-7, .0036], [6.5, .0040], [-12.5, .0030], [13.5, .0022], [-19, .0024], [21, .0018]], FAT = [.28, .2, .2, .11, .11, .05, .05], bead = new Array(28).fill(0);
   const STAR = [-1.9, 2.7, .5, 1.7, 2.9, .35, -3.6, .5, .4, 4.3, 1.9, .55, -5, 1.6, .3, 3.1, -1.5, .3, -.9, 3.4, .28, 5.4, .2, .4, -4.4, -1.2, .25];      /* 幾顆淡淡的星：位置、亮度 */
 
-  let g, me, geo = null, night = false, day = null; const cap = Solunar.captions(el), $ = s => el.querySelector(s), copy = $('.copy'), word = $('.hero-word'), sun = $('.hero-sun'), pin = $('.pin'), pic = $('.still');
+  let g, me, geo = null, night = false, day = null; const $ = s => el.querySelector(s), word = $('.hero-word'), sun = $('.hero-sun'), pin = $('.pin'), pic = $('.still');
   const hex = s => { const m = s.length < 5 ? s.replace(/\w/g, '$&$&') : s; return [1, 3, 5].map(i => parseInt(m.slice(i, i + 2), 16) / 255) };
   const tone = () => { night = getComputedStyle(document.documentElement).colorScheme.includes('dark'); if (g) g.set({ BG: hex(Solunar.css('--bg')) }) };
   /* 太陽在哪裡、多大，由樣式表決定（.hero-sun），這裡量一次；視窗改變大小才重量 */
@@ -183,7 +343,7 @@ void main(){
       new ResizeObserver(() => { geo = null; me.redraw() }).observe(pin); g.onload = () => me.redraw(); g.set({ K: STAR }).texture('moon', Solunar.asset('moon.webp'));
     },
     frame(p, t, dt) {
-      cap(p); copy.style.opacity = (1 - ramp(p, .27, .37)).toFixed(3); copy.style.visibility = p > .37 ? 'hidden' : 'visible'; word.style.setProperty('--hero-i', (1 - .78 * ramp(p, .13, .27)).toFixed(3)); word.style.setProperty('--hero-k', (ramp(p, .16, .27) - .8 * ramp(p, .28, .37)).toFixed(3));
+      word.style.setProperty('--hero-i', (1 - .78 * ramp(p, .13, .27)).toFixed(3)); word.style.setProperty('--hero-k', (ramp(p, .16, .27) - .8 * ramp(p, .28, .37)).toFixed(3));
       const bright = !night && p > .56; if (bright !== day) { day = bright; el.classList.toggle('dark', !bright); Solunar.bar(bright ? 'light' : 'dark') }
       if (!g) { pic.style.setProperty('--hero-v', Math.max(.2 * ramp(p, .15, .24), .5 * glare(p) ** .71).toFixed(3)); pic.style.opacity = (1 - ramp(p, night ? .66 : .6, .715)).toFixed(3); return }      /* 沒有 WebGL：漸層的光照同一條曲線散開，最後整張淡掉，露出頁面的底色 */
       if (!geo) measure();
@@ -196,20 +356,20 @@ void main(){
     }
   });
 });
-/* 一段話逐句亮起，最後一句亮起時整段都還在畫面裡；數字從 0 數上來 */
+/* 一段話照唸的速度一句一句亮起來；數字從 0 數上來 */
 Solunar.add(() => {
   const p = document.querySelector('[data-say]'); if (!p) return;
   /* 以 <wbr> 為界切成一小句一小句，各包一個 span */
   const bits = []; let lit = -1;
   const wrap = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3 && c.data.trim()) { const s = document.createElement('span'); s.textContent = c.data; c.replaceWith(s); bits.push(s) } else if (c.nodeType === 1 && c.tagName !== 'WBR') wrap(c) }) }; wrap(p);
-  Solunar.scene(p.closest('section'), { frame() { const r = p.getBoundingClientRect(), H = innerHeight, k = Solunar.clamp((H * .84 - r.top) / (r.height + H * .2)), n = Solunar.still.matches ? bits.length : Math.round(k * (bits.length + 1)); if (n === lit) return; lit = n; bits.forEach((b, i) => b.classList.toggle('on', i < n)) } });
+  Solunar.play(p, bits.length * .42, k => { const n = Math.ceil(k * bits.length); if (n === lit) return; lit = n; bits.forEach((b, i) => b.classList.toggle('on', i < n)); if (k === 1) p.closest('.band').querySelector('.down')?.classList.add('on') }, .35);
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = +el.dataset.count; if (Solunar.still.matches || !to) return;
     const t0 = performance.now(), run = t => { const k = Solunar.clamp((t - t0) / 1400), v = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(to * v); if (k < 1) requestAnimationFrame(run) }; el.textContent = 0; requestAnimationFrame(run)
   }), { threshold: .6 });
   document.querySelectorAll('.home [data-count]').forEach(e => io.observe(e));
 });
-/* 七個重點：左右滑是瀏覽器原生的捲動。這裡只做三件事：圓點、上一張／下一張、看到的卡片動一次 */
+/* 七個重點：左右滑是瀏覽器原生的捲動。這裡只做四件事：圓點、上一張／下一張、看到的卡片動一次、沒有人動手時自己一張一張往下播 */
 Solunar.add(() => {
   const el = document.querySelector('.highlights'), row = el?.querySelector('.hl-row'); if (!row) return;
   const cards = [...row.children], dots = el.querySelector('.hl-dots'), [prev, next] = el.querySelectorAll('.hl-ctl button'), full = cards.map(() => false); let a = 0, b = 0;
@@ -219,8 +379,11 @@ Solunar.add(() => {
   /* 卡片在畫面上露出一半，圖才動，而且只動一次 */
   const once = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('hl-on'); once.unobserve(e.target) } }), { threshold: .5 });
   cards.forEach(c => { io.observe(c); once.observe(c) });
-  const go = i => { const c = cards[Solunar.clamp(i, 0, cards.length - 1)]; row.scrollTo({ left: c.offsetLeft - cards[0].offsetLeft, behavior: Solunar.still.matches ? 'auto' : 'smooth' }) };
-  prev.addEventListener('click', () => { if (a > 0) go(a - 1) }); next.addEventListener('click', () => { if (b < cards.length - 1) go(a + 1) }); paint();
+  let mine = 0; const go = i => { mine = performance.now() + 900; const c = cards[Solunar.clamp(i, 0, cards.length - 1)]; row.scrollTo({ left: c.offsetLeft - cards[0].offsetLeft, behavior: Solunar.still.matches ? 'auto' : 'smooth' }) };
+  const auto = Solunar.reel(row, el.querySelector('.hl-ctl'), 5.5, { name: '播放重點', tick: k => dots.style.setProperty('--hl-p', k.toFixed(3)), next() { if (b >= cards.length - 1) return false; go(a + 1) }, again: () => go(0) });
+  prev.addEventListener('click', () => { auto.stop(); if (a > 0) go(a - 1) }); next.addEventListener('click', () => { auto.stop(); if (b < cards.length - 1) go(a + 1) }); paint();
+  /* 手指、滾輪、鍵盤一動這一排，就停下來讓人自己看；只是往下滑經過的不算 */
+  let hand = false; row.addEventListener('pointerdown', () => hand = true); row.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) auto.stop() }, { passive: true }); row.addEventListener('scroll', () => { if (hand && performance.now() > mine) auto.stop() }, { passive: true }); row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) auto.stop() });
 });
 /* 星空：站在山脊上，看 5 等以內的 1,627 顆真實星星。捲動就是時間：恆星時、緯度、鏡頭朝哪裡、曝光多久，全部由進度 p 算出來。
    天上的方向先寫成（東, 北, 上），再轉成鏡頭的（右, 上, 前）。投影用球極投影，中心永遠放在正前方的地平線上：
@@ -250,17 +413,17 @@ Solunar.add(() => {
      那一年經過四個星座時各停一下（14 日到 27 日），中間很快帶過，最後停在今晚 */
   const DAWN = 285, REST = (d => d < 60 ? d + 360 : d)(mod(EVE - DAWN - 45, 360)), START = EVE - 45 - REST, NEW = 45 + REST;
   const spin = curve([.115, 0], [.255, 45], [.285, 45 + REST * .04], [.52, 45 + REST * .5], [.68, NEW], ...FIG.map((f, i) => FIG[(FIRST + i) % 4].on).flatMap((g, i) => [[.716 + i * .04, NEW + g - 6], [.740 + i * .04, NEW + g + 7]]), [.93, NEW + 360 + MORE]);
-  const wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.53, LAT]);
+  const wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.522, LAT]);
 
   /* 今晚 8 點的日月。月亮在天上又很亮的時候，銀河會被月光蓋過去 */
   const tonight = skyAt(TODAY), GLARE = tonight.moon.alt > 0 ? .8 * (1 - cos(tonight.e * rad)) / 2 : 0;
 
   /* ---------- 進度 p 時的一切 ---------- */
   function state(p) {
-    const h = spin(p), turned = min(45, h), s = { p, turned, th: START + h, len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .535, .635), k: G.k(p), hy: G.y(p) }, off = FIG.map(f => h - NEW - f.on);      /* off：離那個星座的 20 日還差幾度，1 天是 1° */
+    const h = spin(p), turned = min(45, h), s = { p, turned, th: START + h - 11 * (1 - ramp(p, 0, .115)), len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .54, .638), k: G.k(p), hy: G.y(p) }, off = FIG.map(f => h - NEW - f.on);      /* off：離那個星座的 20 日還差幾度，1 天是 1° */
     s.k *= off.reduce((k, d, i) => k + (G.zoom[i] - 1) * (1 - ramp(abs(d), 16, 45)), 1);
     s.lit = off.map(d => ramp(d, -14, -8) * (1 - ramp(d, 7.2, 10.3)));      /* 只在那個月的 6 日到 30 日亮著，名字才會和月份對得上 */
-    s.read = max(fade(p, .275, .30, .515, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
+    s.read = max(fade(p, .275, .30, .524, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
   }
   const fade = (p, a, b, c, d) => ramp(p, a, b) * (1 - ramp(p, c, d));
   const point = (H, dec, lat) => { const a = cos(lat * rad), b = sin(lat * rad), d = sin(dec * rad), e = cos(dec * rad), c = e * cos(H * rad); return [-e * sin(H * rad), a * d - b * c, b * d + a * c] };      /* 時角、赤緯 →（東, 北, 上） */
@@ -380,16 +543,13 @@ void main(){
 
   /* ---------- 版面。字幕全部排在山脊底下的黑色裡，所以先量字幕多高，再決定地平線放哪裡 ---------- */
   const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
-  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出：上面就是方位的字，往上滑會疊在一起 */
-  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
-  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let G, gl, W, H;
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
     const box = (t, x, y) => { const [n, i] = read.children; say(n, t); say(i.children[0], x); say(i.children[1], y); const l = read.offsetLeft, u = read.offsetTop; return [l, u + 10, l + read.offsetWidth, u + read.offsetHeight - 10] };
-    G = { cx: W / 2, hy, bar, wide, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [box('25°', '緯度', '臺北'), box('10\u00a0月', '每晚 9 點', '面向南方')] };
+    G = { cx: W / 2, hy, bar, wide, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.858, hy], [.90, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [box('25°', '緯度', '臺北'), box('10\u00a0月', '每晚 9 點', '面向南方')] };
     /* 四個星座各要推多近：高度約是天空的三分之一，左右不出界，頂端不碰到大數字（寬螢幕的數字在旁邊，就只要讓開導覽列）。天蠍座很低，可以推得最近；獅子座和飛馬座幾乎在頭頂，要拉遠一點 */
     G.zoom = FIG.map(f => {
       const q = [-6, 0, 7].flatMap(d => { const v = lens({ th: f.at + d, lat: LAT, az: 180, k: 1, hy: 0 }); return f.run.flat().map(([r, d]) => v.star(r, d)) }), x = max(...q.map(v => abs(v[0] - G.cx))), up = q.map(v => -v[1]), t = max(...up), m = G.read[1], k = min(sky * .34 / (t - min(...up)), (W / 2 - 16) / x);
@@ -416,7 +576,7 @@ void main(){
   function paint(s, v) {
     const p = s.p, P = v.star(37.95, 89.264);
     /* 北極星 */
-    put(T.pole, P[0] + 11, P[1] + mix(3, -9, ramp(p, .26, .29)), fade(p, .10, .135, .515, .535));
+    put(T.pole, P[0] + 11, P[1] + mix(3, -9, ramp(p, .26, .29)), fade(p, .10, .135, .524, .54));
     /* 轉了幾度：以天北極為圓心，從東邊往上、逆時針畫 */
     const turn = fade(p, .125, .15, .27, .29);
     if (show(L.arc, turn)) {
@@ -426,7 +586,7 @@ void main(){
     }
     const m = v.pole(-48, 22); put(T.turn, m[0], m[1] - 20, turn);
     /* 仰角：從正北方的地平線往上量到北極星，每 10° 一格 */
-    const up = fade(p, .275, .30, .515, .535);
+    const up = fade(p, .275, .30, .524, .54);
     if (show(L.alt, up)) {
       let d = `M${n1(G.cx)} ${s.hy}V${n1(P[1] + 8)}`; for (let i = 10; i < s.lat - 1; i += 10) d += `M${n1(G.cx)} ${n1(v.on([0, cos(i * rad), sin(i * rad)])[1])}h${i % 30 ? 5 : 10}`;
       L.alt.firstElementChild.setAttribute('d', d);
@@ -459,7 +619,7 @@ void main(){
       if (gl) { const [h, t] = $('.sky-end').children; h.innerHTML = '今晚 8\u00a0點，<wbr>就是這片星空。'; t.textContent = '站在臺北，面向南方。'; measure() }
       addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }) },
     frame(p, t, dt) {
-      cap(p); const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
+      const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
       if (!gl) { flat.style.transform = move; return }
       /* 一年轉得快，星星拖出一點尾巴；手指一停就收回成點 */
       const d = p > .69 && p < .93 && !Solunar.still.matches && was !== undefined ? min(12, max(0, abs(s.th - was) * 2.5 - .6)) : 0; was = s.th; if (d) { s.len = max(s.len, d); me.redraw() }
@@ -597,14 +757,11 @@ void main(){
     if (p >= DAYS[2][1]) { d = EPS; n = 3; const x = clamp((p - POLAR) / (1 - POLAR)); H = p < NOON ? half(f, d) * slow(clamp((p - DAWN) / (NOON - DAWN)) * 1.07 - 1.07) : 330 * (1 - cos(x * PI / 2)); gold[1] = ramp(p, DAWN, DAWN + .008); tau = key(p, [.85, 60], [.92, 5]) }
     return { p, f, d, H, n, gold, tau, pale: DAYS.map((x, i) => ramp(p, x[1] - .008, x[1] + .02) * (i === 1 ? 1 : 1 - ramp(p, .84, .87))), len: [0, 1, 2].map(i => n === i || (n === 3 && i === 1) ? (f > 66.5 ? 360 : H + half(f, d) + 1) : 360), S: dir(f, d, H),
       mark: DAYS.map(([a, b]) => ramp(p, (a + b) / 2 - .008, (a + b) / 2 + .012) * (1 - ramp(p, .682, .71))),
-      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.905, 72], [1, 69]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.66, 26], [.755, 62], [.838, 62], [.905, 11], [1, 9.5]) };
+      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.905, 72], [1, 69]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.684, 26], [.758, 62], [.838, 62], [.905, 11], [1, 9.5]) };
   }
 
   const pin = el.querySelector('.pin'), hud = el.querySelector('.sun-hud'), beats = [...el.querySelectorAll('.beat')], read = el.querySelector('.sun-high'), where = el.querySelector('.sun-where'), height = [...read.children], place = [...where.children];
   const part = k => hud.querySelector(`[data-g=${k}]`), ang = part('angle'), names = [...part('names').children], terms = [...part('terms').children];
-  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出，小螢幕上才不會碰到「東」 */
-  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
-  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let W = 0, H = 0, BAR = 48, wide = false, big = 1, top = 0, right = 0, roof = 0, g, B = [1, 1, 1], night = 0;
   function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.4 : 1; top = min(...beats.map(b => b.offsetTop)); right = max(...beats.map(b => b.offsetLeft + b.offsetWidth));
     say(place[1], '北緯 23.5°'); roof = wide && (right - 60 + W - 30) / 2 + 45 * big > where.offsetLeft - 16 ? where.offsetTop + where.offsetHeight + 53 * big - BAR - 10 : 0 }      /* roof：「夏至」就在玻璃罩頂上，右上角的讀數如果也在那裡，玻璃罩要往下讓多少 */
@@ -639,7 +796,7 @@ void main(){
     /* 節氣名與正午仰角：排在玻璃罩外面，對著那條路的最高點。正午那一刻數字放大 */
     show(part('terms'), 1); DAYS.forEach(([a, b, d], i) => {
       const q = v.at(dir(s.f, d, 0).map(x => x * RS)), t = atan2(v.oy - q[1], q[0] - v.ox), r = v.rho + 9 * big, side = clamp((-cos(t) - .06) / .25), [u, w] = terms[i].children;
-      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .663, .688)));
+      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .684, .698)));
       const x = v.ox + r * cos(t), y = v.oy - r * sin(t); u.style.textAnchor = w.style.textAnchor = side > .5 ? 'end' : 'middle'; set(w, { x, y: y - 8 * big }); set(u, { x, y: y - 27 * big }); w.style.opacity = s.mark[i] > 0 || s.p > b ? 1 : 0;
     });
     /* 兩個讀數：太陽多高，和人在哪裡。太陽在走的時候，數字是「太陽仰角」，灰色、整數；快到正午就換成黑色的「正午仰角」，寫那一天真正的數字（65、88.5、41.5、90），兩種不會混在一起 */
@@ -663,7 +820,7 @@ void main(){
   const me = Solunar.scene(el, {
     start() { colors(); hud.removeAttribute('viewBox'); document.fonts.ready.then(() => { W = 0; me.redraw() }); g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (g) g.onload = () => me.redraw() },
     frame(p, t, dt) {
-      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
+      if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
       const s = sky(p), v = view(s); paint(s, v); if (!g) return plain(s, v);
       const k = key(p, [0, -40], [.12, 60], [.5, 70], [1, 60]) * rad, f = s.f * rad;
       g.set({ V: [v.ox / H, 1 - v.oy / H, v.u * D / H, D], C: v.C, X: v.X, Y: v.Y, Z: v.Z, S: s.S, A: [0, cos(f), sin(f)], Q: [0, -sin(f), cos(f)], K: [cos(k) * .8, -sin(k) * .8, .6], B, night, css: H, day: ramp(s.S[2], -.03, .10), tau: s.tau, len: s.len.map(x => x * rad),
@@ -824,7 +981,7 @@ void main(){
   const geo = (a, b, t) => exp(mix(log(a), log(b), t));       /* 放大縮小要用比例來平分，快慢才均勻 */
   const disc = o => o.f / sqrt((o.f / o.u) ** 2 - 1);         /* 地球在畫面上的半徑。鏡頭有透視，看到的輪廓比 u 大一點點 */
 
-  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), cap = Solunar.captions(el), note = el.querySelector('.moon-note'), tag = {}, set = {};
+  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), note = el.querySelector('.moon-note'), tag = {}, set = {};
   el.querySelectorAll('.moon-map [data-k]').forEach(e => tag[e.dataset.k] = e); el.querySelectorAll('.moon-map [data-g]').forEach(e => set[e.dataset.g] = e);
   let W = 0, H = 0, BAR = 48, wide = false, tops = [], left = 0, right = 0, S;
   /* 一段字幕真正寫到哪裡（方塊比字寬，不能用方塊的寬） */
@@ -863,6 +1020,7 @@ void main(){
   /* 從 a 飛到 b。z：縮放走到哪，q：其他的走到哪。limb：讓地球的上緣（不是球心）走直線，落到地平線時才接得起來 */
   const fly = (a, b, z, q = z, limb) => { const o = {}; for (const k in a) o[k] = k === 'f' || k === 'u' ? geo(a[k], b[k], z) : mix(a[k], b[k], q); if (limb) o.y = mix(a.y - disc(a), b.y - disc(b), q) + disc(o); return o };
   function flight(p) {
+    if (p < .10) { const k = 1.3 ** (1 - ramp(p, 0, .10)), o = { ...S.face }; o.f *= k; o.u *= k; o.y += S.face.u * .30 * (1 - k); o.x += S.face.u * .05 * (1 - k); return o }      /* 開場從南邊的環形山慢慢往後退，看到整個月亮 */
     if (p < .16) { const o = fly(S.face, S.orbit, ramp(p, .105, .16), ramp(p, .115, .16)); o.e = mix(0, S.orbit.e, ramp(p, .105, .158)); return o }
     if (p < .55) return fly(S.orbit, S.land, ramp(p, .46, .508), ramp(p, .46, .503), true);
     if (p < .69) return fly(S.land, S.sun, ramp(p, .61, .65), ramp(p, .61, .65), true);
@@ -924,25 +1082,18 @@ void main(){
       g.texture('dust', dust(), { wrap: true }); g.texture('earth', Solunar.asset('earth.webp'), { mip: true, wrap: true });
       prepare().then(async ([c, r]) => { g.texture('moon', c, { mip: true }); const m = await r; born = performance.now(); g.texture('relief', m, { mip: true }) });
     },
-    frame(p) { cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
+    frame(p) { if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
   });
   /* 起伏要算零點幾秒，比場景早兩個畫面開始算，捲到時月面才不會還是平的。從電腦直接打開時讀不到圖片的內容，也不會有 WebGL，就不算 */
   if (me && self.WebGLRenderingContext && self.origin !== 'null' && location.protocol !== 'file:') { const early = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { early.disconnect(); prepare() } }, { rootMargin: '200% 0px' }); early.observe(el) }
 });
-/* 再往外看：四張圖跟著捲動走。陽光在路上、太陽風繞過地球、金星離開太陽最遠到 47°、金星碰到月亮的暗緣。
-   每一格有自己的進度：上緣從畫面下緣進來是 0，下緣從畫面上緣離開是 1；正在畫面中間是 0.5 */
+/* 再往外看：四張圖，看到哪一格，哪一格就自己播一次。陽光在路上、太陽風繞過地球、金星離開太陽最遠到 47°、金星碰到月亮的暗緣 */
 Solunar.add(() => {
-  const el = document.querySelector('.bento'); if (!el || Solunar.still.matches) return;
-  const { clamp, ramp } = Solunar, venus = el.querySelector('.bento-vg'), [cx, cy, ex, ey] = venus.dataset.c.split(' ').map(Number);
+  const el = document.querySelector('.bento'); if (!el) return;
+  const { ramp, play } = Solunar, venus = el.querySelector('.bento-vg'), [cx, cy, ex, ey] = venus.dataset.c.split(' ').map(Number);
   const orbit = v => { const t = .22 + .78 * v; venus.setAttribute('transform', `translate(${(2 * t * (1 - t) * cx + t * t * ex).toFixed(2)} ${(2 * t * (1 - t) * cy + t * t * ey).toFixed(2)})`); return t };      /* 沿著黃道那條二次曲線 */
-  const L = [['.bento-sec', q => clamp((q - .26) / .5)],      /* 光走得一樣快，所以是等速 */
-    ['.bento-mag', q => q], ['.bento-ven', q => orbit(ramp(q, .14, .48))], ['.bento-occ', q => ramp(q, .16, .52)]].map(([s, f]) => ({ e: el.querySelector(s), f, y: 0, h: 1, q: '' }));
-  let H = 1, h = 1;
-  const fit = () => { H = innerHeight; h = el.offsetHeight; for (const o of L) { o.y = 0; o.h = o.e.offsetHeight; for (let n = o.e; n && n !== el; n = n.offsetParent) o.y += n.offsetTop } me.redraw() };
-  const me = Solunar.scene(el, {
-    start() { new ResizeObserver(fit).observe(el); addEventListener('resize', fit) },
-    frame(p) { const top = H - p * (H + h); for (const o of L) { const q = o.f(clamp((H - top - o.y) / (H + o.h))).toFixed(4); if (q !== o.q) o.e.style.setProperty('--bento-q', o.q = q) } }
-  });
+  for (const [s, T, f] of [['.bento-sec', 6, q => q],      /* 光走得一樣快，所以是等速 */
+    ['.bento-mag', 7, q => q], ['.bento-ven', 4.5, q => orbit(ramp(q, 0, 1))], ['.bento-occ', 5, q => ramp(q, 0, 1)]]) { const e = el.querySelector(s); play(e, T, q => e.style.setProperty('--bento-q', f(q).toFixed(4)), .6) }
 });
 /* 宇宙：一點星光拆成光譜，暗線往紅端移，四個光譜收回成四個星系，鏡頭進到星系之間，看它們彼此遠離；
    時間倒轉，全部擠在一起變成光；第一道光冷卻，剩下整片天空的微波背景輻射。
@@ -955,14 +1106,12 @@ Solunar.add(() => {
 Solunar.add(() => {
   const el = document.querySelector('.cosmos'); if (!el) return;
   const { ramp, mix, clamp } = Solunar, $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
-  const pin = $('.pin'), safe = $('.safe'), canvas = $('canvas'), art = $('.cosmos-art'), gauge = $('.cosmos-gauge'), beats = $$('.beat'), cap = Solunar.captions(el), F = {}; $$('[data-f]').forEach(e => F[e.dataset.f] = e);
+  const pin = $('.pin'), safe = $('.safe'), canvas = $('canvas'), art = $('.cosmos-art'), gauge = $('.cosmos-gauge'), beats = $$('.beat'), F = {}; $$('[data-f]').forEach(e => F[e.dataset.f] = e);
   const WIDE = matchMedia('(min-aspect-ratio:11/10) and (min-width:40rem)');
 
   const LINES = [410, 434, 486, 656], Z = .03, L0 = 384, L1 = 750;      /* 氫的四條吸收線（奈米）；每 1 倍距離的紅移；光譜畫出的範圍，左短波、右長波 */
   /* 宇宙的大小隨年齡怎麼變（現在是 1）：物質占 31%、暗能量占 69% 的平坦宇宙。t 是億年；when 反過來，由大小算年齡 */
   const SH = Math.sinh(1.187), size = t => (Math.sinh(1.187 * t / 138) / SH) ** (2 / 3), when = a => 138 / 1.187 * Math.asinh(a ** 1.5 * SH);
-  /* 最後一段（倒轉、第一道光、冷卻）多給四分之一的捲動距離，前面照原本的節奏。字幕的 data-at 和下面所有的時間點都用換算後的進度 */
-  const pace = p => p < .6512 ? p / .9302 : .7 + (p - .6512) * .86;
 
   /* ---------- 底層：光譜、光、背景輻射 ---------- */
   const FRAG = `
@@ -1155,8 +1304,8 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.7e6 : 1.1e6 }); if (!g) return;
       field = galaxies(); canvas.addEventListener('webglcontextrestored', () => { field = galaxies(); me.redraw() });
     },
-    frame(p0, t, dt) {
-      if (!W) measure(); const p = pace(p0); cap(p); if (!g) return;
+    frame(p, t, dt) {
+      if (!W) measure(); if (!g) return;
       const open = ramp(p, .010, .062), tall = ramp(p, .050, .094), move = ramp(p, .128, .19), shift = ramp(p, .212, .272), fold = ramp(p, .326, .368), fly = ramp(p, .335, .42), glide = ramp(p, .512, .60);
       /* 倒轉：起步之後，每一段距離都等速縮小，所有的星系同時回到一點。past 是拖光另一頭的大小：往前時是以前，倒轉時是 16 億年後 */
       const back = p > .69, u = clamp((p - .702) / .100), a = back ? 1 - (u < .3 ? u * u / .6 : u - .15) / .85 : mix(.60, 1, ramp(p, .31, .69)), age = back ? when(a) : 138;
@@ -1245,7 +1394,7 @@ Solunar.add(() => {
     for (const o of items) { const a = o.k === right, p = o === x; o.li.classList.toggle('a', a); o.li.classList.toggle('p', p); o.tag.textContent = a ? '正確答案' : p ? '你選的' : ''; o.b.setAttribute('aria-disabled', 'true'); if (p) o.b.setAttribute('aria-pressed', 'true') }
     say.textContent = x.k === right ? '答對了。' : `答錯了，正確答案是 ${right}。`; tip.hidden = true; next.hidden = false;
   }
-  items.forEach(o => o.b.addEventListener('click', () => pick(o)));
+  items.forEach((o, i) => { o.b.addEventListener('click', () => pick(o)); Solunar.hint(o.li, { on: el.querySelector('.try-g>ol'), wait: .5 + i * .14 }) });
   next.querySelector('button').addEventListener('click', () => {
     el.classList.remove('done'); for (const o of items) { o.li.classList.remove('a', 'p'); o.tag.textContent = ''; o.b.removeAttribute('aria-disabled'); o.b.removeAttribute('aria-pressed') }
     say.textContent = ask; tip.hidden = false; next.hidden = true; items[0].b.focus({ preventScroll: true }); const y = items[0].li.getBoundingClientRect().top; if (y < 80) scrollTo({ top: scrollY + y - 120, behavior: Solunar.still.matches ? 'auto' : 'smooth' });
@@ -1297,7 +1446,7 @@ const COVER = (() => {
   }
 
   /* ---------- 月曆：從今天排到學測最後一天；考完或離考試還很久，就排一個月 ---------- */
-  let drawn = -1;
+  let drawn = -1, reel;
   function calendar() {
     const d0 = dayNow(), box = $('.moons'); if (!box || drawn === d0) return; drawn = d0;
     const left = EXAM - d0, soon = left >= 0 && left <= 60, full = soon && [15, 16].includes(lunar(EXAM)), last = soon ? EXAM + 2 : d0 + 30;
@@ -1307,9 +1456,13 @@ const COVER = (() => {
       const c = date(d), e = phaseAt(d);
       h += `<button type="button" data-d="${d}" class="${d === d0 ? 'td' : ''}${exam(d) ? ' xm' : ''}" aria-pressed="false" aria-label="${c.m} 月 ${c.d} 日，${phaseName(e)}${d === d0 ? '，今天' : ''}${exam(d) ? '，學測' : ''}"><i class="ph" style="--k:${frame(e)}"></i><b>${d === d0 || c.d === 1 ? c.m + '/' : ''}${c.d}</b></button>`;
     }
-    box.innerHTML = h; day(d0);
+    box.innerHTML = h; day(d0); if (!reel) {
+      /* 沒有人動手時，從今天一天一天走到最後一天；點了哪一天就停在那一天 */
+      const t = $('.day-t'), on = () => +$('.moons [aria-pressed=true]').dataset.d, end = () => +$('.moons button:last-of-type').dataset.d;
+      reel = Solunar.reel(box, $('.day'), .85, { name: '播放月亮', at: .5, next() { t.setAttribute('aria-live', 'off'); const d = on() + 1; if (d > end()) return false; day(d) }, again: () => day(dayNow()) }); Solunar.hint(box);
+    }
   }
-  document.addEventListener('click', e => { const b = e.target.closest('.moons button'); if (b) day(+b.dataset.d) });
+  document.addEventListener('click', e => { const b = e.target.closest('.moons button'); if (!b) return; reel?.stop(); $('.day-t').setAttribute('aria-live', 'polite'); day(+b.dataset.d) });
   function home() { Solunar.begin(); Solunar.wake(); calendar() }
 
   /* ---------- 各節開頭：做完這一節的題目，月亮就圓。打開時從新月一格一格亮到現在的進度 ---------- */

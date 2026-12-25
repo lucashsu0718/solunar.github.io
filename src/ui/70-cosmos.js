@@ -9,14 +9,12 @@
 Solunar.add(() => {
   const el = document.querySelector('.cosmos'); if (!el) return;
   const { ramp, mix, clamp } = Solunar, $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
-  const pin = $('.pin'), safe = $('.safe'), canvas = $('canvas'), art = $('.cosmos-art'), gauge = $('.cosmos-gauge'), beats = $$('.beat'), cap = Solunar.captions(el), F = {}; $$('[data-f]').forEach(e => F[e.dataset.f] = e);
+  const pin = $('.pin'), safe = $('.safe'), canvas = $('canvas'), art = $('.cosmos-art'), gauge = $('.cosmos-gauge'), beats = $$('.beat'), F = {}; $$('[data-f]').forEach(e => F[e.dataset.f] = e);
   const WIDE = matchMedia('(min-aspect-ratio:11/10) and (min-width:40rem)');
 
   const LINES = [410, 434, 486, 656], Z = .03, L0 = 384, L1 = 750;      /* 氫的四條吸收線（奈米）；每 1 倍距離的紅移；光譜畫出的範圍，左短波、右長波 */
   /* 宇宙的大小隨年齡怎麼變（現在是 1）：物質占 31%、暗能量占 69% 的平坦宇宙。t 是億年；when 反過來，由大小算年齡 */
   const SH = Math.sinh(1.187), size = t => (Math.sinh(1.187 * t / 138) / SH) ** (2 / 3), when = a => 138 / 1.187 * Math.asinh(a ** 1.5 * SH);
-  /* 最後一段（倒轉、第一道光、冷卻）多給四分之一的捲動距離，前面照原本的節奏。字幕的 data-at 和下面所有的時間點都用換算後的進度 */
-  const pace = p => p < .6512 ? p / .9302 : .7 + (p - .6512) * .86;
 
   /* ---------- 底層：光譜、光、背景輻射 ---------- */
   const FRAG = `
@@ -209,8 +207,8 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.7e6 : 1.1e6 }); if (!g) return;
       field = galaxies(); canvas.addEventListener('webglcontextrestored', () => { field = galaxies(); me.redraw() });
     },
-    frame(p0, t, dt) {
-      if (!W) measure(); const p = pace(p0); cap(p); if (!g) return;
+    frame(p, t, dt) {
+      if (!W) measure(); if (!g) return;
       const open = ramp(p, .010, .062), tall = ramp(p, .050, .094), move = ramp(p, .128, .19), shift = ramp(p, .212, .272), fold = ramp(p, .326, .368), fly = ramp(p, .335, .42), glide = ramp(p, .512, .60);
       /* 倒轉：起步之後，每一段距離都等速縮小，所有的星系同時回到一點。past 是拖光另一頭的大小：往前時是以前，倒轉時是 16 億年後 */
       const back = p > .69, u = clamp((p - .702) / .100), a = back ? 1 - (u < .3 ? u * u / .6 : u - .15) / .85 : mix(.60, 1, ramp(p, .31, .69)), age = back ? when(a) : 138;

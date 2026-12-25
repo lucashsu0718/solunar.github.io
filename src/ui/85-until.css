@@ -1,6 +1,6 @@
 /* 到學測那天的月曆，和最下面的說明、另一章的入口 */
 .until .wrap>header{margin-bottom:clamp(2rem,5vw,3.4rem)}
-.moons{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
+.moons{position:relative;border-radius:var(--r);display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
 .moons .wk{font-size:.78rem;font-weight:600;color:var(--fg3);padding-bottom:.3rem}
 .moons button{display:block;min-width:0;background:none;border:0;border-radius:.9rem;padding:.4rem 0 .32rem;color:var(--fg2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,transform .25s var(--ease)}
 .moons .ph{--s:clamp(2.05rem,9.4vw,2.7rem);display:block;margin:0 auto .3rem}
@@ -12,8 +12,8 @@
 .moons .xm .ph{box-shadow:0 0 0 .16rem var(--bg),0 0 0 .28rem var(--accent)}
 .moons .xm b{color:var(--accent)}
 /* 那一天：中午到隔天中午，月亮（銀）和太陽（金）的高度 */
-.day{margin-top:2.4rem}
-.day-h{font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
+.day{position:relative}.day>.go{position:absolute;right:0;top:-.35rem}
+.day-h{padding-right:3.2rem;font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
 .day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
 .day-c{position:relative;margin:2.4rem 0 1.1rem}
 .day-c svg{width:100%;height:auto;overflow:visible}
@@ -24,6 +24,8 @@
 .until-n{margin-top:clamp(3rem,7vw,5rem)}
 .until-n .lead{max-width:42rem;margin:0}
 .until .cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.7rem 0 0}
+/* 手機：那一天的說明放在月曆上面，點了馬上看得到；曲線在月曆下面 */
+@media (max-width:59.99rem){.until{padding-top:calc(var(--bar-h) + 1.9rem)}.until .wrap>header{margin-bottom:1.6rem}.until-g{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}.js .day.rise{display:contents}.moons{order:1;margin-top:1.3rem}.day>:is(.day-c,.note){order:2}}
 @media (min-width:60rem){
  .until-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(3rem,6vw,6rem);align-items:center}
  .day{margin:0}.moons{gap:.7rem 0}.moons .ph{--s:3.3rem}.moons b{font-size:.9rem}

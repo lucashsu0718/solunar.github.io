@@ -44,7 +44,7 @@ const COVER = (() => {
   }
 
   /* ---------- 月曆：從今天排到學測最後一天；考完或離考試還很久，就排一個月 ---------- */
-  let drawn = -1;
+  let drawn = -1, reel;
   function calendar() {
     const d0 = dayNow(), box = $('.moons'); if (!box || drawn === d0) return; drawn = d0;
     const left = EXAM - d0, soon = left >= 0 && left <= 60, full = soon && [15, 16].includes(lunar(EXAM)), last = soon ? EXAM + 2 : d0 + 30;
@@ -54,9 +54,13 @@ const COVER = (() => {
       const c = date(d), e = phaseAt(d);
       h += `<button type="button" data-d="${d}" class="${d === d0 ? 'td' : ''}${exam(d) ? ' xm' : ''}" aria-pressed="false" aria-label="${c.m} 月 ${c.d} 日，${phaseName(e)}${d === d0 ? '，今天' : ''}${exam(d) ? '，學測' : ''}"><i class="ph" style="--k:${frame(e)}"></i><b>${d === d0 || c.d === 1 ? c.m + '/' : ''}${c.d}</b></button>`;
     }
-    box.innerHTML = h; day(d0);
+    box.innerHTML = h; day(d0); if (!reel) {
+      /* 沒有人動手時，從今天一天一天走到最後一天；點了哪一天就停在那一天 */
+      const t = $('.day-t'), on = () => +$('.moons [aria-pressed=true]').dataset.d, end = () => +$('.moons button:last-of-type').dataset.d;
+      reel = Solunar.reel(box, $('.day'), .85, { name: '播放月亮', at: .5, next() { t.setAttribute('aria-live', 'off'); const d = on() + 1; if (d > end()) return false; day(d) }, again: () => day(dayNow()) }); Solunar.hint(box);
+    }
   }
-  document.addEventListener('click', e => { const b = e.target.closest('.moons button'); if (b) day(+b.dataset.d) });
+  document.addEventListener('click', e => { const b = e.target.closest('.moons button'); if (!b) return; reel?.stop(); $('.day-t').setAttribute('aria-live', 'polite'); day(+b.dataset.d) });
   function home() { Solunar.begin(); Solunar.wake(); calendar() }
 
   /* ---------- 各節開頭：做完這一節的題目，月亮就圓。打開時從新月一格一格亮到現在的進度 ---------- */

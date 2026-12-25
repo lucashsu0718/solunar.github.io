@@ -26,17 +26,17 @@ Solunar.add(() => {
      那一年經過四個星座時各停一下（14 日到 27 日），中間很快帶過，最後停在今晚 */
   const DAWN = 285, REST = (d => d < 60 ? d + 360 : d)(mod(EVE - DAWN - 45, 360)), START = EVE - 45 - REST, NEW = 45 + REST;
   const spin = curve([.115, 0], [.255, 45], [.285, 45 + REST * .04], [.52, 45 + REST * .5], [.68, NEW], ...FIG.map((f, i) => FIG[(FIRST + i) % 4].on).flatMap((g, i) => [[.716 + i * .04, NEW + g - 6], [.740 + i * .04, NEW + g + 7]]), [.93, NEW + 360 + MORE]);
-  const wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.53, LAT]);
+  const wander = curve([.29, LAT], [.375, 90], [.405, 90], [.462, 0], [.485, 0], [.522, LAT]);
 
   /* 今晚 8 點的日月。月亮在天上又很亮的時候，銀河會被月光蓋過去 */
   const tonight = skyAt(TODAY), GLARE = tonight.moon.alt > 0 ? .8 * (1 - cos(tonight.e * rad)) / 2 : 0;
 
   /* ---------- 進度 p 時的一切 ---------- */
   function state(p) {
-    const h = spin(p), turned = min(45, h), s = { p, turned, th: START + h, len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .535, .635), k: G.k(p), hy: G.y(p) }, off = FIG.map(f => h - NEW - f.on);      /* off：離那個星座的 20 日還差幾度，1 天是 1° */
+    const h = spin(p), turned = min(45, h), s = { p, turned, th: START + h - 11 * (1 - ramp(p, 0, .115)), len: turned * (1 - ramp(p, .665, .70)), lat: wander(p), az: 180 * ramp(p, .54, .638), k: G.k(p), hy: G.y(p) }, off = FIG.map(f => h - NEW - f.on);      /* off：離那個星座的 20 日還差幾度，1 天是 1° */
     s.k *= off.reduce((k, d, i) => k + (G.zoom[i] - 1) * (1 - ramp(abs(d), 16, 45)), 1);
     s.lit = off.map(d => ramp(d, -14, -8) * (1 - ramp(d, 7.2, 10.3)));      /* 只在那個月的 6 日到 30 日亮著，名字才會和月份對得上 */
-    s.read = max(fade(p, .275, .30, .515, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
+    s.read = max(fade(p, .275, .30, .524, .54), fade(p, .685, .705, .885, .905)); s.milk = (1 - .8 * ramp(s.len, 2, 30)) * (1 - GLARE * ramp(p, .89, .94)); return s;
   }
   const fade = (p, a, b, c, d) => ramp(p, a, b) * (1 - ramp(p, c, d));
   const point = (H, dec, lat) => { const a = cos(lat * rad), b = sin(lat * rad), d = sin(dec * rad), e = cos(dec * rad), c = e * cos(H * rad); return [-e * sin(H * rad), a * d - b * c, b * d + a * c] };      /* 時角、赤緯 →（東, 北, 上） */
@@ -156,16 +156,13 @@ void main(){
 
   /* ---------- 版面。字幕全部排在山脊底下的黑色裡，所以先量字幕多高，再決定地平線放哪裡 ---------- */
   const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
-  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出：上面就是方位的字，往上滑會疊在一起 */
-  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
-  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let G, gl, W, H;
   function measure() {
     W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
     const box = (t, x, y) => { const [n, i] = read.children; say(n, t); say(i.children[0], x); say(i.children[1], y); const l = read.offsetLeft, u = read.offsetTop; return [l, u + 10, l + read.offsetWidth, u + read.offsetHeight - 10] };
-    G = { cx: W / 2, hy, bar, wide, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.895, hy], [.935, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [box('25°', '緯度', '臺北'), box('10\u00a0月', '每晚 9 點', '面向南方')] };
+    G = { cx: W / 2, hy, bar, wide, big: W >= 960 ? 1.25 : 1, foot: flatly ? 21 : wide ? 36 : 26, y: curve([.858, hy], [.90, low]), k: curve([0, dome(.06)], [.06, dome(.04)], [.24, near], [.28, near], [.36, a], [.49, a], [.55, b], [.89, b], [.95, c], [1, c]), read: [box('25°', '緯度', '臺北'), box('10\u00a0月', '每晚 9 點', '面向南方')] };
     /* 四個星座各要推多近：高度約是天空的三分之一，左右不出界，頂端不碰到大數字（寬螢幕的數字在旁邊，就只要讓開導覽列）。天蠍座很低，可以推得最近；獅子座和飛馬座幾乎在頭頂，要拉遠一點 */
     G.zoom = FIG.map(f => {
       const q = [-6, 0, 7].flatMap(d => { const v = lens({ th: f.at + d, lat: LAT, az: 180, k: 1, hy: 0 }); return f.run.flat().map(([r, d]) => v.star(r, d)) }), x = max(...q.map(v => abs(v[0] - G.cx))), up = q.map(v => -v[1]), t = max(...up), m = G.read[1], k = min(sky * .34 / (t - min(...up)), (W / 2 - 16) / x);
@@ -192,7 +189,7 @@ void main(){
   function paint(s, v) {
     const p = s.p, P = v.star(37.95, 89.264);
     /* 北極星 */
-    put(T.pole, P[0] + 11, P[1] + mix(3, -9, ramp(p, .26, .29)), fade(p, .10, .135, .515, .535));
+    put(T.pole, P[0] + 11, P[1] + mix(3, -9, ramp(p, .26, .29)), fade(p, .10, .135, .524, .54));
     /* 轉了幾度：以天北極為圓心，從東邊往上、逆時針畫 */
     const turn = fade(p, .125, .15, .27, .29);
     if (show(L.arc, turn)) {
@@ -202,7 +199,7 @@ void main(){
     }
     const m = v.pole(-48, 22); put(T.turn, m[0], m[1] - 20, turn);
     /* 仰角：從正北方的地平線往上量到北極星，每 10° 一格 */
-    const up = fade(p, .275, .30, .515, .535);
+    const up = fade(p, .275, .30, .524, .54);
     if (show(L.alt, up)) {
       let d = `M${n1(G.cx)} ${s.hy}V${n1(P[1] + 8)}`; for (let i = 10; i < s.lat - 1; i += 10) d += `M${n1(G.cx)} ${n1(v.on([0, cos(i * rad), sin(i * rad)])[1])}h${i % 30 ? 5 : 10}`;
       L.alt.firstElementChild.setAttribute('d', d);
@@ -235,7 +232,7 @@ void main(){
       if (gl) { const [h, t] = $('.sky-end').children; h.innerHTML = '今晚 8\u00a0點，<wbr>就是這片星空。'; t.textContent = '站在臺北，面向南方。'; measure() }
       addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }) },
     frame(p, t, dt) {
-      cap(p); const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
+      const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
       if (!gl) { flat.style.transform = move; return }
       /* 一年轉得快，星星拖出一點尾巴；手指一停就收回成點 */
       const d = p > .69 && p < .93 && !Solunar.still.matches && was !== undefined ? min(12, max(0, abs(s.th - was) * 2.5 - .6)) : 0; was = s.th; if (d) { s.len = max(s.len, d); me.redraw() }

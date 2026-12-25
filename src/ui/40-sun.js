@@ -128,14 +128,11 @@ void main(){
     if (p >= DAYS[2][1]) { d = EPS; n = 3; const x = clamp((p - POLAR) / (1 - POLAR)); H = p < NOON ? half(f, d) * slow(clamp((p - DAWN) / (NOON - DAWN)) * 1.07 - 1.07) : 330 * (1 - cos(x * PI / 2)); gold[1] = ramp(p, DAWN, DAWN + .008); tau = key(p, [.85, 60], [.92, 5]) }
     return { p, f, d, H, n, gold, tau, pale: DAYS.map((x, i) => ramp(p, x[1] - .008, x[1] + .02) * (i === 1 ? 1 : 1 - ramp(p, .84, .87))), len: [0, 1, 2].map(i => n === i || (n === 3 && i === 1) ? (f > 66.5 ? 360 : H + half(f, d) + 1) : 360), S: dir(f, d, H),
       mark: DAYS.map(([a, b]) => ramp(p, (a + b) / 2 - .008, (a + b) / 2 + .012) * (1 - ramp(p, .682, .71))),
-      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.905, 72], [1, 69]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.66, 26], [.755, 62], [.838, 62], [.905, 11], [1, 9.5]) };
+      az: key(p, [0, 38], [.08, 46], [.155, 68], [.218, 70], [.606, 72], [.905, 72], [1, 69]), e: key(p, [0, 15], [.12, 23], [.218, 26], [.684, 26], [.758, 62], [.838, 62], [.905, 11], [1, 9.5]) };
   }
 
   const pin = el.querySelector('.pin'), hud = el.querySelector('.sun-hud'), beats = [...el.querySelectorAll('.beat')], read = el.querySelector('.sun-high'), where = el.querySelector('.sun-where'), height = [...read.children], place = [...where.children];
   const part = k => hud.querySelector(`[data-g=${k}]`), ang = part('angle'), names = [...part('names').children], terms = [...part('terms').children];
-  /* 字幕和 Solunar.captions 一樣從下面浮上來，但是離開時留在原地淡出，小螢幕上才不會碰到「東」 */
-  const subs = beats.map(e => { const [a, z] = e.dataset.at.split(' ').map(Number); return { e, a, z, w: min(.045, (z - a) * .28) } });
-  const cap = p => subs.forEach(c => { const i = c.a <= 0 ? 1 : ramp(p, c.a, c.a + c.w), v = +(i * (c.z >= 1 ? 1 : 1 - ramp(p, c.z - c.w, c.z))).toFixed(3); if (v === c.on) return; c.on = v; c.e.style.opacity = v; c.e.style.transform = `translate3d(0,${((1 - i) * 34).toFixed(1)}px,0)`; c.e.style.visibility = v < .01 ? 'hidden' : 'visible' });
   let W = 0, H = 0, BAR = 48, wide = false, big = 1, top = 0, right = 0, roof = 0, g, B = [1, 1, 1], night = 0;
   function measure() { W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; big = W >= 960 ? 1.4 : 1; top = min(...beats.map(b => b.offsetTop)); right = max(...beats.map(b => b.offsetLeft + b.offsetWidth));
     say(place[1], '北緯 23.5°'); roof = wide && (right - 60 + W - 30) / 2 + 45 * big > where.offsetLeft - 16 ? where.offsetTop + where.offsetHeight + 53 * big - BAR - 10 : 0 }      /* roof：「夏至」就在玻璃罩頂上，右上角的讀數如果也在那裡，玻璃罩要往下讓多少 */
@@ -170,7 +167,7 @@ void main(){
     /* 節氣名與正午仰角：排在玻璃罩外面，對著那條路的最高點。正午那一刻數字放大 */
     show(part('terms'), 1); DAYS.forEach(([a, b, d], i) => {
       const q = v.at(dir(s.f, d, 0).map(x => x * RS)), t = atan2(v.oy - q[1], q[0] - v.ox), r = v.rho + 9 * big, side = clamp((-cos(t) - .06) / .25), [u, w] = terms[i].children;
-      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .663, .688)));
+      show(terms[i], ramp(s.p, a + .012, a + .04) * (1 - ramp(s.p, .684, .698)));
       const x = v.ox + r * cos(t), y = v.oy - r * sin(t); u.style.textAnchor = w.style.textAnchor = side > .5 ? 'end' : 'middle'; set(w, { x, y: y - 8 * big }); set(u, { x, y: y - 27 * big }); w.style.opacity = s.mark[i] > 0 || s.p > b ? 1 : 0;
     });
     /* 兩個讀數：太陽多高，和人在哪裡。太陽在走的時候，數字是「太陽仰角」，灰色、整數；快到正午就換成黑色的「正午仰角」，寫那一天真正的數字（65、88.5、41.5、90），兩種不會混在一起 */
@@ -194,7 +191,7 @@ void main(){
   const me = Solunar.scene(el, {
     start() { colors(); hud.removeAttribute('viewBox'); document.fonts.ready.then(() => { W = 0; me.redraw() }); g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (g) g.onload = () => me.redraw() },
     frame(p, t, dt) {
-      cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
+      if (pin.clientWidth !== W || pin.clientHeight !== H) measure();
       const s = sky(p), v = view(s); paint(s, v); if (!g) return plain(s, v);
       const k = key(p, [0, -40], [.12, 60], [.5, 70], [1, 60]) * rad, f = s.f * rad;
       g.set({ V: [v.ox / H, 1 - v.oy / H, v.u * D / H, D], C: v.C, X: v.X, Y: v.Y, Z: v.Z, S: s.S, A: [0, cos(f), sin(f)], Q: [0, -sin(f), cos(f)], K: [cos(k) * .8, -sin(k) * .8, .6], B, night, css: H, day: ramp(s.S[2], -.03, .10), tau: s.tau, len: s.len.map(x => x * rad),

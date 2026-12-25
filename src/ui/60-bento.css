@@ -12,7 +12,12 @@
 .bento-t:hover{text-decoration:none}
 .bento-t:focus-visible{outline:3px solid var(--bento-fo);border-radius:var(--r)}
 .bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .45rem;font-size:.84rem;line-height:1.35;color:var(--fg2)}
-.bento-t small::after{content:"";flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
+/* 右上角的圓圈箭頭：點下去會到那一節。看到的時候往外盪開三下 */
+.bento-t small{padding-right:2.2rem}
+.bento-t::before{content:"";position:absolute;z-index:1;top:.8rem;right:.8rem;width:1.75rem;height:1.75rem;border-radius:50%;background:color-mix(in srgb,currentColor 11%,transparent);transition:background-color .25s}
+.bento-t small::after{content:"";position:absolute;z-index:1;top:1.42rem;right:1.52rem;width:.48rem;height:.48rem;border:solid var(--fg);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
+.bento-sec .bento-t small::after{border-color:currentColor}
+@media (prefers-reduced-motion:no-preference){.js:not(.knows) .bento-g>.in .bento-t::before{animation:ping 1.5s ease-out 1.6s 3}}
 .bento-t h3{font-size:1.9rem;line-height:1.16;letter-spacing:-.02em}
 .bento-t p{margin:.5rem 0 0;font-size:.95rem;line-height:1.5;color:var(--fg2);word-break:keep-all;line-break:strict}
 .bento-n{white-space:nowrap}
@@ -86,7 +91,7 @@
 .bento-gal .bento-t{min-height:22.5rem}
 .bento-gal svg{--k:.303;left:50%;top:15rem}
 .bento-g-a{transform:translateY(38px)}.bento-g-b{transform:translateY(98px)}
-/* 動態。--bento-q 由 60-bento.js 跟著捲動改；沒有 JavaScript 或減少動態時，就是這裡寫的最後樣子 */
+/* 動態。--bento-q 由 60-bento.js 照時間改；沒有 JavaScript 或減少動態時，就是這裡寫的最後樣子 */
 .bento-ov{transform:translateY(calc((1 - var(--bento-q,1))*-32px*var(--k)))}
 .bento-vl{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--bento-q,1))}
 .bento-va{opacity:calc(var(--bento-q,1)*6 - 5)}

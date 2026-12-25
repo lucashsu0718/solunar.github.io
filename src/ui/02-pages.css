@@ -1,0 +1,68 @@
+/* 一頁一頁：停靠點、頁碼點、控制列、亮框。行為在 02-pages.js */
+.paged{scroll-snap-type:y mandatory;scroll-padding:0}
+.scene{height:calc(var(--n,3)*100vh);height:calc(var(--n,3)*100lvh)}      /* 一頁剛好一個畫面高：手指一次最多滑一個畫面，所以再用力也不會跳頁 */
+.snap{position:absolute;left:0;top:calc(var(--i)*100vh);top:calc(var(--i)*100lvh);width:1px;height:1px;pointer-events:none}
+.snap.end{top:auto;bottom:0}
+.paged .snap:not(.end),.paged .band{scroll-snap-align:start;scroll-snap-stop:always}
+.paged .tall>.snap.end{scroll-snap-align:end}
+/* 上下滑留給瀏覽器翻頁，左右拖交給 02-pages.js */
+.js .pin{touch-action:pan-y pinch-zoom}
+.held,.held *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.beat{z-index:2}
+.safe>.veil{position:absolute;inset:0 0 -30vh;z-index:1;background:var(--bg);opacity:0;pointer-events:none}      /* 換過去的時候暗一下 */
+
+/* 頁碼點：這一段有幾頁、現在第幾頁、播到哪裡（--k） */
+.safe>.leaves{position:absolute;z-index:3;right:.32rem;top:50%;translate:0 -50%;display:grid;gap:.5rem;margin:0;pointer-events:none}
+.leaves i{position:relative;width:.25rem;height:.25rem;border-radius:1rem;overflow:hidden;background:color-mix(in srgb,var(--fg) 34%,transparent);transition:height .4s var(--ease)}
+.leaves i.on{height:1.5rem}
+.leaves i.on::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--fg);transform:scaleY(var(--k,0));transform-origin:50% 0}
+
+/* 控制列。播放中是一顆小膠囊；播完像抽屜一樣展開，亮框閃三下 */
+.remote{--remote-h:2.75rem;position:absolute;z-index:4;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));translate:-50%;display:flex;align-items:center;width:min(100% - 2.5rem,21.5rem);max-width:8.4rem;height:var(--remote-h);border-radius:99rem;color:var(--fg);background:color-mix(in srgb,var(--bg3) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px var(--hair);transition:max-width .7s var(--ease),left .7s var(--ease),opacity .4s,visibility 0s}
+.remote.off{opacity:0;visibility:hidden;transition-delay:0s,0s,0s,.4s}
+.remote.remote.remote.mini{left:calc(100% - var(--gut) - var(--remote-h)/2);max-width:var(--remote-h)}.remote.remote.remote.mini>:not(.remote-go){visibility:hidden;opacity:0}
+.remote button{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:var(--remote-h);height:var(--remote-h);padding:0;border:0;border-radius:50%;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.remote button:active svg{transform:scale(.88)}
+.remote svg{width:1.35rem;height:1.35rem;fill:currentColor;transition:transform .2s var(--ease)}
+.remote :is(.remote-next path,.remote-knob path),.go-3{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* 播放、暫停、重播：同一顆鈕換圖案 */
+:is(.go-1,.go-2,.go-3){display:none}
+[data-play=play] .go-2,:is([data-play=stop],[data-play=drag]) .go-1,[data-play=done] .go-3{display:block}
+.go{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .2s,transform .25s var(--ease)}
+.go svg{width:1.3rem;height:1.3rem;fill:currentColor}.go:active{transform:scale(.94)}
+@media (hover:hover){.go:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}}
+.remote-bar{--knob:2.7rem;position:relative;flex:1;min-width:0;height:100%;display:grid;align-items:center;margin-right:1.1rem;transition:margin .5s var(--ease)}
+/* 播放中：一條細線，走到哪亮到哪 */
+.remote-bar::before{content:"";position:absolute;inset:50% 0 auto;height:.2rem;translate:0 -50%;border-radius:99rem;background:linear-gradient(var(--fg),var(--fg)) 0 0/calc(var(--k,0)*100%) 100% no-repeat color-mix(in srgb,var(--fg) 24%,transparent);transition:height .5s var(--ease),background-color .5s}
+.remote-ask{position:relative;overflow:hidden;white-space:nowrap;text-align:center;font:600 .9rem/1.4 var(--sans);opacity:0;transition:opacity .25s}
+.remote-knob{position:absolute;top:50%;left:calc(var(--k,0)*(100% - var(--knob)));display:grid;place-items:center;width:var(--knob);height:2.15rem;translate:0 -50%;border-radius:99rem;background:var(--fg);color:var(--bg);opacity:0;scale:.4;transition:opacity .3s,scale .5s var(--ease)}
+.remote input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;-webkit-appearance:none;appearance:none;background:none;touch-action:pan-y}
+.remote input::-webkit-slider-thumb{-webkit-appearance:none;width:2.7rem;height:2.7rem}
+.remote input::-moz-range-thumb{width:2.7rem;height:2.7rem;border:0}
+.remote input:focus-visible{opacity:1;outline-offset:0;border-radius:99rem}
+.remote-next{opacity:0;visibility:hidden}
+/* 播完或停下來：變寬，細線變成軌道，露出提示和把手 */
+.remote:is([data-play=done],[data-play=stop],[data-play=drag]){max-width:5.5rem}
+.remote.free:is([data-play=done],[data-play=stop],[data-play=drag]){max-width:100%}
+.remote:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-bar{margin-right:0}
+.remote:is([data-play=done],[data-play=stop],[data-play=drag]):not(.free) .remote-bar{visibility:hidden}
+.remote:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-next{opacity:1;visibility:visible;transition:opacity .4s .2s}
+.remote.free:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-bar::before{height:2.15rem;background-size:0 100%;background-color:color-mix(in srgb,var(--fg) 13%,transparent)}
+.remote.free:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-knob{opacity:1;scale:1}
+.remote.free[data-play=done] .remote-ask{opacity:1;padding-right:var(--knob);transition:opacity .4s .35s}
+.remote[data-play=done] .remote-next svg{animation:remote-next 1.6s var(--ease) 1.2s 3}
+@keyframes remote-next{40%{transform:translateY(.28rem)}}
+
+/* 亮框：這裡可以動手。慢慢亮三下就停（全部不到 5 秒） */
+.ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none!important;opacity:0;box-shadow:inset 0 0 0 2px var(--accent),0 0 1.7rem -.1rem var(--accent)}
+.ring.on,.remote.free[data-play=done]>.ring{animation:ring 1.5s ease-in-out var(--wait,.5s) 3}
+@keyframes ring{50%{opacity:1}}
+/* 圓圈箭頭往外盪開三下：這裡可以點。點過一次就懂了，不再出現（html 上的 .knows） */
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 62%,transparent)}60%,100%{box-shadow:0 0 0 .85rem transparent}}
+/* 往下一頁：一個箭頭，跳三下 */
+.down{position:absolute;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));translate:-50%;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .6s}
+.down svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.js .down:not(.on){opacity:0}
+.down.on svg{animation:remote-next 1.6s var(--ease) .4s 3}
+@media (prefers-reduced-motion:reduce){.ring.on,.remote.free[data-play=done]>.ring{animation:none;opacity:.55}.remote[data-play=done] .remote-next svg,.down svg{animation:none!important}.remote,.remote *{transition:none!important}}
+.nojs :is(.snap,.remote,.down){display:none}
+@media print{.remote,.leaves,.ring,.go,.down{display:none!important}}
