@@ -3,6 +3,6 @@ Solunar.add(() => {
   const el = document.querySelector('.bento'); if (!el) return;
   const { ramp, play } = Solunar, venus = el.querySelector('.bento-vg'), [cx, cy, ex, ey] = venus.dataset.c.split(' ').map(Number);
   const orbit = v => { const t = .22 + .78 * v; venus.setAttribute('transform', `translate(${(2 * t * (1 - t) * cx + t * t * ex).toFixed(2)} ${(2 * t * (1 - t) * cy + t * t * ey).toFixed(2)})`); return t };      /* 沿著黃道那條二次曲線 */
-  for (const [s, T, f] of [['.bento-sec', 6, q => q],      /* 光走得一樣快，所以是等速 */
-    ['.bento-mag', 7, q => q], ['.bento-ven', 4.5, q => orbit(ramp(q, 0, 1))], ['.bento-occ', 5, q => ramp(q, 0, 1)]]) { const e = el.querySelector(s); play(e, T, q => e.style.setProperty('--bento-q', f(q).toFixed(4)), .6) }
+  for (const [s, T, f] of [['.bento-sec', 5, q => q],      /* 光走得一樣快，所以是等速 */
+    ['.bento-mag', 5, q => q], ['.bento-ven', 4.5, q => orbit(ramp(q, 0, 1))], ['.bento-occ', 5, q => ramp(q, 0, 1)]]) { const e = el.querySelector(s); play(e, T, q => e.style.setProperty('--bento-q', f(q).toFixed(4)), .5) }
 });

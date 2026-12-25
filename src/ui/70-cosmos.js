@@ -211,7 +211,7 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
       if (!W) measure(); if (!g) return;
       const open = ramp(p, .010, .062), tall = ramp(p, .050, .094), move = ramp(p, .128, .19), shift = ramp(p, .212, .272), fold = ramp(p, .326, .368), fly = ramp(p, .335, .42), glide = ramp(p, .512, .60);
       /* 倒轉：起步之後，每一段距離都等速縮小，所有的星系同時回到一點。past 是拖光另一頭的大小：往前時是以前，倒轉時是 16 億年後 */
-      const back = p > .69, u = clamp((p - .702) / .100), a = back ? 1 - (u < .3 ? u * u / .6 : u - .15) / .85 : mix(.60, 1, ramp(p, .31, .69)), age = back ? when(a) : 138;
+      const back = p > .69, u = clamp((p - .702) / .091), a = back ? 1 - (u < .3 ? u * u / .6 : u - .15) / .85 : mix(.60, 1, ramp(p, .31, .69)), age = back ? when(a) : 138;
       const run = back ? ramp(p, .705, .735) : ramp(p, .385, .425) * (1 - ramp(p, .655, .685)), past = back ? mix(a, size(age + 16), run) : a * (1 - .28 * run), tail = Math.abs(a - past) * L.U, dir = back ? -1 : 1;
       const quiet = 1 - ramp(p, .786, .800), num = ramp(p, .692, .71) * (1 - ramp(p, .799, .809)), melt = 1 - ramp(p, .792, .806), small = back ? mix(.34, 1, ramp(a, .04, .62)) : 1;
 

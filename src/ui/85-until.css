@@ -1,6 +1,6 @@
 /* 到學測那天的月曆，和最下面的說明、另一章的入口 */
 .until .wrap>header{margin-bottom:clamp(2rem,5vw,3.4rem)}
-.moons{position:relative;border-radius:var(--r);display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
+.moons>.ring{inset:-.45rem -.3rem}.moons{position:relative;border-radius:var(--r);display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
 .moons .wk{font-size:.78rem;font-weight:600;color:var(--fg3);padding-bottom:.3rem}
 .moons button{display:block;min-width:0;background:none;border:0;border-radius:.9rem;padding:.4rem 0 .32rem;color:var(--fg2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,transform .25s var(--ease)}
 .moons .ph{--s:clamp(2.05rem,9.4vw,2.7rem);display:block;margin:0 auto .3rem}
@@ -14,7 +14,7 @@
 /* 那一天：中午到隔天中午，月亮（銀）和太陽（金）的高度 */
 .day{position:relative}.day>.go{position:absolute;right:0;top:-.35rem}
 .day-h{padding-right:3.2rem;font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
-.day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
+.day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:4.8em}.day[data-play=play] .day-e{display:none}      /* 一天一天播的時候只寫星期和農曆，停下來才寫幾點升落 */
 .day-c{position:relative;margin:2.4rem 0 1.1rem}
 .day-c svg{width:100%;height:auto;overflow:visible}
 .day-c path[class]{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}

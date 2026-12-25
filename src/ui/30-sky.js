@@ -158,7 +158,7 @@ void main(){
   const pin = $('.pin'), safe = $('.safe'), land = $('.sky-land'), flat = $('.sky-still'), beats = $$('.beat'), read = $('.sky-read'), T = {}, L = {}; $$('[data-t]').forEach(e => T[e.dataset.t] = e); $$('[data-l]').forEach(e => L[e.dataset.l] = e);
   let G, gl, W, H;
   function measure() {
-    W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(tops[0] - room * .55, ...tops.slice(1).map(y => y - room))), low = min(hy, Math.round(end - room)), sky = hy - bar;
+    W = pin.clientWidth; H = safe.clientHeight; const bar = document.querySelector('.bar')?.offsetHeight || 48, wide = W >= 700, flatly = H < 480, tops = beats.map(b => b.offsetTop), end = tops.pop(), room = flatly ? 42 : wide ? 76 : 60, hy = Math.round(min(...tops) - room), low = min(hy, Math.round(end - room)), sky = hy - bar;
     /* 一個單位多大：前兩幕天北極放在中間偏下；換緯度時，天頂要留在畫面裡；看四季時，頭頂的獅子座和飛馬座也要看得到 */
     const near = min(sky * .95, max(sky * .62, W * .95)), dome = f => (hy - bar - sky * f) / 2, a = dome(.15), b = dome(.20), c = min(b, (low - bar) * .42);
     const box = (t, x, y) => { const [n, i] = read.children; say(n, t); say(i.children[0], x); say(i.children[1], y); const l = read.offsetLeft, u = read.offsetTop; return [l, u + 10, l + read.offsetWidth, u + read.offsetHeight - 10] };
@@ -209,7 +209,7 @@ void main(){
     put(read, 0, 0, s.read);
     if (s.read) { const [b, i] = read.children, [x, y] = i.children; if (p < .6) { say(b, Math.round(s.lat) + '°'); say(x, '緯度'); say(y, s.lat > 87 ? '北極' : s.lat < 3 ? '赤道' : abs(s.lat - LAT) < 2 ? '臺北' : '\u00a0') } else { say(b, month(s.th) + '\u00a0月'); say(x, '每晚 9 點'); say(y, '面向南方') } }
     /* 方位：站在地平線上，離開畫面的就停在邊上 */
-    const way = ramp(p, .125, .155), edge = G.wide ? 40 : 26; [0, 90, 180, 270].forEach((a, i) => { const d = gap(a, s.az), x = G.cx + 2 * s.k * tan(clamp(d, -170, 170) * rad / 2); put(T['nesw'[i]], clamp(x, edge, W - edge), s.hy + G.foot, way * (1 - ramp(abs(d), 110, 150))) });
+    const way = ramp(p, 0, .02), edge = G.wide ? 40 : 26; [0, 90, 180, 270].forEach((a, i) => { const d = gap(a, s.az), x = G.cx + 2 * s.k * tan(clamp(d, -170, 170) * rad / 2); put(T['nesw'[i]], clamp(x, edge, W - edge), s.hy + G.foot, way * (1 - ramp(abs(d), 110, 150))) });
     /* 四季的星座 */
     FIG.forEach((f, i) => {
       const o = s.lit[i], e = L['f' + i]; if (!show(e, o)) return put(T['f' + i], 0, 0, 0);

@@ -1,5 +1,5 @@
 /* 一頁一頁：停靠點、頁碼點、控制列、亮框。行為在 02-pages.js */
-.paged{scroll-snap-type:y mandatory;scroll-padding:0}
+.paged:not(.zoomed){scroll-snap-type:y mandatory;scroll-padding:0}
 .scene{height:calc(var(--n,3)*100vh);height:calc(var(--n,3)*100lvh)}      /* 一頁剛好一個畫面高：手指一次最多滑一個畫面，所以再用力也不會跳頁 */
 .snap{position:absolute;left:0;top:calc(var(--i)*100vh);top:calc(var(--i)*100lvh);width:1px;height:1px;pointer-events:none}
 .snap.end{top:auto;bottom:0}
@@ -8,7 +8,7 @@
 /* 上下滑留給瀏覽器翻頁，左右拖交給 02-pages.js */
 .js .pin{touch-action:pan-y pinch-zoom}
 .held,.held *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
-.beat{z-index:2}
+.beat{z-index:2}.beat.away,.beat.away *{pointer-events:none;-webkit-user-select:none;user-select:none}
 .safe>.veil{position:absolute;inset:0 0 -30vh;z-index:1;background:var(--bg);opacity:0;pointer-events:none}      /* 換過去的時候暗一下 */
 
 /* 頁碼點：這一段有幾頁、現在第幾頁、播到哪裡（--k） */
@@ -40,7 +40,7 @@
 .remote input::-webkit-slider-thumb{-webkit-appearance:none;width:2.7rem;height:2.7rem}
 .remote input::-moz-range-thumb{width:2.7rem;height:2.7rem;border:0}
 .remote input:focus-visible{opacity:1;outline-offset:0;border-radius:99rem}
-.remote-next{opacity:0;visibility:hidden}
+.remote-next{opacity:0;visibility:hidden}.remote-next:focus-visible{opacity:1;visibility:visible}
 /* 播完或停下來：變寬，細線變成軌道，露出提示和把手 */
 .remote:is([data-play=done],[data-play=stop],[data-play=drag]){max-width:5.5rem}
 .remote.free:is([data-play=done],[data-play=stop],[data-play=drag]){max-width:100%}
@@ -50,6 +50,7 @@
 .remote.free:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-bar::before{height:2.15rem;background-size:0 100%;background-color:color-mix(in srgb,var(--fg) 13%,transparent)}
 .remote.free:is([data-play=done],[data-play=stop],[data-play=drag]) .remote-knob{opacity:1;scale:1}
 .remote.free[data-play=done] .remote-ask{opacity:1;padding-right:var(--knob);transition:opacity .4s .35s}
+.remote.two.free .remote-ask{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--knob);padding:0}.remote-ask b{font-weight:inherit;opacity:calc(var(--k)*8 - .4)}.remote-ask b+b{opacity:calc(7.6 - var(--k)*8)}      /* 兩邊各一個詞，把手停在中間 */
 .remote[data-play=done] .remote-next svg{animation:remote-next 1.6s var(--ease) 1.2s 3}
 @keyframes remote-next{40%{transform:translateY(.28rem)}}
 

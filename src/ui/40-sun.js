@@ -138,7 +138,7 @@ void main(){
     say(place[1], '北緯 23.5°'); roof = wide && (right - 60 + W - 30) / 2 + 45 * big > where.offsetLeft - 16 ? where.offsetTop + where.offsetHeight + 53 * big - BAR - 10 : 0 }      /* roof：「夏至」就在玻璃罩頂上，右上角的讀數如果也在那裡，玻璃罩要往下讓多少 */
   function colors() { const m = Solunar.css('--bg').match(/^#(\w\w?)(\w\w?)(\w\w?)$/); B = m ? m.slice(1).map(x => parseInt(x.length < 2 ? x + x : x, 16) / 255) : [1, 1, 1]; night = B[0] < .5 ? 1 : 0 }
 
-  /* 取景：圓盤、玻璃罩和四周的字剛好放進字幕讓出來的地方 */
+  /* 取景：圓盤、玻璃罩和四周的字剛好放進字幕讓出來的地方。電腦上，控制列在正下方，要再讓開它 */
   function view(s) {
     const a = s.az * rad, e = s.e * rad, X = [-cos(a), sin(a), 0], Y = [-sin(e) * sin(a), -sin(e) * cos(a), cos(e)], Z = [-cos(e) * sin(a), -cos(e) * cos(a), -sin(e)], C = Z.map(v => -v * D), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const at1 = P => { const q = P.map((v, i) => v - C[i]), z = dot(q, Z); return [D * dot(q, X) / z, D * dot(q, Y) / z] };
@@ -149,7 +149,7 @@ void main(){
     const tags = [90, 180, 270, 0].map(t => { const q = rim(t), a = rim(t - 2), b = rim(t + 2); let nx = a[1] - b[1], ny = b[0] - a[0]; const l = hypot(nx, ny) * (q[0] * nx + q[1] * ny < 0 ? -1 : 1); nx /= l; ny /= l; const r = 7 * big + hw * (abs(nx) + abs(ny)); return [q[0], ny < 0 ? mix(q[1], rim(t, -TH)[1], -ny) : q[1], nx * r, ny * r] });
     const spot = ([a, b, c, d], u) => { const x = a * u + c, y = b * u + d, l = hypot(x, y), m = hw * (abs(x) + abs(y)) / l + 3 * big, t = (l - rho * u) / m, k = y > 0 && t < 1 ? (rho * u + m * mix(t, 1, ramp(t + 2 * ramp(s.e, 45, 60), -1.15, -.85))) / l : 1; return [x * k, y * k] };
     /* 左右各要留多寬：圓盤離邊 20 像素，和字幕對齊；字離邊至少 13 像素。留白和大小互相影響，算三次就穩定了 */
-    const x = wide ? [right - 60, W - 30] : [0, W], y = wide ? [BAR + 10, H - 20] : [BAR + 96, top - 6], edge = wide ? 0 : 13, mt = max(roof, (52 + (wide ? 36 * ramp(s.e, 30, 60) : 0)) * big), mb = 30 * big, uh = (y[1] - y[0] - mt - mb) / (y1 - y0); let u = uh, pl = 20, pr = 20;
+    const x = wide ? [right - 60, W - 30] : [0, W], y = wide ? [BAR + 10, H - (big > 1 ? 76 : 20)] : [BAR + 96, top - 6], edge = wide ? 0 : 13, mt = max(roof, (52 + (wide ? 36 * ramp(s.e, 30, 60) : 0)) * big), mb = 30 * big, uh = (y[1] - y[0] - mt - mb) / (y1 - y0); let u = uh, pl = 20, pr = 20;
     for (let i = 0; i < 3; i++) { const uw = (x[1] - x[0] - pl - pr) / 2 / x1; u = pow(pow(uw, -14) + pow(uh, -14), -1 / 14); pl = pr = 20; for (const g of tags) { const n = spot(g, u)[0]; pr = max(pr, n + hw + edge - x1 * u); pl = max(pl, hw + edge - n - x1 * u) } }
     const l = x[0] + pl + x1 * u, r = x[1] - pr - x1 * u, ox = l < r ? clamp((x[0] + x[1]) / 2, l, r) : (l + r) / 2, oy = (y[0] + mt + y[1] - mb) / 2 + u * (y1 + y0) / 2;
     return { u, ox, oy, C, X, Y, Z, tags: tags.map(g => { const [x, y] = spot(g, u); return [ox + x, oy - y] }), rho: rho * u, at: P => { const [a, b] = at1(P); return [ox + a * u, oy - b * u] } };

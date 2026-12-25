@@ -2,6 +2,7 @@
 .moon{--bg:#000;background:#000}
 .moon .beat span{white-space:nowrap}
 .moon .beat p{text-wrap:balance}
+@media (min-width:60rem){.moon-late{max-width:none}.moon-late h3{white-space:nowrap}}      /* 一行寫完，才不會往上頂到地平線下面的「東」 */
 .moon-day{font:700 clamp(1.05rem,.95rem + .6vw,1.35rem)/1.3 var(--display);color:var(--accent);margin:0 0 .5em}
 .moon-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font:500 clamp(.8125rem,.76rem + .24vw,1rem)/1 var(--sans);fill:#b9c5d1}
 .moon-map g{opacity:0;visibility:hidden}
@@ -18,4 +19,4 @@
 @media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}
 .nojs .moon .safe>.moon-note{left:var(--gut)}
 .nojs .moon-ring{--rr:15rem;--cx:70%;--cy:24rem;position:absolute;height:auto}}
-@media (min-width:35rem) and (max-height:30rem){.moon .beat :is(h2,h3){font-size:1.95rem}.moon .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}}      /* 手機橫放 */
+@media (min-width:35rem) and (max-height:30rem){.moon .beat :is(h2,h3){font-size:1.95rem}.moon .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}.moon-red h3{max-width:9em}}      /* 手機橫放 */

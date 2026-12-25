@@ -21,10 +21,10 @@
 <link rel="preload" href="assets/solunar-sans.woff2?v=0c9c1d58" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/solunar-tc.woff2?v=5a120a67" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Solunar Sans";src:url(assets/solunar-sans.woff2?v=0c9c1d58) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Solunar TC";src:url(assets/solunar-tc.woff2?v=5a120a67) format("woff2");font-weight:600 900;font-display:swap}</style>
-<link rel="stylesheet" href="assets/solunar.css?v=ac1eb39e">
+<link rel="stylesheet" href="assets/solunar.css?v=4d7a9cbe">
 <script>document.documentElement.className='js';try{const t=JSON.parse(localStorage.getItem('solunar')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script defer src="assets/sims.js?v=4add68d2"></script>
-<script defer src="assets/solunar.js?v=27813e1c"></script>
+<script defer src="assets/solunar.js?v=09dbb7d4"></script>
 <script defer src="assets/app.js?v=2fedc0dd" onerror="document.documentElement.className='nojs'"></script>
 </head>
 <body class="at-home" data-bar="dark">
@@ -92,9 +92,9 @@
 <div class="sky-tags" aria-hidden="true"><b data-t="pole">北極星</b><b data-t="turn"><i>1 小時</i><em class="num">15°</em></b><b data-t="alt" class="sky-alt">仰角 25°</b><b data-t="n" class="d sky-way">北</b><b data-t="e" class="d sky-way">東</b><b data-t="s" class="d sky-way">南</b><b data-t="w" class="d sky-way">西</b><b data-t="f0" class="d sky-name">獵戶座</b><b data-t="f1" class="d sky-name">獅子座</b><b data-t="f2" class="d sky-name">天蠍座</b><b data-t="f3" class="d sky-name">飛馬座</b><b class="sky-moon"><i class="ph"></i></b></div>
 <div class="beat" data-at="0 .098" data-s="0 5"><p class="eyebrow d">從地球看星空</p><h2 id="sky-h">天空沒有動，<wbr>是地球在轉。</h2><p>地球向東轉，星星看起來就往西走。</p></div>
 <div class="beat" data-at=".125 .262" data-s="1.2 5.5" data-ask="左右拖，讓星星轉"><h3>面向北方，<wbr>星星逆時針轉。</h3><p>1 小時轉 15°，<wbr>一天轉完一圈。</p></div>
-<div class="beat" data-at=".30 .523" data-s="1.4 9.5" data-ask="左右拖，換緯度"><h3>北極星多高，<wbr>緯度就是幾度。</h3><p><span>在北極，它在頭頂。</span><span>在赤道，它貼著地平線。</span></p></div>
-<div class="beat" data-at=".54 .665" data-s=".8 5" data-ask="左右拖，轉身看看"><h3>轉身面向南方，<wbr>變成順時針。</h3><p><span>左手邊是東，右手邊是西。</span><span>星星從東邊升起，往西邊落下。</span></p></div>
-<div class="beat" data-at=".712 .856" data-s="1.6 9.5" data-ask="左右拖，換月份"><h3>每天早 4 分鐘升起。<wbr>一個月，早 2 小時。</h3><p>每晚同一時刻看，星空一個月西移 30°，<wbr>四季的星座就不一樣。</p></div>
+<div class="beat" data-at=".30 .523" data-s="1.4 12" data-ask="左右拖，換緯度"><h3>北極星多高，<wbr>緯度就是幾度。</h3><p><span>在北極，它在頭頂。</span><span>在赤道，它貼著地平線。</span></p></div>
+<div class="beat" data-at=".54 .642" data-s=".8 6.5" data-ask="左右拖，轉身看看" data-flip><h3>轉身面向南方，<wbr>變成順時針。</h3><p><span>左手邊是東，右手邊是西。</span><span>星星從東邊升起，往西邊落下。</span></p></div>
+<div class="beat" data-at=".712 .856" data-s="2 15" data-ask="左右拖，換月份"><h3>每天早 4 分鐘升起。<wbr>一個月，早 2 小時。</h3><p>每晚同一時刻看，星空一個月西移 30°，<wbr>四季的星座就不一樣。</p></div>
 <div class="beat sky-end" data-at=".955 1" data-s="3 1" data-late=".42"><h3 data-d="今晚8點，就是這片星空。">今晚天黑，<wbr>先找北極星。</h3><p>面向北方，它的仰角就是你的緯度。</p><ul><li><a class="more" href="#s8" data-go="8"><i>8</i>周日運動與星跡圖</a></li><li><a class="more" href="#s9" data-go="9"><i>9</i>不同緯度的星空</a></li><li><a class="more" href="#s11" data-go="11"><i>11</i>周年運動與黃道星座</a></li></ul></div>
 </div>
 </div>
@@ -113,9 +113,9 @@
 <p class="sun-read sun-high" aria-hidden="true"><span>太陽仰角</span><b class="num">0°</b></p>
 <p class="sun-read sun-where" aria-hidden="true"><span>臺北</span><b class="d num" data-d="北緯">北緯 25°</b></p>
 <div class="beat" data-at="0 .10" data-s="0 4.5"><p class="eyebrow d">太陽每天怎麼走</p><h2 id="sun-h">太陽走的路，<wbr>每天都不一樣。</h2></div>
-<div class="beat" data-at=".134 .303" data-s="1 7" data-ask="左右拖，推著太陽走"><h3>春分、秋分，<wbr>正東升，正西落。</h3><p>白天 12&nbsp;小時。<wbr>在臺北，<wbr>正午仰角 <b>65°</b>。</p></div>
-<div class="beat" data-at=".338 .499" data-s="1.4 7" data-ask="左右拖，推著太陽走"><h3>夏至，<wbr>幾乎走過頭頂。</h3><p>從東偏北升起，<wbr>正午仰角 <b>88.5°</b>，<wbr>白天全年最長。</p></div>
-<div class="beat" data-at=".532 .683" data-s="1.2 6.5" data-ask="左右拖，推著太陽走"><h3>冬至，<wbr>走得最低，<wbr>影子最長。</h3><p>從東偏南升起，<wbr>正午仰角 <b>41.5°</b>，<wbr>白天全年最短。</p></div>
+<div class="beat" data-at=".134 .303" data-s="1 7" data-rest=".218" data-ask="早上｜傍晚"><h3>春分、秋分，<wbr>正東升，正西落。</h3><p>白天 12&nbsp;小時。<wbr>在臺北，<wbr>正午仰角 <b>65°</b>。</p></div>
+<div class="beat" data-at=".338 .499" data-s="1.4 7" data-rest=".418" data-ask="早上｜傍晚"><h3>夏至，<wbr>幾乎走過頭頂。</h3><p>從東偏北升起，<wbr>正午仰角 <b>88.5°</b>，<wbr>白天全年最長。</p></div>
+<div class="beat" data-at=".532 .683" data-s="1.2 6.5" data-rest=".607" data-ask="早上｜傍晚"><h3>冬至，<wbr>走得最低，<wbr>影子最長。</h3><p>從東偏南升起，<wbr>正午仰角 <b>41.5°</b>，<wbr>白天全年最短。</p></div>
 <div class="beat" data-at=".700 .765" data-s="1.4 5" data-ask="左右拖，看影子變短"><h3>夏至正午，<wbr>嘉義的竿子<wbr>沒有影子。</h3><p>嘉義在北回歸線 23.5° 上，<wbr>這一刻陽光從正上方照下來。</p></div>
 <div class="beat" data-at=".880 1 .836" data-s="2.6 8" data-ask="左右拖，讓太陽繞一圈"><h3>過了 66.5°，<wbr>太陽整天不落下。</h3><p>再往北，<wbr>夏至的太陽繞一圈，<wbr>都在地平線上。<wbr>這就是<b>永晝</b>。</p></div>
 </div>
@@ -134,13 +134,13 @@
 <div class="safe">
 <div class="beat" data-at="0 .10" data-s="0 5"><p class="eyebrow d">月相</p><h2 id="moon-h">月亮永遠<wbr>有一半是亮的。</h2><p>會變的，是我們看到多少。</p></div>
 <div class="beat" data-at=".165 .185" data-s="3.2 1.4" data-ask="左右拖，推著月亮走"><p class="moon-day d">初一</p><h3>新月，<wbr>和太陽一起升落。</h3></div>
-<div class="beat" data-at=".185 .265" data-s="0 3.4" data-ask="左右拖，推著月亮走"><p class="moon-day d">初七、初八</p><h3>上弦月，<wbr><span>中午升，半夜落。</span></h3></div>
-<div class="beat" data-at=".265 .345" data-s="0 3.4" data-ask="左右拖，推著月亮走"><p class="moon-day d">十五、十六</p><h3>滿月，<wbr><span>傍晚升，清晨落。</span></h3></div>
+<div class="beat" data-at=".185 .265" data-s="0 3.4" data-ask="左右拖，推著月亮走" data-flip><p class="moon-day d">初七、初八</p><h3>上弦月，<wbr><span>中午升，半夜落。</span></h3></div>
+<div class="beat" data-at=".265 .345" data-s="0 3.4" data-ask="左右拖，推著月亮走" data-flip><p class="moon-day d">十五、十六</p><h3>滿月，<wbr><span>傍晚升，清晨落。</span></h3></div>
 <div class="beat" data-at=".345 .425" data-s="0 3.4" data-ask="左右拖，推著月亮走"><p class="moon-day d">廿二、廿三</p><h3>下弦月，<wbr><span>半夜升，中午落。</span></h3></div>
-<div class="beat" data-at=".514 .570" data-s="3.2 6" data-ask="左右拖，一晚一晚看"><h3>每天晚 50 分鐘。</h3><p>月球自己也往東走，一天大約 13°。</p></div>
+<div class="beat moon-late" data-at=".514 .570" data-s="3.2 6" data-ask="左右拖，一晚一晚看" data-flip><h3>月亮每天<wbr>晚 50 分鐘升起。</h3><p>月球自己也往東走，一天大約 13°。</p></div>
 <div class="beat" data-at=".650 .735 .584" data-s="3 5.5" data-late=".5" data-ask="左右拖，移動影子"><h3>月球擋在中間，<wbr>就是日食。</h3><p>在農曆初一，<span>影子只掃過地表一小塊。</span></p></div>
 <div class="beat" data-at=".775 .832" data-s="1.8 6" data-ask="左右拖，看影子錯過"><h3>不是每個月都有。</h3><p><span>月球的軌道斜了大約 5°，</span><wbr><span>多數時候剛好錯過。</span></p></div>
-<div class="beat" data-at=".885 .988 .845" data-s="3 9" data-late=".45" data-ask="左右拖，走進影子"><h3>走進地球的影子，<wbr>就是月食。</h3><p>在農曆十五前後，<span>整個夜晚那一半的地球都看得到。</span></p></div>
+<div class="beat moon-red" data-at=".885 .988 .845" data-s="3 9" data-late=".45" data-ask="左右拖，走進影子"><h3>走進地球的影子，<wbr>就是月食。</h3><p>在農曆十五前後，<span>整個夜晚那一半的地球都看得到。</span></p></div>
 <p class="moon-note">示意圖，大小、距離和角度都沒有照比例。</p>
 </div>
 </div>
@@ -174,8 +174,8 @@
 <div class="beat cosmos-red" data-at=".205 .292" data-s="3 4.5" data-ask="左右拖，看暗線移動"><h3>愈遠的星系，<wbr>暗線往紅端<wbr>移得愈多。</h3><p>這叫紅移，代表它正在遠離我們。</p></div>
 <div class="beat" data-at=".425 .512" data-s="3.6 5" data-ask="左右拖，讓宇宙膨脹"><h3>愈遠，<wbr>退得愈快。</h3><p>距離 2 倍，速度也是 2 倍。<wbr>這就是哈伯定律。</p></div>
 <div class="beat" data-at=".520 .665" data-s=".6 6.5" data-ask="左右拖，換個星系看"><h3>我們不在中心。</h3><p>變大的是空間。<wbr>站在哪個星系看，都一樣。</p></div>
-<div class="beat" data-at=".700 .790" data-s="1.6 6" data-ask="左右拖，倒轉時間"><h3>倒著播放，<wbr>全部擠在一起。</h3><p>那是 138 億年前，<wbr>宇宙從大霹靂開始膨脹。</p></div>
-<div class="beat" data-at=".835 .974" data-s="2 8.5" data-ask="左右拖，看它冷下來"><h3>38 萬歲，<wbr>放出第一道光。</h3><p>它到今天還從四面八方傳來，<wbr>溫度只剩 3 K。</p></div>
+<div class="beat cosmos-end" data-at=".700 .793" data-s="1.6 6.5" data-ask="左右拖，倒轉時間" data-flip><h3>倒著播放，<wbr>全部擠在一起。</h3><p>那是 138 億年前，<wbr>宇宙從大霹靂開始膨脹。</p></div>
+<div class="beat cosmos-end" data-at=".835 .974" data-s="2 8.5" data-ask="左右拖，看它冷下來"><h3>38 萬歲，<wbr>放出第一道光。</h3><p>它到今天還從四面八方傳來，<wbr>溫度只剩 3 K。</p></div>
 </div>
 </div>
 </section>
