@@ -11,7 +11,7 @@
    還沒播完就滑走、往回滑、一次跳好幾頁：都不快轉，畫面暗一下，直接換過去。 */
 (() => {
   const { clamp, mix, still } = Solunar, root = document.documentElement, nums = s => (s || '').split(' ').filter(Boolean).map(Number);
-  const list = [], acts = new Set(), reels = [], only = new URLSearchParams(location.search).get('only');      /* 開發用：網址加 ?only=sky，只跑 .sky 那一個場景 */
+  const list = [], acts = new Set(), reels = [], query = new URLSearchParams(location.search), only = query.get('only'), fix = only && query.has('at') ? +query.get('at') : null;      /* 開發用：網址加 ?only=sky，只跑 .sky 那一個場景；再加 &at=.25，畫面就停在進度 .25 */
   let raf = 0, last = 0;
 
   /* 播放、暫停、重播是同一顆鈕。外層的 data-play 是 play（正在播）、stop（停著）、drag（正在拖）、done（播完），決定露出哪一個圖案 */
@@ -43,7 +43,7 @@
   function dip(s, to, ...todo) { s.cut = { t: 0, to, todo, done: false }; s.todo = []; s.goal = null; wake() }
 
   function turn(s, i) {
-    const old = s.i, q = s.pages[i], b = s.pages[old], end = s.pages[s.n].z; s.i = i; s.mode = 'play'; s.off = s.p;
+    const old = s.i, q = s.pages[i], b = s.pages[old], end = s.pages[s.n].z; s.i = i; s.mode = 'play'; s.frozen = false; s.off = s.p;
     if (still.matches) { s.p = q.z; s.todo = []; s.goal = null; s.mode = 'done' }
     else if (old < 0) { if (i === s.n && s.p >= end) { s.todo = []; s.mode = 'done' } else { s.p = q.a; start(s, { to: q.a, T: .55 }, film(q)) } }
     else if (i === old + 1 && s.p > mix(b.a, b.z, .94)) { if (s.p < q.off) s.p = q.off; s.off = s.p; start(s, { to: q.a, T: q.fly }, film(q)) }
@@ -52,20 +52,27 @@
   }
 
   /* ---------- 場景 ---------- */
-  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; s.o.start?.() } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; if (s.o.start?.() === false) s.pages.forEach(q => q.ask = '') } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  /* o：start 第一次快看到時叫一次（傳回 false 表示沒有會動的畫面，控制列就不叫人拖）、frame(p, t, dt) 畫一格、live 不播的時候也要一直畫、rest 離開畫面時 */
   function scene(el, o) {
     if (!el || (only && !el.matches('.' + only))) return;
     const pages = [...el.querySelectorAll('.beat')].map(e => { const [a, z, off = 0] = nums(e.dataset.at), [fly = 1.2, run = 4] = nums(e.dataset.s); return { e, a, z, off, fly, run, ask: e.dataset.ask || '', late: 'late' in e.dataset ? +e.dataset.late || 1 : 0, quiet: 'quiet' in e.dataset } });
-    const s = { el, o, pages, n: pages.length - 1, pin: el.querySelector('.pin'), i: -1, p: pages[0].a, off: 0, t: 8, todo: [], at: 0, from: 0, goal: null, cut: null, mode: '', near: false, ready: false, dirty: true, taught: false };
-    control(s); list.push(s); watch.observe(el); return { redraw() { s.dirty = true; wake() }, get p() { return s.p } };
+    const s = { el, o, pages, n: pages.length - 1, pin: el.querySelector('.pin'), i: -1, p: pages[0].a, off: 0, t: 8, todo: [], at: 0, from: 0, goal: null, cut: null, mode: '', near: false, ready: false, dirty: true, taught: false, frozen: false };
+    control(s); list.push(s); watch.observe(el);
+    /* 場景裡自己的按鈕用。to：停下自動播放，走到這一頁的進度 p（now：直接換過去，不走）。page：換到第 i 頁 */
+    return {
+      redraw() { s.dirty = true; wake() }, get p() { return s.p },
+      to(p, now) { Object.assign(s, { mode: 'stop', frozen: false, taught: true, todo: [], cut: null, goal: p }); if (now) s.p = p; s.veil.style.opacity = 0; wake() },
+      page(i) { scrollTo({ top: scrollY + el.getBoundingClientRect().top + i * s.pin.offsetHeight, behavior: Math.abs(i - s.i) === 1 && !still.matches ? 'smooth' : 'instant' }) }
+    };
   }
   /* 一格。傳回 true：還在動，要再畫下一格 */
   function show(s, dt) {
     const H = innerHeight, r = s.el.getBoundingClientRect(), h = s.pin.offsetHeight;
     if (r.bottom <= 0 || r.top >= H) { if (s.i >= 0) Object.assign(s, { i: -1, todo: [], goal: null, cut: null, mode: '', dirty: true }); s.p = r.top >= H ? s.pages[0].a : s.pages[s.n].z; s.veil.style.opacity = 0; return false }
     const pos = clamp(-r.top / h, 0, s.n); if (r.top < H * .45 && r.bottom > H * .55) { const i = s.i < 0 || Math.abs(pos - s.i) > .55 ? Math.round(pos) : s.i; if (i !== s.i) turn(s, i) }
-    words(s, pos, h); if (s.i >= 0) advance(s, dt);
-    const live = s.o.live && !still.matches && s.mode !== 'stop'; if (live) s.t += dt;
+    words(s, pos, h); if (s.i >= 0) advance(s, dt); if (fix !== null) s.p = fix;
+    const live = s.o.live && !still.matches && !s.frozen; if (live) s.t += dt;
     if (s.p !== s.was || live || s.dirty) { s.was = s.p; s.dirty = false; s.o.frame(s.p, s.t, dt) } panel(s);
     return live || !!s.cut || s.goal !== null && s.goal !== s.p || s.todo.length > 0 && s.mode !== 'stop';
   }
@@ -83,10 +90,10 @@
     safe.insertAdjacentHTML('beforeend', `<i class="veil" aria-hidden="true"></i><p class="leaves" aria-hidden="true">${'<i></i>'.repeat(s.n + 1)}</p><div class="remote" role="group" aria-label="這一頁的動畫"><button type="button" class="remote-go">${GO}</button><label class="remote-bar"><span class="remote-ask" aria-hidden="true"></span><i class="remote-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i><input type="range" min="0" max="1" step=".001" value="0" aria-label="拖曳來控制這一頁的動畫"></label><button type="button" class="remote-next" aria-label="下一頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.4l6 6 6-6"/></svg></button><i class="ring" aria-hidden="true"></i></div>`);
     s.veil = safe.querySelector('.veil'); s.dots = [...safe.querySelectorAll('.leaves i')]; s.box = safe.querySelector('.remote'); s.go = s.box.querySelector('.remote-go'); s.ask = s.box.querySelector('.remote-ask'); s.bar = s.box.querySelector('input');
     s.go.addEventListener('click', () => {
-      const q = s.pages[s.i]; if (!q || s.cut) return; if (s.mode === 'play') s.mode = 'stop'; else if (s.mode === 'stop') { s.mode = 'play'; if (!s.todo.length) start(s, { ...film(q), T: Math.max(.8, q.run * (1 - part(s))) }) } else { s.mode = 'play'; dip(s, q.a, film(q)) } wake();
+      const q = s.pages[s.i]; if (!q || s.cut) return; s.frozen = s.mode === 'play'; if (s.frozen) s.mode = 'stop'; else if (s.mode === 'stop') { s.mode = 'play'; if (!s.todo.length) start(s, { ...film(q), T: Math.max(.8, q.run * (1 - part(s))) }) } else { s.mode = 'play'; dip(s, q.a, film(q)) } wake();
     });
     s.box.querySelector('.remote-next').addEventListener('click', () => go(1));
-    const seek = k => { const q = s.pages[s.i]; s.goal = mix(q.a, q.z, clamp(k)); wake() }, hold = () => { if (s.mode !== 'drag') s.after = s.mode === 'play' && part(s) < 1 ? 'play' : ''; s.mode = 'drag'; s.todo = []; s.cut = null; s.veil.style.opacity = 0; s.taught = true };
+    const seek = k => { const q = s.pages[s.i]; s.goal = mix(q.a, q.z, clamp(k)); wake() }, hold = () => { if (s.mode !== 'drag') s.after = s.mode === 'play' && part(s) < 1 ? 'play' : ''; s.mode = 'drag'; s.frozen = false; s.todo = []; s.cut = null; s.veil.style.opacity = 0; s.taught = true };
     /* 放手：剛才還在播的就接著播，不然停在放手的地方 */
     const drop = () => { if (s.mode !== 'drag') return; const q = s.pages[s.i], k = (s.goal - q.a) / (q.z - q.a); s.mode = k > .995 ? 'done' : 'stop'; if (s.after && k <= .995) { s.mode = 'play'; start(s, { ...film(q), T: Math.max(.8, q.run * (1 - part(s))) }) } wake() };
     s.bar.addEventListener('input', () => { hold(); seek(+s.bar.value) }); s.bar.addEventListener('change', drop);
@@ -104,7 +111,7 @@
   }
   function panel(s) {
     const q = s.pages[s.i], m = q ? s.mode : 'play', k = !q ? 0 : +(s.goal === null ? part(s) : (s.goal - q.a) / (q.z - q.a)).toFixed(4), id = m + (q ? s.i : '');
-    if (id !== s.shown) { s.shown = id; s.box.dataset.play = m; s.box.classList.toggle('free', !!q?.ask); s.box.classList.toggle('mini', !!q?.quiet); s.box.classList.toggle('off', !q); s.ask.textContent = q?.ask || ''; s.go.setAttribute('aria-label', SAY[m] || SAY.play); s.bar.disabled = !q?.ask }
+    if (id !== s.shown) { s.shown = id; s.box.dataset.play = m; s.el.dataset.page = q ? s.i : ''; s.el.dataset.done = m === 'done' ? s.i : ''; s.box.classList.toggle('free', !!q?.ask); s.box.classList.toggle('mini', !!q?.quiet); s.box.classList.toggle('off', !q); s.ask.textContent = q?.ask || ''; s.go.setAttribute('aria-label', SAY[m] || SAY.play); s.bar.disabled = !q?.ask }
     if (k !== s.k) { s.k = k; s.pin.style.setProperty('--k', k); if (m !== 'drag') s.bar.value = k }
   }
 
@@ -140,30 +147,37 @@
     for (const e of parts()) { const r = e.getBoundingClientRect(), y = r.top + scrollY, n = e.matches('.scene') ? e.querySelectorAll('.snap').length : 1; for (let i = 0; i < n; i++) out.push(y + i * r.height / n); if (e.matches('.tall')) out.push(y + r.height - H) }
     return [...new Set(out.map(y => Math.round(Math.min(y, max))))].sort((a, b) => a - b);
   }
+  const after = (d, y, all = stops()) => d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3);      /* 從 y 往下（d 是負的就往上）的下一個停靠點 */
   let aim = null;
-  function go(d, from) {
-    const y = from ?? aim ?? scrollY, all = stops(), to = d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3); if (to === undefined) return;
-    aim = to; clearTimeout(go.t); go.t = setTimeout(() => aim = null, 700); scrollTo({ top: to, behavior: still.matches ? 'auto' : 'smooth' });
-  }
+  const glideTo = y => { aim = y; clearTimeout(glideTo.t); glideTo.t = setTimeout(() => aim = null, 700); scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' }) };
+  function go(d) { const y = after(d, aim ?? scrollY); if (y !== undefined) glideTo(y) }
+  /* 停掉瀏覽器自己的慣性：整頁有兩格的時間不能捲 */
+  const halt = () => { root.style.overflow = 'hidden'; root.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => root.style.overflow = '')) };
   const middle = () => parts().find(x => { const r = x.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2 }), inside = (e, d) => { const r = e?.getBoundingClientRect(); return !!e?.matches('.tall') && (d > 0 ? r.bottom > innerHeight + 6 : r.top < -6) };      /* inside：在比畫面高的段落裡，往那個方向還有東西沒看到 */
   const paged = () => root.classList.contains('paged') && !document.body.style.overflow;
-  /* 手指：快滑由瀏覽器自己翻頁。滑得慢時瀏覽器會彈回原來那一頁，好像沒反應；放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去 */
-  let from = null, trail = [], at = null;
-  addEventListener('touchstart', e => { trail = []; from = e.touches.length === 1 && paged() ? scrollY : null; at = from === null ? null : middle() }, { passive: true });
+  /* 手指：平常的一滑由瀏覽器自己翻頁，停得最順。兩種情況由這裡接手：
+     太慢　瀏覽器會彈回原來那一頁，好像沒反應。放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去
+     太快　瀏覽器要過大約 0.1 秒才開始找停靠點，很用力滑的時候已經衝過下一頁了，一次就翻兩頁。先停掉慣性，再翻一頁。iPhone 沒有這個問題 */
+  let from = null, trail = [], at = null; const ios = CSS.supports('-webkit-touch-callout', 'none');
+  addEventListener('touchstart', e => { from = e.touches.length === 1 && paged() ? scrollY : null; trail = [[e.timeStamp, e.touches[0].clientY]]; at = from === null ? null : middle() }, { passive: true });
   addEventListener('touchmove', e => { if (from !== null && trail.push([e.timeStamp, e.touches[0].clientY]) > 6) trail.shift() }, { passive: true });
   addEventListener('touchend', e => {
-    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const d = scrollY - from, s = Math.sign(d), v = (trail[0][1] - trail[trail.length - 1][1]) / Math.max(8, e.timeStamp - trail[0][0]) * s;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
-    if (Math.abs(d) < 32 || v < .1 || at?.matches('.tall') && (inside(at, s) || (s > 0 ? at.getBoundingClientRect().bottom + d > innerHeight + 6 : at.getBoundingClientRect().top + d < -6))) return;
-    if (Math.abs(d) + v * 330 < innerHeight * .56) go(s, from); else { const y = scrollY, back = from; setTimeout(() => { if ((scrollY - y) * s < 0) go(s, back) }, 90) }      /* 夠快的交給瀏覽器；要是它還是往回彈，再接手 */
+    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const y = scrollY, d = y - from, s = Math.sign(d), last = trail[trail.length - 1], v = (trail[0][1] - last[1]) / Math.max(8, e.timeStamp - trail[0][0]) * s; if (Math.abs(d) < 32 || v < .1) return;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
+    /* 這一滑該停在哪裡：下一個停靠點。比畫面高的段落還沒看完時照平常捲，最遠只到它的頭或尾 */
+    const all = stops(), r = at?.matches('.tall') && at.getBoundingClientRect(), edge = r && y + (s > 0 ? r.bottom - innerHeight : r.top), inner = r && (edge - from) * s > 80, to = inner ? edge : after(s, r ? edge : all.reduce((a, b) => Math.abs(b - from) < Math.abs(a - from) ? b : a), all); if (to === undefined) return;
+    if (!ios && root.clientWidth === innerWidth && v * 110 > (to - y) * s) { halt(); return glideTo(to) } if (inner) return;
+    if (Math.abs(d) + v * 330 < innerHeight * .56 || e.timeStamp - last[0] > 32) return glideTo(to);      /* 放開之前停了 32 毫秒以上，瀏覽器會當成沒有速度 */
+    setTimeout(() => { if ((scrollY - y) * s < 0) glideTo(to) }, 90);      /* 交給瀏覽器；要是它還是往回彈，再接手 */
   }, { passive: true });
-  /* 滾輪：一次撥動翻一頁。撥一下之後的慣性不算；比畫面高的段落裡照平常捲，捲到頭才翻頁 */
-  let past = 0, sum = 0, busy = 0;
+  /* 滾輪和觸控板：撥一下翻一頁。撥完以後的慣性愈來愈小，不算；又變大，或者滾輪一直穩定地轉，才算下一次。比畫面高的段落裡照平常捲，到頭先停住，再撥一次才翻頁 */
+  let past = 0, was = 0, busy = 0, sum = 0, used = false, goal = null;
+  const roll = () => { if (goal === null) return; const d = goal - scrollY; if (Math.abs(d) < 1) { goal = null; return } scrollTo({ top: scrollY + Math.sign(d) * Math.max(1, Math.abs(d) * .24), behavior: 'instant' }); requestAnimationFrame(roll) };
   addEventListener('wheel', e => {
-    if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const d = Math.sign(e.deltaY), now = e.timeStamp, quiet = now - past > 160; past = now;
-    if (quiet) sum = 0; sum += e.deltaY * (e.deltaMode ? 30 : 1);
-    if (inside(middle(), d)) { busy = now; return }
-    e.preventDefault(); if (now < busy + 650 || Math.abs(sum) < 24) return; busy = now; sum = -1e9 * d; go(d);
+    if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
+    const by = e.deltaY * (e.deltaMode ? 30 : 1), d = Math.sign(by), now = e.timeStamp, size = Math.abs(by), here = middle();
+    if (now - past > 160 || d !== Math.sign(was) || now > busy + 400 && size > Math.abs(was) + 12 || now > busy + 650 && size > 49 && size === Math.abs(was)) { used = false; sum = 0 } past = now; was = by;
+    if (goal === null ? inside(here, d) : here.matches('.tall')) { const r = here.getBoundingClientRect(), to = clamp((goal ?? scrollY) + by, scrollY + r.top, scrollY + r.bottom - innerHeight), idle = goal === null; goal = to; busy = now; used = true; if (idle) roll(); return }
+    sum += by; if (used || Math.abs(sum) < 24) return; used = true; busy = now; go(d);
   }, { passive: false });
   document.addEventListener('click', e => { if (e.target.closest('[data-next]')) go(1); if (e.target.closest('.hl-card,.bento-t')) root.classList.add('knows') });
   /* <button data-to="idx">：到 id 是 idx 的那一段。隔很遠時不一路捲過去：暗一下，直接換位置 */
@@ -174,10 +188,11 @@
   });
 
   /* ---------- 亮框：看到的時候慢慢亮三下，意思是「這裡可以動手」。動過手就不再亮 ----------
-     el 要有 position。o：on 動哪裡才算（預設 el）、by 哪些事件、at 露出多少才亮、wait 晚幾秒 */
+     el 要有 position。o：on 動哪裡才算（預設 el）、by 哪些事件、at 露出多少才亮、wait 晚幾秒、page 場景裡的按鈕用，那一頁播完才亮 */
   function hint(el, o = {}) {
     if (!el) return; const ring = document.createElement('i'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); if (o.wait) ring.style.setProperty('--wait', o.wait + 's'); el.append(ring);
-    const io = new IntersectionObserver(es => ring.classList.toggle('on', es[es.length - 1].isIntersecting), { threshold: o.at ?? .7 }); io.observe(el);
+    const s = el.closest('.scene'), io = o.page === undefined ? new IntersectionObserver(es => ring.classList.toggle('on', es[es.length - 1].isIntersecting), { threshold: o.at ?? .7 }) : new MutationObserver(() => ring.classList.toggle('on', s.dataset.done === '' + o.page));
+    o.page === undefined ? io.observe(el) : io.observe(s, { attributes: true, attributeFilter: ['data-done'] });
     const off = () => { io.disconnect(); ring.remove() }; for (const t of o.by || ['click', 'input']) (o.on || el).addEventListener(t, off, { once: true }); return off;
   }
 

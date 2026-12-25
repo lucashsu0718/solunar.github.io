@@ -85,9 +85,10 @@
 @media (min-width:60rem){
  .highlights{--hl-w:26.25rem;--hl-h:clamp(30rem,100svh - 22rem,42rem);--hl-gap:1.25rem}
  .hl-row>li{scroll-snap-stop:normal}
- .hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
  .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:1.5rem}.hl-dots{margin:0 1rem 0 0}
 }
+@media (min-width:60rem) and (max-height:51.99rem){.highlights{--hl-h:clamp(24.5rem,100svh - 18.8rem,30rem);--hl-w:min(26.25rem,var(--hl-h)*.8)}.highlights h2{font-size:3.6rem}.highlights .hl-txt h3{font-size:1.9rem}}      /* 筆電的螢幕矮：標題和卡片縮小，整段才放得進一個畫面 */
+@media (min-width:60rem) and (min-height:52rem){.hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}}
 /* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
 @media (max-width:374px){.hl-art text{font-size:15.8px}}
 @media (max-width:339px){.hl-art text{font-size:17.6px}}

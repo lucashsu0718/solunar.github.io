@@ -18,3 +18,4 @@
 @media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}
 .nojs .moon .safe>.moon-note{left:var(--gut)}
 .nojs .moon-ring{--rr:15rem;--cx:70%;--cy:24rem;position:absolute;height:auto}}
+@media (min-width:35rem) and (max-height:30rem){.moon .beat :is(h2,h3){font-size:1.95rem}.moon .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}}      /* 手機橫放 */

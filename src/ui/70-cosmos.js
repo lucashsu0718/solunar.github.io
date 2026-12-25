@@ -204,7 +204,7 @@ void main(){vec3 c;if(trail>.5){float e=1.-uv.z*uv.z;e*=e*pow(1.-uv.w,1.3);vec2 
   const me = Solunar.scene(el, {
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() }); const ro = new ResizeObserver(() => { W = 0; me.redraw() }); ro.observe(pin); ro.observe(safe);
-      g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.7e6 : 1.1e6 }); if (!g) return;
+      g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.7e6 : 1.1e6 }); if (!g) return false;
       field = galaxies(); canvas.addEventListener('webglcontextrestored', () => { field = galaxies(); me.redraw() });
     },
     frame(p, t, dt) {

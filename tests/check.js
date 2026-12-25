@@ -112,10 +112,11 @@ const LIB = () => {
 
 /* ==================== 各組檢查 ==================== */
 let browser, site;
-/* 開一頁。預設是手機大小、不啟動首頁的動畫（?only=none）。errs 收集所有錯誤 */
-async function open(hash = '', { url = site.url, q = '?only=none', js = true, ...o } = {}) {
+/* 開一頁。預設是手機大小、不啟動首頁的動畫（?only=none）。gl: false 是畫不出 WebGL 的手機。errs 收集所有錯誤 */
+async function open(hash = '', { url = site.url, q = '?only=none', js = true, gl = true, ...o } = {}) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', javaScriptEnabled: js, ...o }), p = await c.newPage(); p.errs = [];
   p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); p.on('response', r => r.status() >= 400 && p.errs.push(r.status() + ' ' + r.url()));
+  if (!gl) await p.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) } });
   await p.addInitScript(LIB); await p.goto(url + q + hash); if (!js) await p.evaluate(LIB); await p.evaluate(() => document.fonts.ready.then(() => 1)); return p;
 }
 const cur = p => p.evaluate(() => K.cur()), top = p => p.evaluate(() => Math.round(scrollY)), drawer = p => p.evaluate(() => !document.querySelector('#toc').hidden), few = (a, n = 4) => a.slice(0, n).join('；') + (a.length > n ? `；……共 ${a.length} 個` : '');
@@ -285,6 +286,57 @@ const GROUPS = {
       (!r.big || r.n < 3 || r.today !== 1 || r.bad.length || r.nan || /學測/.test(r.big) !== r.exam > 0 ? out : ok).push(`${d.slice(2)} ${r.big}${r.n} 天${r.bad.join()}`);
     }
     t.ok('月曆：不同日期都畫得出來，每一天都點得開', !out.length, few(out)); return { errs: [...errs, ...p.errs] };
+  },
+
+  /* 首頁一頁一頁翻。先看每一頁播完的樣子：減少動態時到了就是播完，四種畫面大小都看；再用真的觸控滑滑看 */
+  async pages(t) {
+    const errs = [], look = async (w, h) => {
+      const p = await open('', { q: '', viewport: { width: w, height: h }, deviceScaleFactor: .5, reducedMotion: 'reduce' }), r = await p.evaluate(async () => {
+        const { $, $$ } = K, bad = [], box = e => e.getBoundingClientRect(), tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2; let n = 0;
+        const shown = e => { for (; e && !e.matches('.scene'); e = e.parentElement) { const s = getComputedStyle(e); if (+s.opacity < .4 || s.visibility === 'hidden' || s.display === 'none') return false } return true };
+        const words = (root, skip) => { const o = [], W = document.createTreeWalker(root, 4); for (let x; x = W.nextNode();) { const e = x.parentElement, s = x.data.trim(); if (!s || e.closest('style,title,desc,.vh,' + skip) || !shown(e)) continue; const R = document.createRange(); R.selectNodeContents(x); for (const r of e.ownerSVGElement ? [box(e)] : R.getClientRects()) if (r.width > 1 && r.bottom > 0 && r.top < innerHeight) o.push([s.slice(0, 10), r]) } return o };
+        for (const S of $$('.home>.scene')) {
+          const pin = $('.pin', S), beats = $$('.beat', S), bar = $('.remote', S), name = S.className.split(' ').find(c => !/^(scene|dark|no-gl)$/.test(c));
+          for (let i = 0; i < beats.length; i++) {
+            const no = x => bad.push(`${name} 第 ${i + 1} 頁：${x}`); n++; scrollTo({ top: scrollY + box(S).top + i * pin.offsetHeight, behavior: 'instant' });
+            for (let k = 0; k < 90 && S.dataset.done !== '' + i; k++) await tick(); await tick(); if (S.dataset.done !== '' + i) { no('沒有播到最後'); continue }
+            const b = box(bar), text = words(beats[i], '.x'), rest = words(pin, '.beat,.remote'), nav = box($('.bar')).bottom, ask = $('.remote-ask', bar), [a] = words(ask, '.x');
+            if (!text.length) no('沒有字幕'); if (beats.some((e, k) => k !== i && shown(e))) no('兩頁的字幕同時出現');
+            text.forEach(([s, r]) => { if (r.top < nav - 1) no(`「${s}」跑到導覽列下面`); if (r.left < 0 || r.right > innerWidth) no(`「${s}」超出畫面`); if (hit(r, b)) no(`控制列蓋到「${s}」`); rest.forEach(([z, q]) => hit(r, q) && no(`「${s}」和「${z}」疊在一起`)) });
+            rest.forEach(([s, r]) => hit(r, b) && no(`控制列蓋到「${s}」`)); if (a && a[1].right > box($('.remote-knob', bar)).left + 1) no(`提示太長「${ask.textContent}」`);
+          }
+        }
+        return { n, bad: K.uniq(bad) };
+      });
+      t.ok(`${w}×${h}：${r.n} 頁都播到最後，字沒有疊在一起，也沒有被控制列蓋住`, r.n > 5 && !r.bad.length, few(r.bad, 8)); errs.push(...p.errs); await p.context().close();
+    };
+
+    /* 用手指。每一個觸控點自己帶時間，和真的手指一樣密。關掉 WebGL 比較快，翻頁和播放是同一套程式 */
+    const hand = async () => {
+      const p = await open('', { q: '', gl: false, hasTouch: true, isMobile: true }), cdp = await p.context().newCDPSession(p);
+      p.swipe = async (dx, dy, ms) => {
+        const x = 195 - dx / 2, y = 420 + dy / 2, n = Math.ceil(ms / 8), t0 = Date.now(), all = [], touch = (type, i) => all.push(cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx * i / n, y: y - dy * i / n }], timestamp: (t0 + i * 8) / 1000 }));
+        touch('touchStart', 0); for (let i = 1; i <= n; i++) { await wait(Math.max(0, t0 + i * 8 - Date.now())); touch('touchMove', i) } touch('touchEnd', n + .5); await Promise.all(all);
+      };
+      p.settle = async () => { for (let y = -1, n = 0, v; n < 3; y = v) { await wait(80); v = await top(p); n = v === y ? n + 1 : 0 } return top(p) }; return p;
+    };
+    const flick = async () => {
+      const p = await hand(), odd = [], stops = await p.evaluate(() => { window.Y = []; addEventListener('scroll', () => Y.push(scrollY)); return K.$$('.home>:is(.scene,.band)').flatMap(e => Array.from({ length: Math.max(1, K.$$('.beat', e).length) }, (_, i) => Math.round(e.getBoundingClientRect().top + scrollY + i * innerHeight))).slice(0, 9) }); await wait(600); let i = 0;
+      for (const [dy, ms] of [[260, 110], [420, 110], [180, 300], [520, 140], [300, 60], [640, 120], [240, 260], [420, 110], [-420, 110], [-240, 260]]) {
+        const s = Math.sign(dy), to = i + s, say = x => odd.push(`滑 ${dy}px／${ms} 毫秒：${x}`); await p.evaluate(() => { Y = [scrollY] }); await p.swipe(0, dy, ms); const y = await p.settle(); i = stops.findIndex(v => Math.abs(v - y) < 4); if (i !== to) { say(`從第 ${to - s + 1} 頁到了 ${i < 0 ? y + ' 像素' : `第 ${i + 1} 頁`}`); if (i < 0) break }
+        const back = await p.evaluate(s => { let m = Y[0] * s, b = 0; for (const y of Y) { m = Math.max(m, y * s); b = Math.max(b, m - y * s) } return Math.round(b) }, s); if (back > 6) say(`中間往回跳了 ${back} 像素`);
+      }
+      t.ok('手指滑一下剛好一頁，中間不會往回跳：輕輕滑、慢慢滑、用力滑、往回滑', !odd.length, few(odd)); errs.push(...p.errs);
+    };
+    /* 到了一頁，動畫自己播；播完控制列才展開。左右拖可以自己控制，放手停在那裡 */
+    const film = async () => {
+      const p = await hand(), look = () => p.evaluate(() => { const S = K.$('.scene.sun'); return { page: +S.dataset.page, play: K.$('.remote', S).dataset.play, k: +getComputedStyle(K.$('.pin', S)).getPropertyValue('--k'), y: Math.round(scrollY) } }), until = async f => { for (const t0 = Date.now(); ; await wait(60)) { const s = await look(); if (f(s) || Date.now() - t0 > 20000) return s } };
+      const tap = async s => p.touchscreen.tap(...await p.evaluate(s => { const r = K.$('.scene.sun ' + s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, s)), say = (n, v, ...x) => t.ok(n, v, JSON.stringify(x));
+      await p.evaluate(() => scrollTo({ top: scrollY + K.$('.scene.sun').getBoundingClientRect().top + innerHeight, behavior: 'instant' })); const a = await until(s => s.page === 1 && s.play === 'play' && s.k > .1), b = await until(s => s.k > .6), c = await until(s => s.play === 'done'); say('到了一頁，手不用動，動畫自己播到最後', a.k > .1 && a.k < b.k && b.k < 1 && c.play === 'done' && a.y === c.y, a, b, c);
+      await wait(3300); await p.swipe(-170, 0, 260); const d = await until(s => s.play === 'stop'); await wait(400); const e = await look(); say('左右拖可以自己控制，放手停在那裡，不會翻頁', d.play === 'stop' && e.k > .2 && e.k < .8 && e.page === 1 && e.y === c.y, d, e);
+      await tap('.remote-go'); const f = await until(s => s.play === 'done'); await tap('.remote-go'); const g = await until(s => s.play === 'play' && s.k > .05 && s.k < .9); await tap('.remote-go'); const h = await until(s => s.play === 'stop'); await wait(300); const i = await look(); await tap('.remote-next'); const j = await until(s => s.page === 2); say('控制列：接著播、重播、暫停、下一頁', f.play === 'done' && g.play === 'play' && h.play === 'stop' && h.k === i.k && j.page === 2, f, g, h, i, j); errs.push(...p.errs);
+    };
+    await Promise.all([look(390, 844).then(() => look(844, 390)).then(() => look(360, 640)).then(() => look(1440, 900)), flick(), film()]); return { errs };
   },
 
   /* 模擬器：每個滑桿拉到兩端和中間，每個按鈕按一次，考考自己每個選項都答一次 */

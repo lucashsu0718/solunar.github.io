@@ -230,7 +230,7 @@ void main(){
     start() { measure(); gl = engine($('canvas')); el.classList.toggle('no-gl', !gl);
       /* 靜態的畫面是北方，最後一句就說北極星；畫得出今晚的星空，才換成今晚 */
       if (gl) { const [h, t] = $('.sky-end').children; h.innerHTML = '今晚 8\u00a0點，<wbr>就是這片星空。'; t.textContent = '站在臺北，面向南方。'; measure() }
-      addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }) },
+      addEventListener('resize', measure); document.fonts?.ready.then(() => { measure(); me.redraw() }); return !!gl },
     frame(p, t, dt) {
       const s = state(p), move = s.hy === G.hy ? '' : `translate3d(0,${n1(s.hy - G.hy)}px,0)`; land.style.transform = move;      /* 最後一段字比較多，鏡頭往下低一點，地平線往上讓 */
       if (!gl) { flat.style.transform = move; return }

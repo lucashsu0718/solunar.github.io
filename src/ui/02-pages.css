@@ -4,7 +4,7 @@
 .snap{position:absolute;left:0;top:calc(var(--i)*100vh);top:calc(var(--i)*100lvh);width:1px;height:1px;pointer-events:none}
 .snap.end{top:auto;bottom:0}
 .paged .snap:not(.end),.paged .band{scroll-snap-align:start;scroll-snap-stop:always}
-.paged .tall>.snap.end{scroll-snap-align:end}
+.paged .tall>.snap.end{scroll-snap-align:end;scroll-snap-stop:always}
 /* 上下滑留給瀏覽器翻頁，左右拖交給 02-pages.js */
 .js .pin{touch-action:pan-y pinch-zoom}
 .held,.held *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
@@ -54,7 +54,7 @@
 @keyframes remote-next{40%{transform:translateY(.28rem)}}
 
 /* 橫著拿的手機：控制列排在字幕下面、靠左，不擋右邊的畫面 */
-@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:16.5rem}}
+@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:18.5rem}}
 
 /* 亮框：這裡可以動手。慢慢亮三下就停（全部不到 5 秒） */
 .ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none!important;opacity:0;box-shadow:inset 0 0 0 2px var(--accent),0 0 1.7rem -.1rem var(--accent)}

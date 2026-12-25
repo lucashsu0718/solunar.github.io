@@ -125,7 +125,7 @@ body:not(.at-home) #barGo{display:none}
 .snap{position:absolute;left:0;top:calc(var(--i)*100vh);top:calc(var(--i)*100lvh);width:1px;height:1px;pointer-events:none}
 .snap.end{top:auto;bottom:0}
 .paged .snap:not(.end),.paged .band{scroll-snap-align:start;scroll-snap-stop:always}
-.paged .tall>.snap.end{scroll-snap-align:end}
+.paged .tall>.snap.end{scroll-snap-align:end;scroll-snap-stop:always}
 /* 上下滑留給瀏覽器翻頁，左右拖交給 02-pages.js */
 .js .pin{touch-action:pan-y pinch-zoom}
 .held,.held *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
@@ -175,7 +175,7 @@ body:not(.at-home) #barGo{display:none}
 @keyframes remote-next{40%{transform:translateY(.28rem)}}
 
 /* 橫著拿的手機：控制列排在字幕下面、靠左，不擋右邊的畫面 */
-@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:16.5rem}}
+@media (min-width:35rem) and (max-height:30rem){.scene:not(.hero) .remote{left:var(--gut);translate:none;bottom:calc(.6rem + env(safe-area-inset-bottom));width:18.5rem}}
 
 /* 亮框：這裡可以動手。慢慢亮三下就停（全部不到 5 秒） */
 .ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none!important;opacity:0;box-shadow:inset 0 0 0 2px var(--accent),0 0 1.7rem -.1rem var(--accent)}
@@ -262,6 +262,7 @@ body:not(.at-home) #barGo{display:none}
 .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stats dt{font-weight:600;font-size:clamp(.9rem,.82rem + .4vw,1.15rem);color:var(--fg2);margin-top:.5rem;max-width:7em;line-height:1.35}
+@media (min-width:60rem){.say{font-size:clamp(2.2rem,min(1.2rem + 3.6vw,6.2vh),3.9rem)}.stats{margin:clamp(1.8rem,6vh,6rem) 0 1.2rem}.stats dd{font-size:clamp(3.4rem,min(1.6rem + 7vw,11.5vh),6.5rem)}}      /* 筆電的螢幕矮，字跟著高度縮小，剛好一個畫面 */
 /* 七個重點：一排可以左右滑的大卡片。捲動完全交給瀏覽器，25-highlights.js 只更新圓點和按鈕。
    每張圖畫在 400×640 的格子裡，寬度跟著卡片、底邊對齊卡片底邊；卡片比較矮時，少掉的是上面的天空 */
 .highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(26rem,100svh - 20.6rem,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem);display:grid;align-content:center;grid-template-columns:minmax(0,1fr);min-height:100vh;min-height:100lvh;padding:calc(var(--bar-h) + clamp(1rem,3vh,2.6rem)) 0 clamp(1rem,3vh,2.4rem)}
@@ -349,9 +350,10 @@ body:not(.at-home) #barGo{display:none}
 @media (min-width:60rem){
  .highlights{--hl-w:26.25rem;--hl-h:clamp(30rem,100svh - 22rem,42rem);--hl-gap:1.25rem}
  .hl-row>li{scroll-snap-stop:normal}
- .hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
  .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:1.5rem}.hl-dots{margin:0 1rem 0 0}
 }
+@media (min-width:60rem) and (max-height:51.99rem){.highlights{--hl-h:clamp(24.5rem,100svh - 18.8rem,30rem);--hl-w:min(26.25rem,var(--hl-h)*.8)}.highlights h2{font-size:3.6rem}.highlights .hl-txt h3{font-size:1.9rem}}      /* 筆電的螢幕矮：標題和卡片縮小，整段才放得進一個畫面 */
+@media (min-width:60rem) and (min-height:52rem){.hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}}
 /* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
 @media (max-width:374px){.hl-art text{font-size:15.8px}}
 @media (max-width:339px){.hl-art text{font-size:17.6px}}
@@ -412,7 +414,7 @@ body:not(.at-home) #barGo{display:none}
  .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
 }
 @media (min-width:35rem) and (max-height:30rem){      /* 手機橫放 */
- .sky .beat{bottom:.9rem;margin-inline:0;max-width:calc(100% - 16.5rem);text-align:left}.sky .remote.remote{left:auto;right:var(--gut);bottom:.9rem}      /* 天空要高，所以字幕留在最下面，控制列改到右邊 */
+ .sky .beat{bottom:.9rem;margin-inline:0;max-width:calc(100% - 18.5rem);text-align:left}.sky .remote.remote{left:auto;right:var(--gut);bottom:.9rem}      /* 天空要高，所以字幕留在最下面，控制列改到右邊 */
  .sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
  .sky .sky-end{max-width:calc(100% - 6rem)}.sky-end ul{justify-content:flex-start;margin-top:.1rem;gap:0 1.3rem}.sky-end a.more{font-size:.9rem}
  .sky-read b{font-size:2.6rem}.sky-read i{margin-bottom:.1em}
@@ -483,6 +485,7 @@ body:not(.at-home) #barGo{display:none}
 @media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}
 .nojs .moon .safe>.moon-note{left:var(--gut)}
 .nojs .moon-ring{--rr:15rem;--cx:70%;--cy:24rem;position:absolute;height:auto}}
+@media (min-width:35rem) and (max-height:30rem){.moon .beat :is(h2,h3){font-size:1.95rem}.moon .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}}      /* 手機橫放 */
 /* 再往外看：十格，每格一件事、一張圖。從陽光開始，到銀河系外面結束。
    真的在發光的東西放黑底（.dark），其餘跟著日間／夜間；石墨（.gra）和金色的格子兩種配色都一樣。
    順序是排過的：手機上深淺一格隔一格，寬螢幕照同一個順序從左上讀到右下 */
@@ -656,6 +659,8 @@ body:not(.at-home) #barGo{display:none}
 .no-gl .cosmos-art,.no-gl .cosmos-tags,.no-gl .cosmos-gauge,.nojs .cosmos-art,.nojs .cosmos-tags,.nojs .cosmos-gauge{display:none}
 @media (min-width:46rem) and (min-height:30rem){.cosmos-tags span{font-size:.98rem}}
 @media (min-width:60rem){.cosmos-gauge{left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (min-width:35rem) and (max-height:30rem){.cosmos .beat :is(h2,h3),.cosmos .cosmos-red h3{font-size:1.95rem}.cosmos .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}}      /* 手機橫放 */
+
 /* 沒有 WebGL 或 JavaScript 時的定格：四個光譜疊在一起，愈遠的移得愈多 */
 .cosmos-still{position:absolute;left:var(--gut);top:calc(var(--bar-h) + clamp(12px,3vh,34px));width:calc(100% - 2*var(--gut));height:calc(100svh - var(--bar-h) - clamp(12px,3vh,34px) - clamp(2.2rem,8vh,5.5rem) - 11.2rem)}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-still{left:50%;width:calc(50% - max(var(--gut),50vw - 40rem));height:calc(100svh - var(--bar-h) - 2*clamp(12px,5vh,64px));top:calc(var(--bar-h) + clamp(12px,5vh,64px))}}

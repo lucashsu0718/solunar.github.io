@@ -16,3 +16,4 @@
 .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stats dt{font-weight:600;font-size:clamp(.9rem,.82rem + .4vw,1.15rem);color:var(--fg2);margin-top:.5rem;max-width:7em;line-height:1.35}
+@media (min-width:60rem){.say{font-size:clamp(2.2rem,min(1.2rem + 3.6vw,6.2vh),3.9rem)}.stats{margin:clamp(1.8rem,6vh,6rem) 0 1.2rem}.stats dd{font-size:clamp(3.4rem,min(1.6rem + 7vw,11.5vh),6.5rem)}}      /* 筆電的螢幕矮，字跟著高度縮小，剛好一個畫面 */

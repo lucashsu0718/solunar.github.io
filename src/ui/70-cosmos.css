@@ -20,6 +20,8 @@
 .no-gl .cosmos-art,.no-gl .cosmos-tags,.no-gl .cosmos-gauge,.nojs .cosmos-art,.nojs .cosmos-tags,.nojs .cosmos-gauge{display:none}
 @media (min-width:46rem) and (min-height:30rem){.cosmos-tags span{font-size:.98rem}}
 @media (min-width:60rem){.cosmos-gauge{left:max(var(--gut),50% - 38rem + var(--gut))}}
+@media (min-width:35rem) and (max-height:30rem){.cosmos .beat :is(h2,h3),.cosmos .cosmos-red h3{font-size:1.95rem}.cosmos .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}}      /* 手機橫放 */
+
 /* 沒有 WebGL 或 JavaScript 時的定格：四個光譜疊在一起，愈遠的移得愈多 */
 .cosmos-still{position:absolute;left:var(--gut);top:calc(var(--bar-h) + clamp(12px,3vh,34px));width:calc(100% - 2*var(--gut));height:calc(100svh - var(--bar-h) - clamp(12px,3vh,34px) - clamp(2.2rem,8vh,5.5rem) - 11.2rem)}
 @media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-still{left:50%;width:calc(50% - max(var(--gut),50vw - 40rem));height:calc(100svh - var(--bar-h) - 2*clamp(12px,5vh,64px));top:calc(var(--bar-h) + clamp(12px,5vh,64px))}}
