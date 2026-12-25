@@ -1,11 +1,14 @@
-/* 離線用：網頁先抓新的，抓不到才用存好的；樣式與程式的網址帶版本號，存過就直接用。這個檔由 src/build.py 產生。 */
-const NAME = 'solunar-4298e46f23', FILES = ["./", "assets/style.css?v=cb5c837b", "assets/sims.js?v=cf137cb0", "assets/moon.js?v=7a96ee49", "assets/app.js?v=fc7d4e52", "assets/ming.woff2?v=7528efa0", "assets/moon.webp", "assets/phases.webp", "assets/icon.svg", "assets/licenses.txt", "manifest.webmanifest"];
+/* 離線用：網頁先抓新的，抓不到才用存好的；樣式與程式的網址帶版本號，存過就直接用。
+   網站根目錄的 sw.js 由 src/build.py 產生。快取是整個網域共用的，所以只清自己（solunar- 開頭）的舊版本。 */
+const NAME = 'solunar-6ab1bd42cd', FILES = ["./", "assets/solunar.css?v=7424b81c", "assets/solunar-sans.woff2?v=0c9c1d58", "assets/solunar-tc.woff2?v=5a120a67", "assets/sims.js?v=4add68d2", "assets/solunar.js?v=2b66b98a", "assets/app.js?v=3aa374e7", "assets/moon.webp", "assets/phases.webp", "assets/earth.webp", "assets/icon.svg", "assets/licenses.txt", "manifest.webmanifest"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('solunar-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  const store = res => { if (res.ok) { const copy = res.clone(); caches.open(NAME).then(c => c.put(r.mode === 'navigate' ? './' : r, copy)) } return res };
-  if (r.mode === 'navigate') e.respondWith(fetch(r).then(store).catch(() => caches.match('./')));
-  else e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(store)));
+  const page = r.mode === 'navigate', key = page ? new URL('./', self.registration.scope).href : r;      /* 只有一頁，不管網址後面帶什麼 */
+  const store = res => { if (res.ok) { const copy = res.clone(); caches.open(NAME).then(c => c.put(key, copy)) } return res };
+  const saved = () => caches.open(NAME).then(c => c.match(key));
+  if (page) e.respondWith(fetch(r).then(store).catch(saved));
+  else e.respondWith(saved().then(hit => hit || fetch(r).then(store)));
 });

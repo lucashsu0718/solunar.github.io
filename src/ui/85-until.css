@@ -1,0 +1,41 @@
+/* 到學測那天的月曆，和最下面的說明、另一章的入口 */
+.until .wrap>header{margin-bottom:clamp(2rem,5vw,3.4rem)}
+.moons{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
+.moons .wk{font-size:.78rem;font-weight:600;color:var(--fg3);padding-bottom:.3rem}
+.moons button{display:block;min-width:0;background:none;border:0;border-radius:.9rem;padding:.4rem 0 .32rem;color:var(--fg2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,transform .25s var(--ease)}
+.moons .ph{--s:clamp(2.05rem,9.4vw,2.7rem);display:block;margin:0 auto .3rem}
+.moons b{display:block;font:600 .8rem/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.moons button[aria-pressed=true]{background:var(--bg3);color:var(--fg)}
+.moons button:active{transform:scale(.95)}
+@media (hover:hover){.moons button:hover{background:var(--bg3)}}
+.moons .td b{color:var(--fg)}.moons .td b::after{content:"";display:block;width:1rem;height:2px;border-radius:2px;margin:.12rem auto 0;background:currentColor}
+.moons .xm .ph{box-shadow:0 0 0 .16rem var(--bg),0 0 0 .28rem var(--accent)}
+.moons .xm b{color:var(--accent)}
+/* 那一天：中午到隔天中午，月亮（銀）和太陽（金）的高度 */
+.day{margin-top:2.4rem}
+.day-h{font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
+.day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
+.day-c{position:relative;margin:2.4rem 0 1.1rem}
+.day-c svg{width:100%;height:auto;overflow:visible}
+.day-c path[class]{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.day-m{stroke:#eef2f6;stroke-width:2.5}.day-s{stroke:var(--accent);stroke-width:1.6}.day-g{stroke:#6b7682;stroke-width:1}
+.day-x{display:flex;justify-content:space-between;margin:.55rem 0 0;font:600 .82rem/1.3 var(--sans);color:var(--fg2)}
+.day-c .ph{--s:clamp(2.4rem,9vw,3.3rem);position:absolute;translate:-50% -50%;box-shadow:0 0 0 .3rem #05070a,0 0 2.4rem .3rem rgba(214,226,240,.2)}
+.until-n{margin-top:clamp(3rem,7vw,5rem)}
+.until-n .lead{max-width:42rem;margin:0}
+.until .cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.7rem 0 0}
+@media (min-width:60rem){
+ .until-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(3rem,6vw,6rem);align-items:center}
+ .day{margin:0}.moons{gap:.7rem 0}.moons .ph{--s:3.3rem}.moons b{font-size:.9rem}
+ .until-n{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4rem;align-items:end}.until .cta{margin:0;max-width:24rem;justify-content:flex-end}
+}
+.foot{padding:clamp(3rem,7vw,5rem) 0 calc(3rem + env(safe-area-inset-bottom));background:var(--bg2)}
+.foot .note{max-width:46rem;margin:1rem 0 0}
+/* 另一章：夜裡的海 */
+.sib{position:relative;display:flex;align-items:flex-end;min-height:clamp(12rem,30vw,17rem);margin:0 0 2.4rem;padding:1.6rem;border-radius:var(--r);overflow:hidden;color:var(--fg);background:radial-gradient(70% 90% at 78% 0,#1d4468,#061321 62%,#030a13)}
+.sib svg{position:absolute;inset:auto 0 0;width:100%;height:100%;transition:transform .8s var(--ease)}
+.sib:hover{text-decoration:none}.sib:hover svg{transform:scale(1.04)}
+.sib span{position:relative;display:flex;flex-direction:column;gap:.25rem;text-shadow:0 1px 16px rgba(2,10,20,.7)}
+.sib small{font-size:.86rem;font-weight:600;color:#cfe2f4}
+.sib i{font-style:normal;font-size:.95rem;color:#dbe8f4}
+@media (prefers-reduced-motion:reduce){.sib svg,.moons button{transition:none}}

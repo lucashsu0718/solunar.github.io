@@ -1,0 +1,53 @@
+/* 開場：日全食。畫面由 10-hero.js 的著色器畫；字標是真的字，光用漸層算，從太陽的位置照下來。
+   --hero-r 太陽半徑、--hero-f 字標字級、--hero-x --hero-y 太陽圓心。著色器、字的打光、定格畫面都用這幾個數，構圖才會一致 */
+.hero{--hero-r:min(21.5vw,13.6svh);--hero-f:min(26.7vw,17rem,30svh);--hero-x:50%;--hero-y:calc(48svh - var(--hero-f)*.171 - var(--hero-r));
+ --hero-t:calc(56svh - var(--hero-f)*.3);--hero-s:calc(var(--hero-y) - var(--hero-t));--hero-d:calc(56svh - var(--hero-y));--hero-l:50%;--hero-m:1;--hero-q:2.7;--hero-k:0}
+ /* t 字標的上緣；從字標的左上角量，太陽在右邊 l、下面 s（在上面就是負的）；d 太陽到字的距離；m 光在字上淡得多慢、q 鑽石的光最後照到多遠（都以字級為單位）、k 照到哪裡了（0–1） */
+.hero.dark{--bg:#000;background:#000}
+.hero-sun{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.hero .copy{position:absolute;inset:0;will-change:opacity}
+/* 字標疊兩層：底下那層亮，上面那層暗一點、低一點點，朝上的邊緣就露出一道亮邊。
+   光有兩道：日冕從正上方照（--hero-i 多亮），鑽石從右上方照（--hero-k 照到多遠） */
+.hero-word{position:absolute;left:0;right:0;top:var(--hero-t);margin:0;text-align:center;text-indent:-.06em;font-size:var(--hero-f);line-height:1;letter-spacing:-.045em;white-space:nowrap;--hero-i:1;--a:255 255 255;--b:236 240 243;--c:158 167 175;--e:92 100 108;--g:58 65 72}
+.hero-word::after{content:"solunar";position:absolute;inset:0;transform:translateY(calc(var(--hero-f)*.0065));--a:248 250 251;--b:206 212 218;--c:112 121 129;--e:50 57 63;--g:28 33 38}
+.hero-word,.hero-word::after{color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:radial-gradient(circle at calc(var(--hero-l) + var(--hero-r)*.94) calc(var(--hero-s) - var(--hero-r)*.34),#fff6e4 calc(var(--hero-d)*.7 + var(--hero-f)*(var(--hero-q)*var(--hero-k) - 1.9)),#ffe9c000 calc(var(--hero-d)*.7 + var(--hero-f)*var(--hero-q)*var(--hero-k))),
+  radial-gradient(circle at var(--hero-l) var(--hero-s),rgb(var(--a)/var(--hero-i)) calc(var(--hero-d) - var(--hero-f)*.12*var(--hero-m)),rgb(var(--b)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.08*var(--hero-m)),rgb(var(--c)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.46*var(--hero-m)),rgb(var(--e)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.86*var(--hero-m)),rgb(var(--g)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*1.35*var(--hero-m)))}
+.hero .base{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));text-align:center}
+.hero .eyebrow{color:#aeb8c3;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .copy .btn{background:#fff;color:#05080b}
+.hero .copy .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{inset:0;max-width:none;display:grid;align-content:center;justify-items:center}
+.hero-ming{font-size:min(14.6vw,7.4rem,17svh);line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
+/* 日是金、月是銀，明是兩個合在一起（左邊的日占字寬的 43%） */
+.hero .hero-ming{--ri:#c87410;--ri2:#a85400;--yue:#5d6976;--yue2:#7d8894}
+.hero.dark .hero-ming{--ri:#ffdf9c;--ri2:#ffb040;--yue:#fff;--yue2:#a3afbb}
+.hero .hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-ri{background-image:linear-gradient(var(--ri),var(--ri2))}
+.hero-yue{background-image:linear-gradient(var(--yue),var(--yue2))}
+.hero-both{background-image:linear-gradient(var(--ri),var(--ri2)),linear-gradient(var(--yue),var(--yue2));background-size:43% 100%,57% 100%;background-position:0 0,100% 0;background-repeat:no-repeat}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:hero-cue 2.4s var(--ease) 2.5s infinite}
+@keyframes hero-cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+/* 筆電的矮視窗：字標小一點、整組往上，下面才放得下標語和按鈕 */
+@media (orientation:landscape) and (max-height:50rem){.hero{--hero-f:min(26.7vw,17rem,27svh);--hero-y:calc(45.5svh - var(--hero-f)*.171 - var(--hero-r));--hero-t:calc(53svh - var(--hero-f)*.3);--hero-d:calc(53svh - var(--hero-y))}}
+/* 橫著拿的手機：日食在左，字在右，光從左邊照過來 */
+@media (orientation:landscape) and (max-height:38rem){
+ .hero{--hero-r:21svh;--hero-f:min(13.2vw,34svh);--hero-x:27%;--hero-y:56svh;--hero-t:25svh;--hero-d:20vw;--hero-l:-20vw;--hero-m:4;--hero-q:5.6}
+ .hero .hero-word{left:47%;text-align:left;text-indent:-.045em}.hero .hero-word::after{transform:translate(calc(var(--hero-f)*.0065),calc(var(--hero-f)*.003))}
+ .hero .base{left:47%;top:calc(var(--hero-t) + var(--hero-f)*.864 + 1.1rem);bottom:auto;text-align:left}.hero .cta{justify-content:flex-start}.hero .eyebrow{margin-bottom:.3rem}.hero .tag{margin-bottom:.9rem}
+}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫。i 是月亮；::before 是日冕：左右長、上下短的一圈光，刷上三種間距的暗線，看起來就是細絲；
+   .still::after 是太陽露出來以後漫開的光，--hero-v 是它照到多遠，由捲動決定，沒有 JavaScript 時是 0 */
+.hero .still{position:absolute;inset:0;height:100svh;isolation:isolate;--hero-v:0}
+.hero .still i{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#0b0d10 55%,#050607 80%,#1c2126)}
+.hero .still i::before{content:"";position:absolute;inset:-190%;border-radius:50%;
+ background:repeating-conic-gradient(from 2deg,#0000 0 .5deg,#0007 1.1deg 1.4deg,#0000 2.3deg),repeating-conic-gradient(#0000 0 1.3deg,#0009 2.6deg 3deg,#0000 5.3deg),repeating-conic-gradient(from 7deg,#0000 0 6deg,#0008 9deg 10deg,#0000 17deg),
+  conic-gradient(#e4ecf43d,#e4ecf438 22deg,#e4ecf4a6 58deg,#e4ecf4e6 75deg,#e4ecf499 95deg,#e4ecf42e 128deg,#e4ecf43d 160deg,#e4ecf433 200deg,#e4ecf49e 236deg,#e4ecf4e0 256deg,#e4ecf494 276deg,#e4ecf433 312deg,#e4ecf43d);
+ -webkit-mask:radial-gradient(closest-side,#0000 20.8%,#000 21.4%,#0009 28%,#0004 42%,#0001 68%,#0000 97%);mask:radial-gradient(closest-side,#0000 20.8%,#000 21.4%,#0009 28%,#0004 42%,#0001 68%,#0000 97%)}
+.hero .still i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 calc(var(--hero-r)*.045) calc(var(--hero-r)*.028) #fff,0 0 calc(var(--hero-r)*.22) calc(var(--hero-r)*.07) rgba(238,244,252,.72),0 0 calc(var(--hero-r)*.9) calc(var(--hero-r)*.14) rgba(205,219,236,.3)}      /* 貼著月亮邊緣最亮的一圈 */
+.hero .still::after{content:"";position:absolute;inset:0 0 -20svh;--v:calc(var(--hero-r)*var(--hero-v));background:radial-gradient(circle at calc(var(--hero-x) + var(--hero-r)*.92) calc(var(--hero-y) - var(--hero-r)*.32),#fff calc(var(--v)*.24),#fff0cc calc(var(--v)*.42),#ffc061 calc(var(--v)*.82),#e08a12 calc(var(--v)*1.4),#a85400 calc(var(--v)*2.3),#4a2000e6 calc(var(--v)*3.8),#1e0c0080 calc(var(--v)*6),#1e0c0000 calc(var(--v)*9));mix-blend-mode:screen}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:relative;height:auto}.nojs .hero .copy{position:relative;height:100svh}.nojs .hero .beat{position:static;margin:0;padding:6rem var(--gut)}

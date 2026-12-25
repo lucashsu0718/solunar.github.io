@@ -1,0 +1,54 @@
+/* 星空：天空和遠山由 30-sky.js 的著色器畫；近的山脊和人是 SVG，字是一般的元素。
+   --sky-hy 是地平線離畫面頂端多遠，由程式依字幕的高度決定，字幕才會全部落在山脊底下的黑色裡 */
+.sky{--bg:#000;--sky-hy:62svh;background:#000}
+.sky .beat p:not(.d,.eyebrow){word-break:keep-all}.sky .beat p span{display:inline-block}                    /* 只在標點後面換行，一句一行比較好讀 */
+.sky-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sky-hud path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sky-hud g,.sky-fig{opacity:0}
+.sky-bow{stroke:var(--accent);stroke-width:1.5}
+.sky-edge{stroke:#e9eef4;stroke-opacity:.45;stroke-width:1}
+.sky-fig{stroke:#e3eaf2;stroke-opacity:.7;stroke-width:1.1}
+/* 近處的山脊：一個人站在正中間 */
+.sky-land{position:absolute;left:0;top:calc(var(--sky-hy) - 80px);width:100%;height:280px;fill:#000;pointer-events:none}
+/* 沒有 WebGL：靜態的星跡，下緣就是地平線 */
+.sky-still{position:absolute;left:0;top:0;width:100%;height:var(--sky-hy);background:linear-gradient(#04060b,#070b11 45%,#0f161d 74%,#1f292f 92%,#394241)}
+/* 標示 */
+.sky-tags,.sky-tags b{position:absolute;left:0;top:0;pointer-events:none}
+.sky-tags b{font:600 .875rem/1.3 var(--sans);white-space:nowrap;color:#f3f6f9;opacity:0;visibility:hidden;will-change:transform,opacity;text-shadow:0 0 4px #05080c,0 0 9px #05080c,0 0 16px #05080c}
+.sky-tags i,.sky-tags em{font-style:normal;display:block}
+.sky-tags [data-t=turn] i{color:#d3dbe4}.sky-tags [data-t=turn] em{font-size:1.75rem;line-height:1.1;color:var(--accent)}
+.sky-tags .sky-alt{translate:-100% 0;color:var(--accent);border-radius:4px;background:rgba(6,9,13,.78);box-shadow:0 0 7px 4px rgba(6,9,13,.78)}      /* 底色擋住後面的星跡，免得「仰角 90°」中間像有一個負號 */
+.sky-tags .sky-way{font:700 1.15rem/1 var(--display);translate:-50% -50%;text-shadow:none}
+.sky-tags .sky-name{font:700 1.1rem/1.3 var(--display);translate:-50% 0}
+.sky-tags .sky-star{color:#dbe3ec}
+/* 月亮畫得比實際大，看得出月相就好；外面一圈淡淡的光 */
+.sky-tags .sky-moon{--s:1.5rem;width:0;height:0}
+.sky-moon .ph{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2)}
+.sky-moon::before{content:"";position:absolute;inset:-5rem;background:radial-gradient(closest-side,rgba(214,226,240,.34),rgba(170,190,214,.10) 34%,rgba(150,172,200,.03) 64%,transparent)}
+.sky-read{position:absolute;left:var(--gut);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:flex-end;margin:0;color:#fff;opacity:0;visibility:hidden}
+.sky-read b{font-size:clamp(3rem,min(19vw,10.5vh),9.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.sky-read i{font:600 clamp(.9rem,.76rem + .6vw,1.3rem)/1.35 var(--sans);margin:0 0 .55em .7em}
+.sky-read span{display:block;color:#fff}.sky-read span:first-child{color:#aebbc7}
+/* 結尾的連結，和其他場景同一種排法 */
+.sky-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
+.sky-end li{border-top:1px solid var(--hair)}
+.sky-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
+.sky-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.sky-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--accent)}
+/* 橫的畫面：字幕排在人的正下方，標題一行，天空才夠高 */
+@media (min-width:60rem),(min-width:35rem) and (max-height:30rem){
+ .sky .beat{left:0;right:0;margin-inline:auto;max-width:72rem;padding-inline:var(--gut);text-align:center}
+ .sky-end ul{display:flex;justify-content:center;gap:0 2.4rem;max-width:none;margin-top:.9rem}.sky-end li{border:0}.sky-end a.more{align-items:center}.sky-end a.more i{width:auto;margin-right:.55em}.sky-end a.more::after{margin-left:.25em}
+}
+@media (min-width:60rem){
+ .sky-read{left:max(var(--gut),50% - 38rem + var(--gut))}
+ .sky-tags b{font-size:1rem}.sky-tags .sky-way{font-size:1.4rem}.sky-tags .sky-name{font-size:1.35rem}.sky-tags [data-t=turn] em{font-size:2.4rem}
+ .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
+}
+@media (min-width:35rem) and (max-height:30rem){      /* 手機橫放 */
+ .sky .beat{bottom:.9rem}.sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
+ .sky-end ul{margin-top:.1rem;gap:0 1.6rem}.sky-end a.more{font-size:.9rem}
+ .sky-read b{font-size:2.6rem}.sky-read i{margin-bottom:.1em}
+}
+/* 沒有 JavaScript：先看星跡，字幕接在山脊下面 */
+.nojs .sky{--sky-hy:min(38rem,118vw)}.nojs .sky .pin{padding-top:0}.nojs .sky-still{position:relative}.nojs .sky .safe{position:relative;z-index:1;padding-top:1rem}.nojs .sky-hud,.nojs .sky-read,.nojs .sky-tags{display:none}

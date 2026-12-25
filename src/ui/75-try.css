@@ -1,0 +1,54 @@
+/* 先試一題：一題真的考題，按下去五張卡片一起展開說明。寬螢幕左邊放題目、右邊放選項 */
+.try{--try-r:1.25rem;--try-ok:color-mix(in srgb,var(--ok) 82%,var(--fg));--try-bad:color-mix(in srgb,var(--bad) 86%,var(--fg))}
+.try-l>header{margin-bottom:clamp(1.8rem,5vw,2.6rem)}
+.try-q p{margin:0}
+.try-src{display:table;border-radius:99rem;background:var(--bg3);color:var(--fg2);font:500 .8125rem/1.95 var(--sans);padding:0 1em}
+.try-q .try-pre{margin-top:1.15rem;color:var(--fg2);text-wrap:pretty}
+.try-q h3{margin-top:.85rem;font-size:clamp(1.45rem,1.2rem + 1.15vw,2rem);line-height:1.38}
+.try-g{margin-top:clamp(1.8rem,6vw,2.4rem)}
+.try ol{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.try-g>ol>li{border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
+.try-o,.nojs .try-g>ol>li{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.25rem;padding:.7rem 1.2rem .7rem 1rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s var(--ease),box-shadow .2s}
+.try-k{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--fg) 8%,transparent);font:600 1rem/1 var(--display);transition:background-color .35s,color .35s}
+.try-t{font-size:1.28rem;line-height:1.25;letter-spacing:-.01em}
+.try-o:focus-visible{outline-offset:2px;border-radius:var(--try-r)}
+.try:not(.done) .try-o:active{transform:scale(.985)}
+@media (hover:hover){.try:not(.done) .try-o:hover{box-shadow:inset 0 0 0 2px var(--fg)}.try:not(.done) .try-o:hover .try-k{background:var(--fg);color:var(--bg)}}
+/* 選完以後：對的打勾、選錯的打叉，框、圖示、字說同一件事 */
+.done .try-o{cursor:default;padding-bottom:.35rem}
+.done .try-g li:not(.a,.p) .try-t{color:var(--fg2)}
+.done .try-g .a{box-shadow:inset 0 0 0 2px var(--ok)}.done .try-g .a.p{background:var(--ok-s)}
+.done .try-g .p:not(.a){background:var(--bad-s);box-shadow:inset 0 0 0 2px var(--bad)}
+.done .p .try-k{background:var(--bad);color:var(--card)}.done .a .try-k{background:var(--ok);color:var(--card)}
+.try-tag{margin-left:auto;display:flex;align-items:center;gap:.6em;white-space:nowrap;font:600 .92rem/1.2 var(--sans);color:var(--try-bad)}
+.try-tag:empty{display:none}.a .try-tag{color:var(--try-ok)}
+.try-tag::before{content:"";flex:none;width:1.05em;height:1.05em;background:linear-gradient(currentColor 0 0) center/100% .17em no-repeat,linear-gradient(currentColor 0 0) center/.17em 100% no-repeat;transform:rotate(45deg)}
+.a .try-tag::before{width:.46em;height:.92em;margin-inline:.2em;background:none;border:solid currentColor;border-width:0 .17em .17em 0;transform:translateY(-.1em) rotate(45deg)}
+.try-why{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.try-why>div{min-height:0;overflow:hidden;visibility:hidden;opacity:0;padding:0 1.2rem 0 4.2rem;transition:opacity .5s var(--ease) .12s,visibility 0s .55s}
+.done .try-why{grid-template-rows:1fr}.done .try-why>div{visibility:visible;opacity:1;transition-delay:.12s,0s}
+.try-why p{margin:0;padding-bottom:1.05rem;font-size:1rem;line-height:1.7;color:var(--fg2);text-wrap:pretty}
+.try-why .try-fig{margin:.1rem 0 1.3rem}
+/* 說明裡的小圖：正午太陽的位置，左邊是南 */
+.try-fig{width:100%;max-width:21rem;height:auto;overflow:visible}
+.try-l1{stroke:color-mix(in srgb,var(--fg) 34%,transparent);stroke-width:2.2}.try-l2{stroke:var(--accent);stroke-width:3.6}.try-l3{stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1.2}
+.try-sun{fill:var(--accent)}
+.try-tx{text-anchor:middle}.try-tx text{font:600 12.5px/1 var(--sans);fill:var(--fg)}
+/* 狀態與按鈕 */
+.try-end{margin-top:1.6rem}
+.try-say{margin:0;font-size:1.5rem;line-height:1.3}
+.try-tip{margin:.45rem 0 0;font-size:.95rem;line-height:1.6;color:var(--fg2);word-break:keep-all}
+.try-do{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.1rem 0 0}.try-do .btn{min-height:3.1rem}
+.js .try-key,.nojs .try-end{display:none}
+.nojs .try-g>ol>li{border-radius:var(--try-r)}
+.try-key{margin-top:1.4rem;padding:1.1rem 1.3rem;border-radius:var(--try-r);background:var(--bg2)}.try-key summary{font-weight:600;cursor:pointer}.try-key p{margin:.4rem 0 0}
+@media (min-width:60rem){
+ .try>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(3rem,7vw,6.5rem);align-items:start}
+ .try-l{position:sticky;top:clamp(5.5rem,16vh,9rem)}
+ .try .h-xl{font-size:clamp(4rem,7.1vw,5.6rem)}                    /* 一行放得下「先試一題。」 */
+ .try-g{margin-top:.6rem}.try-key{grid-column:2}
+ .try-o,.nojs .try-g>ol>li{min-height:4.9rem;padding-left:1.35rem}.try-why>div{padding-left:4.55rem}.try-t{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){.try :is(li,.try-o,.try-k,.try-why,.try-why>div){transition:none}}
+@media (forced-colors:active){.try-g>ol>li{border:1px solid}.done .try-g :is(.a,.p){border-width:3px}.try-tag::before{forced-color-adjust:none}}
+@media print{.try-end{display:none}}

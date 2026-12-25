@@ -1,0 +1,100 @@
+/* 七個重點：一排可以左右滑的大卡片。捲動完全交給瀏覽器，25-highlights.js 只更新圓點和按鈕。
+   每張圖畫在 400×640 的格子裡，寬度跟著卡片、底邊對齊卡片底邊；卡片比較矮時，少掉的是上面的天空 */
+.highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(27rem,64vh,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem)}
+.hl-row{display:flex;gap:var(--hl-gap);margin:-1rem 0 -2.4rem;padding:1rem var(--hl-x) 2.4rem;list-style:none;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--hl-x);scrollbar-width:none}
+.hl-row::-webkit-scrollbar{display:none}
+.hl-row>li{flex:none;width:var(--hl-w);scroll-snap-align:start;scroll-snap-stop:always}
+.hl-card{--hl-sky:#000;position:relative;display:block;height:var(--hl-h);border-radius:calc(var(--r) + .25rem);overflow:hidden;isolation:isolate;background:var(--hl-sky);color:var(--fg);-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
+.hl-card:hover{text-decoration:none}.hl-card:active{transform:scale(.985)}
+/* 夜間配色的頁面也是黑的：深色卡片描一圈細邊，才看得出是一張一張的卡片 */
+:root[data-theme=dark] .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root[data-theme=dark] .hl-noon{--hl-sky:#fbf4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root:not([data-theme=light]) .hl-noon{--hl-sky:#fbf4e6}}      /* 白卡片也調暗一點點，晚上看不刺眼 */
+/* 字的底下墊一層卡片自己的顏色，往下淡掉：不管卡片多矮，圖都不會跑到字的後面 */
+.hl-txt{position:relative;padding:1.45rem 1.4rem 2.2rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.2rem),transparent)}
+.hl-txt small{display:block;font-size:.92rem;line-height:1.3;color:var(--fg2);letter-spacing:0;margin:0 0 .5rem}
+.hl-txt h3{max-width:7em;font-size:clamp(1.8rem,1.2rem + 3.2vw,2.5rem);line-height:1.14;letter-spacing:-.018em}
+.hl-txt p{margin:.6rem 0 0;font-size:clamp(.88rem,.2rem + 3.1vw,.97rem);line-height:1.5;color:#b4bfca;word-break:keep-all}
+/* 右上角的小箭頭：點下去會到那一節 */
+.hl-card::before,.hl-card::after{content:"";position:absolute;z-index:1;top:1.2rem;right:1.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(235,242,250,.12);transition:background-color .25s}
+.hl-card::after{top:1.86rem;right:1.93rem;width:.5rem;height:.5rem;border-radius:0;background:none;border:solid #dfe8f1;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+/* 圖 */
+.hl-art{position:absolute;z-index:-1;left:-5%;right:-5%;bottom:0;aspect-ratio:400/640}
+.hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl-art text{font:600 14.5px/1 var(--sans);fill:#dfe8f1}
+.hl-art .hl-big{font:700 20px/1 var(--display);letter-spacing:-.01em;fill:var(--accent)}      /* 圖裡要記的那個數字 */
+.hl-art :is(.hl-dir,.hl-day){font:700 19px/1 var(--display);letter-spacing:0;fill:#f3f6f9}.hl-art .hl-day{font-size:23px}.hl-art .hl-gold{fill:#ffc061}
+/* 月亮：真實月面。--hl-t 是染上的顏色（靠近地平線的月亮偏橙），--hl-q 是轉的角度 */
+.hl-moon{--hl-t:#fff;position:absolute;width:22%;aspect-ratio:1;translate:-50% -50%;rotate:var(--hl-q,0deg);border-radius:50%;background:linear-gradient(var(--hl-t),var(--hl-t)),linear-gradient(#383838,#383838),url(moon.webp) center/cover;background-blend-mode:multiply,color-dodge;box-shadow:0 0 2.2rem .1rem rgba(214,228,244,.24)}
+.hl-low{--hl-t:#ffb87c;box-shadow:0 0 2.4rem .3rem rgba(255,178,118,.32)}
+/* 月全食：陽光穿過地球大氣，剩下的紅光照在月面上；靠近本影邊緣的那一側比較亮 */
+.hl-cop{width:39%;background:radial-gradient(circle at 8% 88%,#ffc27a,#e9793a 26%,#a83c1a 54%,#5c1a10 84%,#3d100c),linear-gradient(#4a4a4a,#4a4a4a),url(moon.webp) center/cover;background-blend-mode:multiply,color-dodge;box-shadow:0 0 3rem .2rem rgba(210,92,44,.22)}
+.hl-sol{opacity:0}      /* 最後太陽整個被擋住；進場時才看得到它 */
+.hl-out use,.hl-us{mix-blend-mode:screen}      /* 星系的小圖是黑底的 */
+/* 白天的那一張 */
+.hl-noon{--hl-sky:#fff;--fg:#1d1408;--fg2:#7a5a1e;color:var(--fg);box-shadow:0 1px 2px rgba(14,19,24,.05),0 14px 34px -14px rgba(90,60,10,.28)}
+.hl-noon .hl-txt p{color:#5d4a2c}
+.hl-shade{transform:scaleX(0);transform-origin:200px 0}
+.hl-noon::before{background:rgba(120,80,10,.1)}.hl-noon::after{border-color:#5d4a2c}
+.hl-noon .hl-art text{fill:#5d4a2c}
+/* 圓點與按鈕 */
+.hl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.6rem}
+.hl-dots{--hl-a:0;--hl-n:1;position:relative;display:flex;gap:.6rem;height:.5rem;margin:0 auto 0 0;width:9.35rem}
+.hl-dots i{width:.5rem;height:.5rem;border-radius:1rem;background:color-mix(in srgb,var(--fg) 26%,transparent);transform:translateX(calc(clamp(0,var(--hl-k) - var(--hl-a) - var(--hl-n) + 1,1)*1.25rem));transition:transform .45s var(--ease)}
+.hl-dots b{position:absolute;left:0;top:0;z-index:1;height:.5rem;width:calc(1.75rem + (var(--hl-n) - 1)*1.1rem);border-radius:1rem;background:var(--fg);transform:translateX(calc(var(--hl-a)*1.1rem));transition:transform .45s var(--ease)}
+.hl-ctl button{display:grid;place-items:center;width:3rem;height:3rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);transition:background-color .2s,opacity .2s,transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.hl-ctl button:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}.hl-ctl button:active{transform:scale(.94)}
+.hl-ctl button::before{content:"";width:.62rem;height:.62rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.12rem) rotate(45deg)}
+.hl-ctl .hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
+.hl-ctl button[aria-disabled=true]{opacity:.36;cursor:default;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.nojs .hl-ctl{display:none}
+@media (prefers-reduced-motion:reduce){.hl-dots :is(b,i),.hl-card{transition:none}}
+@media (hover:hover){.hl-card:hover::before{background:rgba(235,242,250,.24)}.hl-noon:hover::before{background:rgba(120,80,10,.2)}}
+/* 卡片露出來時動一次，每一個動作都是那張圖要講的事；沒有 JavaScript 或減少動態時，直接是最後的樣子 */
+@media (prefers-reduced-motion:no-preference){
+ .js .hl-fade{opacity:0;transition:opacity 1s var(--ease) 2.1s}.js .hl-on .hl-fade{opacity:1}
+ /* 星跡：曝光一小時，每條弧一起長到 15°（每條弧的 pathLength 都是 1） */
+ .js .hl-arc{stroke-dasharray:1 1.1;stroke-dashoffset:.97;transition:stroke-dashoffset 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-arc{stroke-dashoffset:0}
+ /* 緯度：往北走，整片北天升高，北極星從地平線升到 25° */
+ .js .hl-north{transform:translateY(120.3px);transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-rise{transform:scaleY(0);transform-origin:0 532px;transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on :is(.hl-north,.hl-rise){transform:none}
+ /* 正午太陽：從冬至走到夏至，影子縮到不見 */
+ .js .hl-sun{transform:rotate(-47deg);transform-origin:200px 486px;transition:transform 2.6s cubic-bezier(.45,.05,.3,1) .3s}.js .hl-on .hl-sun{transform:none}
+ .js .hl-beam{opacity:0;transition:opacity 1.1s var(--ease) 2.2s}.js .hl-on .hl-beam{opacity:1}
+ .js .hl-shade{transform:none;transition:transform 2.6s cubic-bezier(.45,.05,.3,1) .3s}.js .hl-on .hl-shade{transform:scaleX(0)}
+ /* 滿月：傍晚到清晨，一次一次曝光。衝：從傍晚到清晨，每一刻都連得到火星 */
+ .js .hl-in{opacity:0;transition:opacity .9s var(--ease) calc(.25s + var(--hl-d,0)*var(--hl-e,.26s))}.hl-full{--hl-e:.42s}.js .hl-on .hl-in{opacity:1}
+ .js .hl-turn{transform:rotate(14.55deg);transform-origin:142px 446px;transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-turn{transform:none}
+ /* 日食：月球往東（左）移，從太陽的西緣開始遮；剩最後一點光時，日冕才看得到 */
+ .js .hl-new{transform:translate(170px,-62px);transition:transform 2.2s cubic-bezier(.35,.1,.45,1) .2s}.js .hl-on .hl-new{transform:none}
+ .js .hl-sol{opacity:1;transition:opacity .5s linear 1.9s}.js .hl-on .hl-sol{opacity:0}
+ .js :is(.hl-cor,.hl-gem){opacity:0;transition:opacity 1.1s var(--ease) 1.8s}.js .hl-on :is(.hl-cor,.hl-gem){opacity:1}
+ /* 月食：地球的影子從月球的東緣（左）蓋過去。蓋在上面的亮月亮，被一個大圓慢慢遮掉 */
+ .js .hl-cop::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(#383838,#383838),url(moon.webp) center/cover;background-blend-mode:color-dodge;--hl-m:radial-gradient(closest-side,transparent 31.5%,#000 34%);-webkit-mask:var(--hl-m) 76.5% 50%/800% 800% no-repeat;mask:var(--hl-m) 76.5% 50%/800% 800% no-repeat;transition:-webkit-mask-position 2.6s cubic-bezier(.4,.1,.4,1) .7s,mask-position 2.6s cubic-bezier(.4,.1,.4,1) .7s}
+ .js .hl-on .hl-cop::after{-webkit-mask-position:59% 50%;mask-position:59% 50%}
+ /* 哈伯定律：同一段時間，每個星系從原來的位置退到現在的位置，愈遠的走得愈長 */
+ .js .hl-out use{translate:var(--x) var(--y);transition:translate 2.6s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-out use{translate:0 0}
+ .js .hl-tr use{transform:scaleX(0);transition:transform 2.6s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-tr use{transform:none}
+}
+/* 左右滑的時候，圖比卡片慢一點點 */
+@supports (animation-timeline:view(inline)){@media (prefers-reduced-motion:no-preference){
+ .hl-card{view-timeline:--hl-v inline}
+ .hl-art{animation:hl-pan linear both;animation-timeline:--hl-v}
+}}
+@keyframes hl-pan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+@media (min-width:60rem){
+ .highlights{--hl-w:26.25rem;--hl-h:clamp(34rem,70vh,42rem);--hl-gap:1.25rem}
+ .hl-row>li{scroll-snap-stop:normal}
+ .hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
+ .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:2rem}.hl-dots{margin:0 1rem 0 0}
+}
+/* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
+@media (max-width:374px){.hl-art text{font-size:15.8px}}
+@media (max-width:339px){.hl-art text{font-size:17.6px}}
+/* 手機橫放：卡片變矮變寬，字在左邊，圖在右邊。圖的大小跟著卡片的高度，構圖才不會變 */
+@media (max-height:30rem) and (orientation:landscape){
+ .highlights{--hl-w:min(33rem,100vw - var(--gut)*2);--hl-h:clamp(15.5rem,100vh - 5.8rem,19rem)}
+ .hl-txt{width:15rem;padding:1.35rem 0 0 1.4rem;background:none}
+ .hl-txt h3{font-size:1.72rem}.hl-txt p{font-size:.92rem}
+ .hl-art{left:auto;right:-.6rem;width:calc(var(--hl-h)*1.03);--hl-l:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 5%,#000 11%);-webkit-mask-image:var(--hl-l);mask-image:var(--hl-l)}.hl-art text{font-size:17.1px}
+ .hl-card.dark::before{background:rgba(36,42,49,.88)}      /* 箭頭底下現在是圖 */
+}
+@media (max-height:22rem) and (orientation:landscape){.hl-art text{font-size:20.5px}.hl-art .hl-big{font-size:22px}}

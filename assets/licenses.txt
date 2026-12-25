@@ -1,19 +1,27 @@
-solunar 使用的圖像與字型
+solunar 使用的圖像、資料與字型
 
-一、月面影像（moon.webp、phases.webp）
+一、月面影像（moon.webp、phases.webp，以及圖示、分享預覽圖裡的月亮）
 原圖：Moon albedo map，Ruslan Kabatsayev 用 NASA LROC WAC 資料製作，收錄於 Stellarium。
 https://github.com/Stellarium/stellarium/blob/master/CREDITS.md
 授權：Creative Commons Attribution-ShareAlike 4.0 International
 https://creativecommons.org/licenses/by-sa/4.0/
-修改：投影成正面月盤、裁切、縮小；phases.webp 另外打上 30 種角度的日光；圖示與分享預覽圖也用了這張月面。這些圖同樣以 CC BY-SA 4.0 授權。
+修改：投影成正面月盤、裁切、縮小；phases.webp 另外打上 30 種角度的日光。這些圖同樣以 CC BY-SA 4.0 授權。
 
-二、字型（ming.woff2，只收錄本站用到的字）
-仙人掌明體 Cactus Classical Serif：Copyright 2024 The Caactus Classical Serif Project Authors (https://github.com/MoonlitOwen/CactusSerif)
+二、地球影像（earth.webp）
+原圖：Blue Marble，NASA Visible Earth（公有領域）。
+https://visibleearth.nasa.gov/collection/1484/blue-marble
+修改：縮小、調整亮度。
 
-三、字標的字母外框
-Jost：Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+三、星星的位置、亮度、顏色與星座連線（收在 solunar.js 裡）
+Hipparcos 星表，由 Olaf Frohn 整理成 d3-celestial，本站只取 5 等以內的星。
+https://github.com/ofrohn/d3-celestial
+授權：BSD 3-Clause，全文在最下面。
 
-以上兩種字型都採用 SIL Open Font License 1.1：
+四、字型（只收錄本站用到的字）
+solunar-sans.woff2　Inter：Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+solunar-tc.woff2　Noto Sans TC：Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+兩種字型都採用 SIL Open Font License 1.1：
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 
@@ -56,3 +64,20 @@ This license becomes null and void if any of the above conditions are not met.
 DISCLAIMER
 
 THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--------------------------------------------------
+
+d3-celestial（BSD 3-Clause License）
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,1226 @@
+/* solunar 的樣式。這個檔是配色、字級、導覽列、按鈕，以及首頁每一段共用的版面；
+   首頁的每一段各有自己的檔（10-hero.css…），各節內頁在 9x-*.css。規則寫在 README.md。 */
+
+/* ---------- 配色：黑、白、銀、石墨，加一個日光金。銀是月，金是日 ---------- */
+:root{color-scheme:light;
+ --bg:#fff;--bg2:#f3f5f7;--bg3:#e6eaee;--card:#fff;--fg:#0e1318;--fg2:#56616d;--fg3:#626c77;--line:rgba(14,19,24,.16);--hair:rgba(14,19,24,.08);
+ --accent:#a85400;--accent-s:#fdf0dc;--hot:#c8420f;--hot-s:#fdece4;--cool:#2f62a8;--cool-s:#e9f0fa;--ok:#16824a;--ok-s:#e6f5ec;--bad:#cf2f2a;--bad-s:#fdecea;
+ --silver:linear-gradient(180deg,#0e1318 20%,#5d6976);--dawn:linear-gradient(100deg,#a85400,#e08a12);
+ --bar:rgba(255,255,255,.76);--shadow:0 1px 2px rgba(14,19,24,.05),0 12px 32px -12px rgba(14,19,24,.16);
+ /* 內頁的圖和模擬器（SVG、sims.js）用的顏色 */
+ --paper:#fff;--ink:#0e1318;--ink2:#56616d;--rule:#c9d1d9;--soft:#eef1f4;
+ --sun:#e8a33a;--day:#f6e7c1;--onday:#7a3b00;--path:#c63a17;--axis:#0b7a72;--ground:#5b6b41;--eq:#5d4a9c;--ecl:#855207;--blue:#1f5f9f;--dusk2:#56616d;
+ --sans:"Solunar Sans","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+ --display:"Solunar Sans","Solunar TC","SF Pro Display",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+ --ease:cubic-bezier(.22,.61,.21,1);--gut:clamp(1.25rem,5vw,2.75rem);--r:1.5rem;--bar-h:3rem}
+:root[data-theme=dark],.dark{color-scheme:dark;
+ --bg:#000;--bg2:#0b0e11;--bg3:#161a1f;--card:#12161a;--fg:#f3f6f9;--fg2:#9ba6b2;--fg3:#7d8894;--line:rgba(235,242,250,.2);--hair:rgba(235,242,250,.1);
+ --accent:#ffc061;--accent-s:#33230a;--hot:#ff8a5c;--hot-s:#3a1a0c;--cool:#9cc4ff;--cool-s:#14243c;--ok:#3ecf7c;--ok-s:#0c2a18;--bad:#ff6a5e;--bad-s:#3a1210;
+ --silver:linear-gradient(180deg,#fff 25%,#8e9aa7);--dawn:linear-gradient(100deg,#fff0cc,#ffb040);
+ --paper:#12161a;--ink:#f3f6f9;--ink2:#9ba6b2;--rule:#343c45;--soft:#1a2026;
+ --sun:#f2b84b;--day:#5d5233;--onday:#ffeebc;--path:#ff7a5c;--axis:#6fd3c6;--ground:#a6b987;--eq:#b7a4f5;--ecl:#efbd62;--blue:#8dbcf0;--dusk2:#9ba6b2;
+ --bar:rgba(8,10,13,.72);--shadow:0 0 0 1px rgba(235,242,250,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+ --bg:#000;--bg2:#0b0e11;--bg3:#161a1f;--card:#12161a;--fg:#f3f6f9;--fg2:#9ba6b2;--fg3:#7d8894;--line:rgba(235,242,250,.2);--hair:rgba(235,242,250,.1);
+ --accent:#ffc061;--accent-s:#33230a;--hot:#ff8a5c;--hot-s:#3a1a0c;--cool:#9cc4ff;--cool-s:#14243c;--ok:#3ecf7c;--ok-s:#0c2a18;--bad:#ff6a5e;--bad-s:#3a1210;
+ --silver:linear-gradient(180deg,#fff 25%,#8e9aa7);--dawn:linear-gradient(100deg,#fff0cc,#ffb040);
+ --paper:#12161a;--ink:#f3f6f9;--ink2:#9ba6b2;--rule:#343c45;--soft:#1a2026;
+ --sun:#f2b84b;--day:#5d5233;--onday:#ffeebc;--path:#ff7a5c;--axis:#6fd3c6;--ground:#a6b987;--eq:#b7a4f5;--ecl:#efbd62;--blue:#8dbcf0;--dusk2:#9ba6b2;
+ --bar:rgba(8,10,13,.72);--shadow:0 0 0 1px rgba(235,242,250,.06)}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:4.5rem;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.7 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
+main{display:block;overflow-x:clip}
+.js main>section{display:none}.js main>section.on{display:block}      /* 沒有 JavaScript 時整本攤開 */
+img,svg,canvas{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:.35rem}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- 字級。.d 是「標題的字」：中文用 Solunar TC 的粗體，建置時只收這些字 ---------- */
+h1,h2,h3,h4,.d{font-family:var(--display);font-weight:700;letter-spacing:-.012em;word-break:keep-all;line-break:strict;text-wrap:balance;margin:0}
+.eyebrow{font:600 clamp(1.02rem,.9rem + .7vw,1.4rem)/1.3 var(--display);letter-spacing:0;color:var(--accent);margin:0 0 .7em}
+.h-xl{font-size:min(12.2vw,clamp(2.6rem,1.5rem + 5.6vw,5.6rem));line-height:1.08;letter-spacing:-.02em}
+.h-l{font-size:clamp(2.1rem,1.4rem + 3.4vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
+.h-m{font-size:clamp(1.45rem,1.2rem + 1.2vw,2rem);line-height:1.22}
+.lead{font:600 clamp(1.12rem,1rem + .62vw,1.5rem)/1.5 var(--sans);color:var(--fg2);margin:1.1em 0 0;text-wrap:pretty}
+.lead b,.lead strong{color:var(--fg);font-weight:600}
+.note{font-size:.82rem;line-height:1.6;color:var(--fg3)}
+.ink{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case"}
+
+/* ---------- 按鈕 ---------- */
+.btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:.4em;border:0;border-radius:99rem;background:var(--fg);color:var(--bg);font:600 1.0625rem/1.2 var(--sans);padding:.86em 1.5em;text-decoration:none;transition:transform .25s var(--ease),background-color .25s,opacity .25s;-webkit-tap-highlight-color:transparent}
+.btn:hover,.pill:hover{text-decoration:none;opacity:.86}.btn:active,.pill:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+a.more{display:inline-flex;align-items:center;gap:.25em;font-weight:600;color:var(--accent)}
+a.more::after{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-left:.1em;transition:translate .25s var(--ease)}
+a.more:hover{text-decoration:none}a.more:hover::after{translate:.2em 0}
+
+/* ---------- 月亮：真實月面影像打上 30 種角度的日光。--k 是第幾格（0 新月、7 上弦、15 滿月、22 下弦），--s 是大小 ---------- */
+.ph{display:inline-block;flex:none;width:var(--s,1em);height:var(--s,1em);border-radius:50%;background:#0a0e1a url(phases.webp) calc(var(--k,0)*100%/29) 0/3000% 100% no-repeat}
+:root[data-theme=dark] .ph,.dark .ph{box-shadow:0 0 0 1px rgba(200,212,226,.26)}      /* 深色底上，新月也要看得到輪廓 */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ph{box-shadow:0 0 0 1px rgba(200,212,226,.26)}}
+
+/* ---------- 導覽列：半透明，黏在上面 ---------- */
+.bar{position:fixed;inset:0 0 auto;z-index:50;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top);transition:background-color .4s,border-color .4s}
+.bar-in{height:var(--bar-h);display:flex;align-items:center;gap:.35rem;width:min(100%,78rem);margin:auto;padding:0 max(.9rem,env(safe-area-inset-right)) 0 max(var(--gut),env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;min-height:2.75rem;font:700 1.28rem/1 var(--display);letter-spacing:-.035em;color:var(--fg);padding-right:.3rem}
+.brand:hover{text-decoration:none}
+.now-at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:var(--fg2);padding-left:.55rem}
+.bar button{background:none;border:0;font-size:.82rem;color:var(--fg);opacity:.86;padding:.65rem .6rem;border-radius:.6rem}
+.bar button:hover{opacity:1}
+#btnTheme{position:relative;font-size:0;width:2.75rem;height:2.75rem;padding:0;flex:none}
+#btnTheme::before{content:"";position:absolute;inset:0;margin:auto;width:1.05rem;height:1.05rem;border-radius:50%;box-shadow:inset -.34rem -.2rem 0 0 currentColor;transform:rotate(-20deg)}
+:root[data-theme=dark] #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #btnTheme::before{box-shadow:none;background:currentColor;width:.62rem;height:.62rem;outline:2px dotted currentColor;outline-offset:3px;transform:none}}
+.bar .pill{font-size:.78rem;padding:.5em 1em;margin-left:.25rem}
+body:not(.at-home) #barGo{display:none}
+.read{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.read i{display:block;height:100%;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.at-home .read{display:none}
+/* 首頁：導覽列跟著底下那一段變深或變淺，由 Solunar.bar() 設定 data-bar */
+.at-home[data-bar=dark] .bar{--bar:rgba(6,8,11,.6);--fg:#f3f6f9;--fg2:#9ba6b2;--bg:#000;--hair:rgba(235,242,250,.1);--accent:#ffc061;color:var(--fg)}
+.at-home[data-bar=light] .bar{--bar:rgba(255,255,255,.78);--fg:#0e1318;--fg2:#56616d;--bg:#fff;--hair:rgba(14,19,24,.08);--accent:#a85400;color:var(--fg)}
+
+/* ---------- 首頁共用：一段（band）、黏住的場景（scene）、字幕（beat）、進場（rise） ---------- */
+.home{background:var(--bg);color:var(--fg)}
+.wrap{width:min(100% - var(--gut)*2,61rem);margin-inline:auto}
+.wrap.w{width:min(100% - var(--gut)*2,76rem)}
+.band{position:relative;padding:clamp(5.5rem,4rem + 9vw,11rem) 0;background:var(--bg);color:var(--fg)}
+.band.alt{background:var(--bg2)}
+.band>.wrap>header{margin-bottom:clamp(2.5rem,6vw,4.5rem)}
+.scene{position:relative;height:var(--len,300vh);background:var(--bg);color:var(--fg)}
+.pin{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;contain:paint}
+.pin>canvas,.pin>.stage{position:absolute;inset:0;width:100%;height:100%}
+.pin>.safe{position:absolute;inset:0 0 auto;height:100vh;height:100svh;pointer-events:none}      /* 手機網址列收起來時畫面會變高；字放在一定看得到的這一塊 */
+.safe>*{pointer-events:auto}
+.beat{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(2.2rem,8vh,5.5rem);max-width:34rem;opacity:0;visibility:hidden;will-change:opacity,transform}
+.beat.top{bottom:auto;top:calc(var(--bar-h) + clamp(1.6rem,6vh,4rem))}
+.beat.mid{left:0;right:0;margin-inline:auto;text-align:center;padding-inline:var(--gut);max-width:46rem}
+.beat h2,.beat h3{font-size:clamp(2rem,1.3rem + 3.6vw,3.6rem);line-height:1.12;letter-spacing:-.016em}
+.beat p:not(.d,.eyebrow){font:600 clamp(1.05rem,.98rem + .5vw,1.32rem)/1.5 var(--sans);color:var(--fg2);margin:.7em 0 0;text-wrap:pretty}
+.beat p b{color:var(--fg);font-weight:600}
+@media (min-width:60rem){.beat{left:max(var(--gut),50% - 38rem + var(--gut))}.beat.r{left:auto;right:max(var(--gut),50% - 38rem + var(--gut))}.beat.mid{left:0;right:0}}
+.still{display:none}.no-gl .still{display:block}.no-gl>.pin>canvas{display:none}
+.js .rise{opacity:0;transform:translate3d(0,2rem,0);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js .rise.in{opacity:1;transform:none}
+/* 沒有 JavaScript：場景不黏住，字幕一句一句排下來 */
+.nojs .scene{height:auto}.nojs .pin{position:relative;height:auto;min-height:60vh;padding:6rem 0 3rem}
+.nojs .pin>.safe{position:static;height:auto}.nojs .beat{position:static;opacity:1;visibility:visible;margin:2.2rem var(--gut)}
+.nojs .pin>canvas{display:none}.nojs .still{display:block}
+.nojs-msg{display:none;margin:0;padding:1rem var(--gut);background:var(--bg2);color:var(--fg2);font-size:.9rem}
+.nojs .nojs-msg{display:block}.nojs .bar button,.nojs #barGo{display:none}
+@media (prefers-reduced-motion:reduce){.js .rise{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media print{.bar,.toc,.shade,.home .scene canvas{display:none!important}}
+/* 開場：日全食。畫面由 10-hero.js 的著色器畫；字標是真的字，光用漸層算，從太陽的位置照下來。
+   --hero-r 太陽半徑、--hero-f 字標字級、--hero-x --hero-y 太陽圓心。著色器、字的打光、定格畫面都用這幾個數，構圖才會一致 */
+.hero{--hero-r:min(21.5vw,13.6svh);--hero-f:min(26.7vw,17rem,30svh);--hero-x:50%;--hero-y:calc(48svh - var(--hero-f)*.171 - var(--hero-r));
+ --hero-t:calc(56svh - var(--hero-f)*.3);--hero-s:calc(var(--hero-y) - var(--hero-t));--hero-d:calc(56svh - var(--hero-y));--hero-l:50%;--hero-m:1;--hero-q:2.7;--hero-k:0}
+ /* t 字標的上緣；從字標的左上角量，太陽在右邊 l、下面 s（在上面就是負的）；d 太陽到字的距離；m 光在字上淡得多慢、q 鑽石的光最後照到多遠（都以字級為單位）、k 照到哪裡了（0–1） */
+.hero.dark{--bg:#000;background:#000}
+.hero-sun{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.hero .copy{position:absolute;inset:0;will-change:opacity}
+/* 字標疊兩層：底下那層亮，上面那層暗一點、低一點點，朝上的邊緣就露出一道亮邊。
+   光有兩道：日冕從正上方照（--hero-i 多亮），鑽石從右上方照（--hero-k 照到多遠） */
+.hero-word{position:absolute;left:0;right:0;top:var(--hero-t);margin:0;text-align:center;text-indent:-.06em;font-size:var(--hero-f);line-height:1;letter-spacing:-.045em;white-space:nowrap;--hero-i:1;--a:255 255 255;--b:236 240 243;--c:158 167 175;--e:92 100 108;--g:58 65 72}
+.hero-word::after{content:"solunar";position:absolute;inset:0;transform:translateY(calc(var(--hero-f)*.0065));--a:248 250 251;--b:206 212 218;--c:112 121 129;--e:50 57 63;--g:28 33 38}
+.hero-word,.hero-word::after{color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:radial-gradient(circle at calc(var(--hero-l) + var(--hero-r)*.94) calc(var(--hero-s) - var(--hero-r)*.34),#fff6e4 calc(var(--hero-d)*.7 + var(--hero-f)*(var(--hero-q)*var(--hero-k) - 1.9)),#ffe9c000 calc(var(--hero-d)*.7 + var(--hero-f)*var(--hero-q)*var(--hero-k))),
+  radial-gradient(circle at var(--hero-l) var(--hero-s),rgb(var(--a)/var(--hero-i)) calc(var(--hero-d) - var(--hero-f)*.12*var(--hero-m)),rgb(var(--b)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.08*var(--hero-m)),rgb(var(--c)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.46*var(--hero-m)),rgb(var(--e)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*.86*var(--hero-m)),rgb(var(--g)/var(--hero-i)) calc(var(--hero-d) + var(--hero-f)*1.35*var(--hero-m)))}
+.hero .base{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(clamp(1.6rem,5vh,3.2rem) + env(safe-area-inset-bottom));text-align:center}
+.hero .eyebrow{color:#aeb8c3;font-size:clamp(.86rem,.8rem + .3vw,1.02rem);letter-spacing:.06em;margin:0 0 .5rem}
+.hero .tag{font-size:clamp(1.5rem,1.2rem + 1.5vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 1.1rem}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0}
+.hero .copy .btn{background:#fff;color:#05080b}
+.hero .copy .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#resume:not([hidden])+#start{display:none}
+.hero .beat.mid{inset:0;max-width:none;display:grid;align-content:center;justify-items:center}
+.hero-ming{font-size:min(14.6vw,7.4rem,17svh);line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
+/* 日是金、月是銀，明是兩個合在一起（左邊的日占字寬的 43%） */
+.hero .hero-ming{--ri:#c87410;--ri2:#a85400;--yue:#5d6976;--yue2:#7d8894}
+.hero.dark .hero-ming{--ri:#ffdf9c;--ri2:#ffb040;--yue:#fff;--yue2:#a3afbb}
+.hero .hero-ming b{font-weight:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-ri{background-image:linear-gradient(var(--ri),var(--ri2))}
+.hero-yue{background-image:linear-gradient(var(--yue),var(--yue2))}
+.hero-both{background-image:linear-gradient(var(--ri),var(--ri2)),linear-gradient(var(--yue),var(--yue2));background-size:43% 100%,57% 100%;background-position:0 0,100% 0;background-repeat:no-repeat}
+.hero .cue{position:absolute;left:50%;bottom:.55rem;width:1px;height:1.1rem;background:linear-gradient(#fff0,#fff9);opacity:0;animation:hero-cue 2.4s var(--ease) 2.5s infinite}
+@keyframes hero-cue{0%{opacity:0;transform:translateY(-.5rem)}40%{opacity:1}100%{opacity:0;transform:translateY(.5rem)}}
+@media (prefers-reduced-motion:reduce){.hero .cue{animation:none}}
+/* 筆電的矮視窗：字標小一點、整組往上，下面才放得下標語和按鈕 */
+@media (orientation:landscape) and (max-height:50rem){.hero{--hero-f:min(26.7vw,17rem,27svh);--hero-y:calc(45.5svh - var(--hero-f)*.171 - var(--hero-r));--hero-t:calc(53svh - var(--hero-f)*.3);--hero-d:calc(53svh - var(--hero-y))}}
+/* 橫著拿的手機：日食在左，字在右，光從左邊照過來 */
+@media (orientation:landscape) and (max-height:38rem){
+ .hero{--hero-r:21svh;--hero-f:min(13.2vw,34svh);--hero-x:27%;--hero-y:56svh;--hero-t:25svh;--hero-d:20vw;--hero-l:-20vw;--hero-m:4;--hero-q:5.6}
+ .hero .hero-word{left:47%;text-align:left;text-indent:-.045em}.hero .hero-word::after{transform:translate(calc(var(--hero-f)*.0065),calc(var(--hero-f)*.003))}
+ .hero .base{left:47%;top:calc(var(--hero-t) + var(--hero-f)*.864 + 1.1rem);bottom:auto;text-align:left}.hero .cta{justify-content:flex-start}.hero .eyebrow{margin-bottom:.3rem}.hero .tag{margin-bottom:.9rem}
+}
+/* 沒有 WebGL 或沒有 JavaScript 時的開場：同一個構圖，用漸層畫。i 是月亮；::before 是日冕：左右長、上下短的一圈光，刷上三種間距的暗線，看起來就是細絲；
+   .still::after 是太陽露出來以後漫開的光，--hero-v 是它照到多遠，由捲動決定，沒有 JavaScript 時是 0 */
+.hero .still{position:absolute;inset:0;height:100svh;isolation:isolate;--hero-v:0}
+.hero .still i{position:absolute;left:var(--hero-x);top:var(--hero-y);width:calc(var(--hero-r)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#0b0d10 55%,#050607 80%,#1c2126)}
+.hero .still i::before{content:"";position:absolute;inset:-190%;border-radius:50%;
+ background:repeating-conic-gradient(from 2deg,#0000 0 .5deg,#0007 1.1deg 1.4deg,#0000 2.3deg),repeating-conic-gradient(#0000 0 1.3deg,#0009 2.6deg 3deg,#0000 5.3deg),repeating-conic-gradient(from 7deg,#0000 0 6deg,#0008 9deg 10deg,#0000 17deg),
+  conic-gradient(#e4ecf43d,#e4ecf438 22deg,#e4ecf4a6 58deg,#e4ecf4e6 75deg,#e4ecf499 95deg,#e4ecf42e 128deg,#e4ecf43d 160deg,#e4ecf433 200deg,#e4ecf49e 236deg,#e4ecf4e0 256deg,#e4ecf494 276deg,#e4ecf433 312deg,#e4ecf43d);
+ -webkit-mask:radial-gradient(closest-side,#0000 20.8%,#000 21.4%,#0009 28%,#0004 42%,#0001 68%,#0000 97%);mask:radial-gradient(closest-side,#0000 20.8%,#000 21.4%,#0009 28%,#0004 42%,#0001 68%,#0000 97%)}
+.hero .still i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 calc(var(--hero-r)*.045) calc(var(--hero-r)*.028) #fff,0 0 calc(var(--hero-r)*.22) calc(var(--hero-r)*.07) rgba(238,244,252,.72),0 0 calc(var(--hero-r)*.9) calc(var(--hero-r)*.14) rgba(205,219,236,.3)}      /* 貼著月亮邊緣最亮的一圈 */
+.hero .still::after{content:"";position:absolute;inset:0 0 -20svh;--v:calc(var(--hero-r)*var(--hero-v));background:radial-gradient(circle at calc(var(--hero-x) + var(--hero-r)*.92) calc(var(--hero-y) - var(--hero-r)*.32),#fff calc(var(--v)*.24),#fff0cc calc(var(--v)*.42),#ffc061 calc(var(--v)*.82),#e08a12 calc(var(--v)*1.4),#a85400 calc(var(--v)*2.3),#4a2000e6 calc(var(--v)*3.8),#1e0c0080 calc(var(--v)*6),#1e0c0000 calc(var(--v)*9));mix-blend-mode:screen}
+.nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:relative;height:auto}.nojs .hero .copy{position:relative;height:100svh}.nojs .hero .beat{position:static;margin:0;padding:6rem var(--gut)}
+/* 開場之後的一段話：往下滑，字一句一句亮起來。每一小句都比最窄的手機一行還短，換行只會落在句子之間。
+   最後一行是日光的金色，前後兩小句的漸層接在一起（起、中、迄三個顏色） */
+.intro{padding-top:clamp(3rem,10vw,7rem);--intro-a:#a85400;--intro-m:#bb6605;--intro-b:#cd780b}
+.say{font-size:clamp(1.9rem,1.2rem + 3.6vw,3.9rem);line-height:1.3;letter-spacing:-.016em;max-width:15.4em;margin:0;color:var(--fg);text-wrap:wrap}
+.say em{display:block;font-style:normal}
+.intro-keep{display:inline-block}      /* 放得下的時候整句留在同一行，最窄的手機才從中間換行 */
+.intro .note{word-break:keep-all}
+.js .say span{color:var(--bg3);color:color-mix(in srgb,var(--fg) 19%,var(--bg));transition:color .5s var(--ease)}
+.js .say span.on{color:var(--fg)}
+.js .say em span.on{color:transparent;background:linear-gradient(100deg,var(--intro-a),var(--intro-m));-webkit-background-clip:text;background-clip:text}
+.js .say em span:last-of-type.on{background-image:linear-gradient(100deg,var(--intro-m),var(--intro-b))}
+.nojs .say em{color:var(--accent)}
+:root[data-theme=dark] .intro{--intro-a:#fff0cc;--intro-m:#ffd086;--intro-b:#ffb040}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .intro{--intro-a:#fff0cc;--intro-m:#ffd086;--intro-b:#ffb040}}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:clamp(1.6rem,6vw,5rem);margin:clamp(3.5rem,9vw,7rem) 0 1.6rem}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.stats dd{margin:0;font-weight:700;font-size:clamp(3rem,1.6rem + 7vw,6.5rem);line-height:1;letter-spacing:-.04em;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats dt{font-weight:600;font-size:clamp(.9rem,.82rem + .4vw,1.15rem);color:var(--fg2);margin-top:.5rem;max-width:7em;line-height:1.35}
+/* 七個重點：一排可以左右滑的大卡片。捲動完全交給瀏覽器，25-highlights.js 只更新圓點和按鈕。
+   每張圖畫在 400×640 的格子裡，寬度跟著卡片、底邊對齊卡片底邊；卡片比較矮時，少掉的是上面的天空 */
+.highlights{--hl-w:min(84vw,24rem);--hl-h:clamp(27rem,64vh,36rem);--hl-gap:.75rem;--hl-x:max(var(--gut),50% - 38rem)}
+.hl-row{display:flex;gap:var(--hl-gap);margin:-1rem 0 -2.4rem;padding:1rem var(--hl-x) 2.4rem;list-style:none;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--hl-x);scrollbar-width:none}
+.hl-row::-webkit-scrollbar{display:none}
+.hl-row>li{flex:none;width:var(--hl-w);scroll-snap-align:start;scroll-snap-stop:always}
+.hl-card{--hl-sky:#000;position:relative;display:block;height:var(--hl-h);border-radius:calc(var(--r) + .25rem);overflow:hidden;isolation:isolate;background:var(--hl-sky);color:var(--fg);-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease)}
+.hl-card:hover{text-decoration:none}.hl-card:active{transform:scale(.985)}
+/* 夜間配色的頁面也是黑的：深色卡片描一圈細邊，才看得出是一張一張的卡片 */
+:root[data-theme=dark] .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root[data-theme=dark] .hl-noon{--hl-sky:#fbf4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hl-card.dark{box-shadow:0 0 0 1px rgba(235,242,250,.13)}:root:not([data-theme=light]) .hl-noon{--hl-sky:#fbf4e6}}      /* 白卡片也調暗一點點，晚上看不刺眼 */
+/* 字的底下墊一層卡片自己的顏色，往下淡掉：不管卡片多矮，圖都不會跑到字的後面 */
+.hl-txt{position:relative;padding:1.45rem 1.4rem 2.2rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.2rem),transparent)}
+.hl-txt small{display:block;font-size:.92rem;line-height:1.3;color:var(--fg2);letter-spacing:0;margin:0 0 .5rem}
+.hl-txt h3{max-width:7em;font-size:clamp(1.8rem,1.2rem + 3.2vw,2.5rem);line-height:1.14;letter-spacing:-.018em}
+.hl-txt p{margin:.6rem 0 0;font-size:clamp(.88rem,.2rem + 3.1vw,.97rem);line-height:1.5;color:#b4bfca;word-break:keep-all}
+/* 右上角的小箭頭：點下去會到那一節 */
+.hl-card::before,.hl-card::after{content:"";position:absolute;z-index:1;top:1.2rem;right:1.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(235,242,250,.12);transition:background-color .25s}
+.hl-card::after{top:1.86rem;right:1.93rem;width:.5rem;height:.5rem;border-radius:0;background:none;border:solid #dfe8f1;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+/* 圖 */
+.hl-art{position:absolute;z-index:-1;left:-5%;right:-5%;bottom:0;aspect-ratio:400/640}
+.hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl-art text{font:600 14.5px/1 var(--sans);fill:#dfe8f1}
+.hl-art .hl-big{font:700 20px/1 var(--display);letter-spacing:-.01em;fill:var(--accent)}      /* 圖裡要記的那個數字 */
+.hl-art :is(.hl-dir,.hl-day){font:700 19px/1 var(--display);letter-spacing:0;fill:#f3f6f9}.hl-art .hl-day{font-size:23px}.hl-art .hl-gold{fill:#ffc061}
+/* 月亮：真實月面。--hl-t 是染上的顏色（靠近地平線的月亮偏橙），--hl-q 是轉的角度 */
+.hl-moon{--hl-t:#fff;position:absolute;width:22%;aspect-ratio:1;translate:-50% -50%;rotate:var(--hl-q,0deg);border-radius:50%;background:linear-gradient(var(--hl-t),var(--hl-t)),linear-gradient(#383838,#383838),url(moon.webp) center/cover;background-blend-mode:multiply,color-dodge;box-shadow:0 0 2.2rem .1rem rgba(214,228,244,.24)}
+.hl-low{--hl-t:#ffb87c;box-shadow:0 0 2.4rem .3rem rgba(255,178,118,.32)}
+/* 月全食：陽光穿過地球大氣，剩下的紅光照在月面上；靠近本影邊緣的那一側比較亮 */
+.hl-cop{width:39%;background:radial-gradient(circle at 8% 88%,#ffc27a,#e9793a 26%,#a83c1a 54%,#5c1a10 84%,#3d100c),linear-gradient(#4a4a4a,#4a4a4a),url(moon.webp) center/cover;background-blend-mode:multiply,color-dodge;box-shadow:0 0 3rem .2rem rgba(210,92,44,.22)}
+.hl-sol{opacity:0}      /* 最後太陽整個被擋住；進場時才看得到它 */
+.hl-out use,.hl-us{mix-blend-mode:screen}      /* 星系的小圖是黑底的 */
+/* 白天的那一張 */
+.hl-noon{--hl-sky:#fff;--fg:#1d1408;--fg2:#7a5a1e;color:var(--fg);box-shadow:0 1px 2px rgba(14,19,24,.05),0 14px 34px -14px rgba(90,60,10,.28)}
+.hl-noon .hl-txt p{color:#5d4a2c}
+.hl-shade{transform:scaleX(0);transform-origin:200px 0}
+.hl-noon::before{background:rgba(120,80,10,.1)}.hl-noon::after{border-color:#5d4a2c}
+.hl-noon .hl-art text{fill:#5d4a2c}
+/* 圓點與按鈕 */
+.hl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.6rem}
+.hl-dots{--hl-a:0;--hl-n:1;position:relative;display:flex;gap:.6rem;height:.5rem;margin:0 auto 0 0;width:9.35rem}
+.hl-dots i{width:.5rem;height:.5rem;border-radius:1rem;background:color-mix(in srgb,var(--fg) 26%,transparent);transform:translateX(calc(clamp(0,var(--hl-k) - var(--hl-a) - var(--hl-n) + 1,1)*1.25rem));transition:transform .45s var(--ease)}
+.hl-dots b{position:absolute;left:0;top:0;z-index:1;height:.5rem;width:calc(1.75rem + (var(--hl-n) - 1)*1.1rem);border-radius:1rem;background:var(--fg);transform:translateX(calc(var(--hl-a)*1.1rem));transition:transform .45s var(--ease)}
+.hl-ctl button{display:grid;place-items:center;width:3rem;height:3rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);transition:background-color .2s,opacity .2s,transform .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.hl-ctl button:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}.hl-ctl button:active{transform:scale(.94)}
+.hl-ctl button::before{content:"";width:.62rem;height:.62rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.12rem) rotate(45deg)}
+.hl-ctl .hl-prev::before{transform:translateX(.12rem) rotate(-135deg)}
+.hl-ctl button[aria-disabled=true]{opacity:.36;cursor:default;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.nojs .hl-ctl{display:none}
+@media (prefers-reduced-motion:reduce){.hl-dots :is(b,i),.hl-card{transition:none}}
+@media (hover:hover){.hl-card:hover::before{background:rgba(235,242,250,.24)}.hl-noon:hover::before{background:rgba(120,80,10,.2)}}
+/* 卡片露出來時動一次，每一個動作都是那張圖要講的事；沒有 JavaScript 或減少動態時，直接是最後的樣子 */
+@media (prefers-reduced-motion:no-preference){
+ .js .hl-fade{opacity:0;transition:opacity 1s var(--ease) 2.1s}.js .hl-on .hl-fade{opacity:1}
+ /* 星跡：曝光一小時，每條弧一起長到 15°（每條弧的 pathLength 都是 1） */
+ .js .hl-arc{stroke-dasharray:1 1.1;stroke-dashoffset:.97;transition:stroke-dashoffset 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-arc{stroke-dashoffset:0}
+ /* 緯度：往北走，整片北天升高，北極星從地平線升到 25° */
+ .js .hl-north{transform:translateY(120.3px);transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-rise{transform:scaleY(0);transform-origin:0 532px;transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on :is(.hl-north,.hl-rise){transform:none}
+ /* 正午太陽：從冬至走到夏至，影子縮到不見 */
+ .js .hl-sun{transform:rotate(-47deg);transform-origin:200px 486px;transition:transform 2.6s cubic-bezier(.45,.05,.3,1) .3s}.js .hl-on .hl-sun{transform:none}
+ .js .hl-beam{opacity:0;transition:opacity 1.1s var(--ease) 2.2s}.js .hl-on .hl-beam{opacity:1}
+ .js .hl-shade{transform:none;transition:transform 2.6s cubic-bezier(.45,.05,.3,1) .3s}.js .hl-on .hl-shade{transform:scaleX(0)}
+ /* 滿月：傍晚到清晨，一次一次曝光。衝：從傍晚到清晨，每一刻都連得到火星 */
+ .js .hl-in{opacity:0;transition:opacity .9s var(--ease) calc(.25s + var(--hl-d,0)*var(--hl-e,.26s))}.hl-full{--hl-e:.42s}.js .hl-on .hl-in{opacity:1}
+ .js .hl-turn{transform:rotate(14.55deg);transform-origin:142px 446px;transition:transform 2.4s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-turn{transform:none}
+ /* 日食：月球往東（左）移，從太陽的西緣開始遮；剩最後一點光時，日冕才看得到 */
+ .js .hl-new{transform:translate(170px,-62px);transition:transform 2.2s cubic-bezier(.35,.1,.45,1) .2s}.js .hl-on .hl-new{transform:none}
+ .js .hl-sol{opacity:1;transition:opacity .5s linear 1.9s}.js .hl-on .hl-sol{opacity:0}
+ .js :is(.hl-cor,.hl-gem){opacity:0;transition:opacity 1.1s var(--ease) 1.8s}.js .hl-on :is(.hl-cor,.hl-gem){opacity:1}
+ /* 月食：地球的影子從月球的東緣（左）蓋過去。蓋在上面的亮月亮，被一個大圓慢慢遮掉 */
+ .js .hl-cop::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(#383838,#383838),url(moon.webp) center/cover;background-blend-mode:color-dodge;--hl-m:radial-gradient(closest-side,transparent 31.5%,#000 34%);-webkit-mask:var(--hl-m) 76.5% 50%/800% 800% no-repeat;mask:var(--hl-m) 76.5% 50%/800% 800% no-repeat;transition:-webkit-mask-position 2.6s cubic-bezier(.4,.1,.4,1) .7s,mask-position 2.6s cubic-bezier(.4,.1,.4,1) .7s}
+ .js .hl-on .hl-cop::after{-webkit-mask-position:59% 50%;mask-position:59% 50%}
+ /* 哈伯定律：同一段時間，每個星系從原來的位置退到現在的位置，愈遠的走得愈長 */
+ .js .hl-out use{translate:var(--x) var(--y);transition:translate 2.6s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-out use{translate:0 0}
+ .js .hl-tr use{transform:scaleX(0);transition:transform 2.6s cubic-bezier(.4,.1,.25,1) .2s}.js .hl-on .hl-tr use{transform:none}
+}
+/* 左右滑的時候，圖比卡片慢一點點 */
+@supports (animation-timeline:view(inline)){@media (prefers-reduced-motion:no-preference){
+ .hl-card{view-timeline:--hl-v inline}
+ .hl-art{animation:hl-pan linear both;animation-timeline:--hl-v}
+}}
+@keyframes hl-pan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+@media (min-width:60rem){
+ .highlights{--hl-w:26.25rem;--hl-h:clamp(34rem,70vh,42rem);--hl-gap:1.25rem}
+ .hl-row>li{scroll-snap-stop:normal}
+ .hl-txt{padding:1.9rem 1.9rem 2.6rem;background:linear-gradient(var(--hl-sky) calc(100% - 2.6rem),transparent)}.hl-txt small{font-size:1rem}.hl-txt p{font-size:1.05rem}
+ .hl-ctl{justify-content:flex-end;gap:1rem;margin-top:2rem}.hl-dots{margin:0 1rem 0 0}
+}
+/* 小手機：圖跟著卡片縮小，圖裡的字放大一點，螢幕上才有 13px */
+@media (max-width:374px){.hl-art text{font-size:15.8px}}
+@media (max-width:339px){.hl-art text{font-size:17.6px}}
+/* 手機橫放：卡片變矮變寬，字在左邊，圖在右邊。圖的大小跟著卡片的高度，構圖才不會變 */
+@media (max-height:30rem) and (orientation:landscape){
+ .highlights{--hl-w:min(33rem,100vw - var(--gut)*2);--hl-h:clamp(15.5rem,100vh - 5.8rem,19rem)}
+ .hl-txt{width:15rem;padding:1.35rem 0 0 1.4rem;background:none}
+ .hl-txt h3{font-size:1.72rem}.hl-txt p{font-size:.92rem}
+ .hl-art{left:auto;right:-.6rem;width:calc(var(--hl-h)*1.03);--hl-l:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 5%,#000 11%);-webkit-mask-image:var(--hl-l);mask-image:var(--hl-l)}.hl-art text{font-size:17.1px}
+ .hl-card.dark::before{background:rgba(36,42,49,.88)}      /* 箭頭底下現在是圖 */
+}
+@media (max-height:22rem) and (orientation:landscape){.hl-art text{font-size:20.5px}.hl-art .hl-big{font-size:22px}}
+/* 星空：天空和遠山由 30-sky.js 的著色器畫；近的山脊和人是 SVG，字是一般的元素。
+   --sky-hy 是地平線離畫面頂端多遠，由程式依字幕的高度決定，字幕才會全部落在山脊底下的黑色裡 */
+.sky{--bg:#000;--sky-hy:62svh;background:#000}
+.sky .beat p:not(.d,.eyebrow){word-break:keep-all}.sky .beat p span{display:inline-block}                    /* 只在標點後面換行，一句一行比較好讀 */
+.sky-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sky-hud path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sky-hud g,.sky-fig{opacity:0}
+.sky-bow{stroke:var(--accent);stroke-width:1.5}
+.sky-edge{stroke:#e9eef4;stroke-opacity:.45;stroke-width:1}
+.sky-fig{stroke:#e3eaf2;stroke-opacity:.7;stroke-width:1.1}
+/* 近處的山脊：一個人站在正中間 */
+.sky-land{position:absolute;left:0;top:calc(var(--sky-hy) - 80px);width:100%;height:280px;fill:#000;pointer-events:none}
+/* 沒有 WebGL：靜態的星跡，下緣就是地平線 */
+.sky-still{position:absolute;left:0;top:0;width:100%;height:var(--sky-hy);background:linear-gradient(#04060b,#070b11 45%,#0f161d 74%,#1f292f 92%,#394241)}
+/* 標示 */
+.sky-tags,.sky-tags b{position:absolute;left:0;top:0;pointer-events:none}
+.sky-tags b{font:600 .875rem/1.3 var(--sans);white-space:nowrap;color:#f3f6f9;opacity:0;visibility:hidden;will-change:transform,opacity;text-shadow:0 0 4px #05080c,0 0 9px #05080c,0 0 16px #05080c}
+.sky-tags i,.sky-tags em{font-style:normal;display:block}
+.sky-tags [data-t=turn] i{color:#d3dbe4}.sky-tags [data-t=turn] em{font-size:1.75rem;line-height:1.1;color:var(--accent)}
+.sky-tags .sky-alt{translate:-100% 0;color:var(--accent);border-radius:4px;background:rgba(6,9,13,.78);box-shadow:0 0 7px 4px rgba(6,9,13,.78)}      /* 底色擋住後面的星跡，免得「仰角 90°」中間像有一個負號 */
+.sky-tags .sky-way{font:700 1.15rem/1 var(--display);translate:-50% -50%;text-shadow:none}
+.sky-tags .sky-name{font:700 1.1rem/1.3 var(--display);translate:-50% 0}
+.sky-tags .sky-star{color:#dbe3ec}
+/* 月亮畫得比實際大，看得出月相就好；外面一圈淡淡的光 */
+.sky-tags .sky-moon{--s:1.5rem;width:0;height:0}
+.sky-moon .ph{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2)}
+.sky-moon::before{content:"";position:absolute;inset:-5rem;background:radial-gradient(closest-side,rgba(214,226,240,.34),rgba(170,190,214,.10) 34%,rgba(150,172,200,.03) 64%,transparent)}
+.sky-read{position:absolute;left:var(--gut);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.55rem,2vh,1.6rem));display:flex;align-items:flex-end;margin:0;color:#fff;opacity:0;visibility:hidden}
+.sky-read b{font-size:clamp(3rem,min(19vw,10.5vh),9.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.sky-read i{font:600 clamp(.9rem,.76rem + .6vw,1.3rem)/1.35 var(--sans);margin:0 0 .55em .7em}
+.sky-read span{display:block;color:#fff}.sky-read span:first-child{color:#aebbc7}
+/* 結尾的連結，和其他場景同一種排法 */
+.sky-end ul{list-style:none;margin:1rem 0 0;padding:0;max-width:27rem}
+.sky-end li{border-top:1px solid var(--hair)}
+.sky-end a.more{display:flex;min-height:2.85rem;font-size:1rem;color:var(--fg)}
+.sky-end a.more i{font-style:normal;width:2rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.sky-end a.more::after{margin-left:auto;margin-right:.3em;color:var(--accent)}
+/* 橫的畫面：字幕排在人的正下方，標題一行，天空才夠高 */
+@media (min-width:60rem),(min-width:35rem) and (max-height:30rem){
+ .sky .beat{left:0;right:0;margin-inline:auto;max-width:72rem;padding-inline:var(--gut);text-align:center}
+ .sky-end ul{display:flex;justify-content:center;gap:0 2.4rem;max-width:none;margin-top:.9rem}.sky-end li{border:0}.sky-end a.more{align-items:center}.sky-end a.more i{width:auto;margin-right:.55em}.sky-end a.more::after{margin-left:.25em}
+}
+@media (min-width:60rem){
+ .sky-read{left:max(var(--gut),50% - 38rem + var(--gut))}
+ .sky-tags b{font-size:1rem}.sky-tags .sky-way{font-size:1.4rem}.sky-tags .sky-name{font-size:1.35rem}.sky-tags [data-t=turn] em{font-size:2.4rem}
+ .sky-land{top:calc(var(--sky-hy) - 104px);height:364px}
+}
+@media (min-width:35rem) and (max-height:30rem){      /* 手機橫放 */
+ .sky .beat{bottom:.9rem}.sky .beat h2,.sky .beat h3{font-size:1.65rem}.sky .beat p:not(.d,.eyebrow){font-size:.95rem;margin-top:.4em}.sky .beat .eyebrow{display:none}
+ .sky-end ul{margin-top:.1rem;gap:0 1.6rem}.sky-end a.more{font-size:.9rem}
+ .sky-read b{font-size:2.6rem}.sky-read i{margin-bottom:.1em}
+}
+/* 沒有 JavaScript：先看星跡，字幕接在山脊下面 */
+.nojs .sky{--sky-hy:min(38rem,118vw)}.nojs .sky .pin{padding-top:0}.nojs .sky-still{position:relative}.nojs .sky .safe{position:relative;z-index:1;padding-top:1rem}.nojs .sky-hud,.nojs .sky-read,.nojs .sky-tags{display:none}
+/* 太陽：儀器由 40-sun.js 的著色器畫，這裡排字幕、讀數，和疊在畫面上的方位、角度、節氣名 */
+.sun{--sun-gold:#c57408}
+.sun-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.sun-hud>g{opacity:0}.sun-hud>.still{opacity:1}
+.sun-hud text{font:600 .875rem/1 var(--sans);fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
+.sun-hud [data-g=names] text{font:700 1.06rem/1 var(--display);fill:var(--fg)}
+.sun-hud .sun-alt{font:700 1rem/1 var(--display);letter-spacing:-.02em;fill:var(--fg)}
+.sun-line{fill:none;stroke:var(--sun-gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sun-fill{fill:var(--sun-gold);fill-opacity:.22}
+/* 讀數：左邊是太陽多高，右邊是人在哪裡 */
+.sun .safe>.sun-read{position:absolute;top:calc(var(--bar-h) + env(safe-area-inset-top) + 1.1rem);margin:0;opacity:0;color:var(--fg2);font:600 .875rem/1.3 var(--sans);white-space:nowrap}
+.sun-read span,.sun-read b{display:block}
+.sun-read b{color:var(--fg);font-weight:700}
+.sun .safe>.sun-high{left:var(--gut)}
+.sun-high b{font-size:3.9rem;line-height:1;letter-spacing:-.045em;color:var(--fg3);transition:color .25s}
+.sun-on b{color:var(--fg)}.sun-noon span{color:var(--accent)}
+.sun .safe>.sun-where{right:var(--gut);text-align:right}
+.sun-where b{font-size:1.3rem;line-height:1.35}
+.sun .beat h2,.sun .beat h3{font-size:min(8.8vw,clamp(2rem,1.3rem + 3.6vw,3.6rem))}      /* 最窄的手機上「夏至正午，嘉義的竿子」也放得進一行 */
+.sun .beat p{word-break:keep-all}.sun .beat p b{white-space:nowrap}
+/* 沒有 WebGL 或沒有 JavaScript 時的儀器：拉絲金屬、玻璃罩、太陽，都是漸層 */
+.sun{--sun-a:#cfcecb;--sun-b:#f4f3f1;--sun-c:#dbd9d6;--sun-d:#e9e8e5;--sun-e:#a3a9b0;--sun-f:#dfe3e7;--sun-g:#5f7f9e;--sun-h:#6b727a;--sun-i:#3d434a;--sun-j:#ffcf4d}
+.sun-a1{stop-color:var(--sun-a)}.sun-a2{stop-color:var(--sun-b)}.sun-a3{stop-color:var(--sun-c)}.sun-a4{stop-color:var(--sun-d)}.sun-b1{stop-color:var(--sun-e)}.sun-b2{stop-color:var(--sun-f)}
+.sun-c1{stop-color:var(--sun-j);stop-opacity:.75}.sun-c2{stop-color:var(--sun-j);stop-opacity:.2}.sun-c3{stop-color:var(--sun-j);stop-opacity:0}.sun-d1{stop-color:var(--sun-g);stop-opacity:0}.sun-d2{stop-color:var(--sun-g);stop-opacity:.3}
+.sun-hud .still>*{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sun-hud .sun-rim{fill:url(#sun-m2)}.sun-hud .sun-top{fill:url(#sun-m1)}.sun-hud .sun-halo{fill:url(#sun-m3)}.sun-hud .sun-ball{fill:var(--sun-j);stroke:var(--sun-gold);stroke-width:1}
+.sun-axes{stroke:var(--sun-h);stroke-width:.8;stroke-opacity:.5}.sun-shade{stroke:var(--sun-h);stroke-opacity:.6}.sun-pole{stroke:var(--sun-i)}
+.sun-hud .sun-dome{fill:url(#sun-m4);stroke:var(--sun-g);stroke-width:1.6;stroke-opacity:.75}.sun-old{stroke:var(--sun-gold);stroke-width:1.1;stroke-opacity:.5}.sun-now{stroke:var(--sun-gold);stroke-width:2.2}
+:root[data-theme=dark] .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{--sun-gold:var(--accent);--sun-a:#17191c;--sun-b:#34383d;--sun-c:#1c1f22;--sun-d:#25282c;--sun-e:#15181b;--sun-f:#4a5057;--sun-g:#a9bdd2;--sun-h:#7d8894;--sun-i:#b4bdc7}}
+@media (min-width:60rem){
+ .sun .beat{max-width:min(34rem,42vw)}.sun .beat h2,.sun .beat h3{font-size:min(5.1vw,3.6rem)}      /* 「太陽整天不落下。」剛好一行 */
+ .sun-hud text{font-size:1.2rem}.sun-hud [data-g=names] text{font-size:1.5rem}.sun-hud .sun-alt{font-size:1.4rem}.sun-line{stroke-width:2.2}
+ .sun .safe>.sun-read{top:calc(var(--bar-h) + clamp(2rem,6vh,4rem));font-size:1.1rem}
+ .sun .safe>.sun-high{left:max(var(--gut),50% - 38rem + var(--gut))}.sun-high b{font-size:7.5rem}
+ .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
+}
+@media (min-width:35rem) and (max-height:30rem){      /* 手機橫放：左邊讀數和字幕，右邊儀器 */
+ .sun .beat{max-width:22rem;bottom:1.4rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
+ .sun .safe>.sun-read{top:calc(var(--bar-h) + .8rem)}.sun-high b{font-size:3.2rem}
+}
+/* 沒有 JavaScript：先看圖，字幕接在下面。圖是正午的三個太陽 */
+.sun-more{display:none}.nojs .sun-more{display:inline}
+.nojs .sun .pin{padding-top:4.5rem}.nojs .sun-hud{position:relative;height:auto;max-width:36rem;margin-left:calc(var(--gut) - 1.25rem)}.nojs .sun-hud text{font-size:.875rem}.nojs .sun-hud .sun-alt{font-size:1rem}.nojs .sun-hud [data-g=names] text{font-size:1.06rem}.nojs .sun-hud>g{opacity:1}.nojs .sun .safe>.sun-read{display:none}
+/* 月亮：畫面由 50-moon.js 的著色器畫；這裡排字幕，和疊在畫面上的標籤 */
+.moon{--bg:#000;background:#000}
+.moon .beat span{white-space:nowrap}
+.moon .beat p{text-wrap:balance}
+.moon-day{font:700 clamp(1.05rem,.95rem + .6vw,1.35rem)/1.3 var(--display);color:var(--accent);margin:0 0 .5em}
+.moon-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font:500 clamp(.8125rem,.76rem + .24vw,1rem)/1 var(--sans);fill:#b9c5d1}
+.moon-map g{opacity:0;visibility:hidden}
+.moon-map path{fill:none;stroke:#b9c5d1;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.moon-map .moon-sun{fill:var(--accent)}.moon-map [data-k=ray]{stroke:url(#moon-ray)}
+.nojs .moon-map,.no-gl .moon-map{display:none}
+.moon .safe>.moon-note{position:absolute;left:var(--gut);bottom:clamp(.7rem,2.6vh,1.6rem);margin:0;font:400 .8125rem/1.4 var(--sans);color:#7d8894;white-space:nowrap}
+/* 替代畫面：三十個月相排成一圈。直的螢幕放在字幕上方，橫的放在右邊；沒有 JavaScript 時排在字幕前面，不和字重疊 */
+.moon-ring{--rr:min(37vw,23vh);--s:calc(var(--rr)*.19);--cx:50%;--cy:calc(var(--rr) + 5.6rem);position:absolute;inset:0}
+.moon-ring .ph{position:absolute;left:calc(var(--cx) + cos(var(--k)*-12deg)*var(--rr) - var(--s)/2);top:calc(var(--cy) + sin(var(--k)*-12deg)*var(--rr) - var(--s)/2)}
+@media (min-width:60rem),(orientation:landscape){.moon-ring{--rr:min(33vh,22vw);--cx:72%;--cy:54%}}
+.nojs .moon-ring{--rr:min(36vw,10rem);--cx:50%;--cy:calc(var(--rr) + 1.2rem);position:relative;height:calc(var(--rr)*2 + 3.4rem)}
+@media (min-width:60rem){.moon .safe>.moon-note{left:max(var(--gut),50% - 38rem + var(--gut))}
+.nojs .moon .safe>.moon-note{left:var(--gut)}
+.nojs .moon-ring{--rr:15rem;--cx:70%;--cy:24rem;position:absolute;height:auto}}
+/* 再往外看：十格，每格一件事、一張圖。從陽光開始，到銀河系外面結束。
+   真的在發光的東西放黑底（.dark），其餘跟著日間／夜間；石墨（.gra）和金色的格子兩種配色都一樣。
+   順序是排過的：手機上深淺一格隔一格，寬螢幕照同一個順序從左上讀到右下 */
+/* --bento-sh 磁層的淡藍、--bento-sl 它在「極光」兩個字那裡的顏色、--bento-air 大氣、--bento-lit 大氣窗裡的光有多亮 */
+.bento{--bento-p:1.15rem;--bento-fo:var(--accent);--bento-sh:#d2dfec;--bento-sl:#dde7f1;--bento-air:#1a222b;--bento-lit:0}
+:root[data-theme=dark] .bento{--bento-sh:#2b3745;--bento-sl:#242f3a;--bento-air:#46535f;--bento-lit:.2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bento{--bento-sh:#2b3745;--bento-sl:#242f3a;--bento-air:#46535f;--bento-lit:.2}}
+.bento-g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:0;padding:0;list-style:none}
+.bento-g>li{display:grid;min-width:0;grid-column:span 2}
+.bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun){grid-column:auto}
+.bento-t{position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;min-width:0;min-height:17rem;padding:var(--bento-p);border-radius:var(--r);background:var(--card);color:var(--fg);-webkit-tap-highlight-color:transparent}
+.bento-t:hover{text-decoration:none}
+.bento-t:focus-visible{outline:3px solid var(--bento-fo);border-radius:var(--r)}
+.bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .45rem;font-size:.84rem;line-height:1.35;color:var(--fg2)}
+.bento-t small::after{content:"";flex:none;width:.42em;height:.42em;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
+.bento-t h3{font-size:1.9rem;line-height:1.16;letter-spacing:-.02em}
+.bento-t p{margin:.5rem 0 0;font-size:.95rem;line-height:1.5;color:var(--fg2);word-break:keep-all;line-break:strict}
+.bento-n{white-space:nowrap}
+.bento-t.dark{background:#000}
+.bento-t.gra{background:linear-gradient(168deg,#333b44,#171b20 78%)}
+.bento-t.dark::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(235,242,250,.1);pointer-events:none}      /* 夜間配色裡，深色的格子靠這條細線看得出邊界 */
+/* 圖：SVG 的原點放在畫面裡的一個關鍵點，1 單位＝1px × --k */
+.bento-art{position:absolute;z-index:-1;inset:0}
+.bento-art svg{--k:1;position:absolute;max-width:none;overflow:visible;width:calc(100px*var(--k));height:calc(100px*var(--k))}
+.bento-art text{font:600 calc(14px/var(--k))/1 var(--sans)}
+.bento-st{fill:none;stroke:#dfe8f1;stroke-linecap:round}
+/* 天文單位 */
+.bento-sec .bento-t{min-height:18.5rem;background:radial-gradient(circle at 0 100%,#ffd980 20%,#fcc04a 52%,#f3a526 86%,#ee9a17);color:#0e1318}.bento-sec :is(small,p){color:inherit}
+.bento-s0{position:absolute;left:-335px;bottom:-257px;width:430px;height:430px;border-radius:50%;background:radial-gradient(closest-side,#fff 74%,#fffdf0 90%,#fff6d2);box-shadow:0 0 14px 1px rgba(255,248,220,.75),0 0 60px 12px rgba(255,240,190,.5),0 0 130px 44px rgba(255,226,140,.45)}
+.bento-s1{position:absolute;left:61px;right:44px;bottom:78px;height:2px;background:repeating-linear-gradient(90deg,rgba(14,19,24,.3) 0 3px,transparent 3px 8px)}
+.bento-s2{position:absolute;inset:-14px 0;clip-path:inset(0 -16px 0 0)}
+.bento-s2 i{position:absolute;inset:0;transform:translateX(calc((var(--bento-q,.6) - 1)*100%));background:linear-gradient(90deg,transparent calc(100% - 130px),#fff calc(100% - 2px)) 0 50%/100% 3.5px no-repeat}
+.bento-s2 i::after{content:"";position:absolute;right:-15px;top:-1px;width:30px;height:30px;background:radial-gradient(closest-side,#fff 30%,rgba(255,255,255,.7) 40%,rgba(255,255,255,.25) 62%,rgba(255,255,255,0))}
+.bento-s1 span{position:absolute;top:21px;left:calc(var(--bento-i)*20%);translate:-50%;font:600 13px/1 var(--sans);white-space:nowrap;color:#4a3306}
+.bento-s1 span::before{content:"";position:absolute;left:50%;top:-12px;width:1.5px;height:7px;background:currentColor;opacity:.6}
+.bento-s1 b{position:absolute;right:0;bottom:19px;translate:50%;font:600 14px/1 var(--sans);white-space:nowrap}
+/* 地球：真實影像蓋上從左邊來的日光 */
+.js .bento-g>li:not(.in) .bento-ea{background:none}      /* 捲到了才載入地球的影像 */
+.bento-ea{position:absolute;right:0;top:50%;width:19px;height:19px;translate:50% -50%;border-radius:50%;background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(3,16,31,0) 45%,rgba(3,16,31,.8) 88%),url(earth.webp) 84% 47%/272% 136%;box-shadow:0 0 0 1px rgba(255,255,255,.35),-3px 0 9px rgba(255,255,255,.75);filter:brightness(1.55)}
+/* 磁層：實線是磁力線，一粒一粒的是太陽風 */
+.bento-mag .bento-t{min-height:25rem}
+.bento-mag{--bento-x:137px;--bento-y:17.8rem}.bento-mag svg{left:var(--bento-x);top:var(--bento-y)}.bento-mag .bento-ea{right:auto;left:var(--bento-x);top:var(--bento-y);width:46px;height:46px;translate:-50% -50%;box-shadow:none;filter:brightness(1.25)}
+.bento-mag .bento-art::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--card) 10.6rem,transparent 13.4rem)}
+.bento-mg{fill:none;stroke:var(--blue);stroke-width:1.5}
+.bento-mw{fill:none;stroke:var(--sun);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 7;stroke-dashoffset:calc(var(--bento-q,0)*-140px)}
+.bento-mo{fill:none;stroke:#2fe08c;stroke-width:2.4}
+.bento-mt{fill:var(--accent);transform:translate(-127px,5px)}.bento-mu{fill:var(--fg);transform:translate(-5px,-46px)}.bento-mu{paint-order:stroke;stroke:var(--bento-sl);stroke-width:5px;stroke-linejoin:round}
+/* 彗星 */
+.bento-ar{fill:none;stroke:#dfe8f1;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.8}
+.bento-orb{fill:none;stroke:#c8d4e2;stroke-opacity:.34;stroke-width:1.1}
+.bento-sy{fill:none;stroke:url(#bento-d0);stroke-width:.6;stroke-opacity:.7}
+.bento-com .bento-t{min-height:28rem}
+.bento-com svg{--k:.58;left:53%;top:18.6rem}
+/* 月掩金星 */
+.bento-occ .bento-t{min-height:28rem}
+.bento-occ svg{--k:1.2;left:50%;top:18.2rem}
+/* 金星大距：日落之後，太陽在地平線下面一點點 */
+.bento-ven .bento-t{background:radial-gradient(105% 62% at 72% calc(100% - 50px),#ffb861,#f09038 13%,rgba(203,103,45,.72) 32%,rgba(140,78,48,.3) 56%,transparent 78%),linear-gradient(#02050b,#071527 36%,#123350 66%,#2a5568 calc(100% - 52px))}
+.bento-v0{position:absolute;inset:auto 0 0;height:52px;background:linear-gradient(#0b0d10,#050608);box-shadow:0 -1px 0 rgba(255,206,140,.55)}
+.bento-ven svg{--k:.765;left:75%;top:calc(100% - 32px)}.bento-ven text{fill:#f3f6f9}
+.bento-vl,.bento-vf,.bento-vk{fill:none;stroke:#ffe2ae;stroke-width:calc(1.8px/var(--k));stroke-linecap:round}.bento-vf{stroke:url(#bento-ve);stroke-dasharray:1 6}
+.bento-vs{fill:#ffb454;fill-opacity:.28;stroke:#ffc774;stroke-width:calc(1.5px/var(--k));stroke-dasharray:3 3.4}
+.bento-ven .bento-vt{fill:#c9a878;transform:translateY(calc(5px/var(--k)))}.bento-art .bento-va{font:700 calc(20px/var(--k))/1 var(--display);fill:#ffe2ae}
+/* 三個問題：只有字和細線 */
+.bento-q{display:grid;margin-top:auto}
+.bento-q span{display:flex;gap:.55em;padding:.82em 0;border-top:1px solid var(--line);font-size:clamp(.86rem,3.9vw,1rem);line-height:1.3;white-space:nowrap}.bento-q span:last-child{padding-bottom:.2em}
+.bento-q i{font-style:normal;color:var(--accent);min-width:.62em}.bento-q em{display:none;margin-left:auto;font:500 .86rem/1.7 var(--sans);color:var(--fg2)}
+/* 大氣窗：小格畫五條線，寬的格子畫完整的波段 */
+.bento-win svg{left:calc(50% - 84.5px*var(--k));top:0}
+.bento-wr,.bento-we,.bento-wl,.bento-wg{fill:none;stroke-linecap:round}
+.bento-wr{stroke:#8996a3;stroke-width:1.4}.bento-we{stroke:#aeb9c4;stroke-width:5}
+.bento-wl{stroke:var(--sun);stroke-width:2.4}.bento-wg{stroke:var(--fg);stroke-width:2.5}
+.bento-wm0,.bento-wm1{fill:url(#bento-wf)}
+.bento-win text{text-anchor:middle}.bento-w1{fill:var(--fg)}.bento-w2{fill:var(--fg3)}
+.bento-w-1{display:none}
+/* 恆星的顏色：紅的暗、藍的刺眼，七顆畫成一樣大 */
+.bento-hue .bento-t{min-height:16.5rem}
+.bento-hue svg{--k:.435;left:50%;top:11.4rem}
+.bento-un{fill:#e8edf3;transform:translateY(calc(26px/var(--k) + 46px))}
+/* 星等：大圓的面積是小圓的 100 倍，一樣亮的面 */
+.bento-ml,.bento-me{fill:#f3f6f9}
+/* 銀河系 */
+.bento-gl{fill:none;stroke:#ffe6b8;stroke-linecap:round}
+.bento-gm{fill:none;stroke:#dfe8f1;stroke-opacity:.7;stroke-width:calc(1px/var(--k))}
+.bento-gal text{fill:#dfe8f1}
+.bento-gal .bento-t{min-height:22.5rem}
+.bento-gal svg{--k:.303;left:50%;top:15rem}
+.bento-g-a{transform:translateY(38px)}.bento-g-b{transform:translateY(98px)}
+/* 動態。--bento-q 由 60-bento.js 跟著捲動改；沒有 JavaScript 或減少動態時，就是這裡寫的最後樣子 */
+.bento-ov{transform:translateY(calc((1 - var(--bento-q,1))*-32px*var(--k)))}
+.bento-vl{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--bento-q,1))}
+.bento-va{opacity:calc(var(--bento-q,1)*6 - 5)}
+@media (hover:hover){.bento-t:hover small::after{translate:.22em 0}}
+@media (prefers-reduced-motion:no-preference){
+ .js :is(.bento-ov,.bento-mv,.bento-s2 i){will-change:transform}
+ .bento-t{transition:transform .35s var(--ease)}.bento-t:active{transform:scale(.985)}
+ .js .bento-hue circle{opacity:0;transition:opacity 1s var(--ease);transition-delay:calc(.2s + var(--bento-i)*.14s)}.js .bento-hue.in circle{opacity:1}      /* 從紅到藍，一顆一顆熱起來 */
+}
+/* 手機：一對一對的小格 */
+@media (max-width:43.99rem){
+ .bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun) .bento-t{min-height:19.5rem}
+ .bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun) h3{font-size:clamp(1rem,5.1vw,1.3rem)}
+ .bento-g>:is(.bento-sort,.bento-win) p{font-size:clamp(.78rem,3.7vw,.9rem)}
+ .bento-uw,.bento-mx{display:none}.bento-un:last-child{transform:translate(-20px,calc(26px/var(--k) + 46px))}
+ .bento-hun svg{--k:.8;left:calc(50% - 105.6px*var(--k));top:0}
+ .bento-m1{transform:translate(83px,195px)}.bento-m2{transform:translate(83px,297px)}
+ .bento-ml{transform:translate(92px,6px)}
+}
+@media (min-width:22.4rem) and (max-width:24.2rem){      /* 360～387px 的手機 */
+ .bento-hue svg{--k:.39}.bento-win svg{--k:.9;top:.9rem}.bento-hun svg{--k:.73;top:1rem}
+ .bento-com svg{--k:.53;top:19.6rem}.bento-occ svg{--k:1.05;top:19.4rem}.bento-gal svg{--k:.272}
+}
+@media (max-width:22.39rem){      /* 更窄的：一列一格 */
+ .bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun){grid-column:span 2}.bento-hue svg{--k:.335;top:12rem}
+ .bento-com svg{--k:.5;top:19.4rem}.bento-occ svg{--k:1.02;top:19.6rem}.bento-gal svg{--k:.235;top:15.6rem}.bento-s1 span:nth-of-type(n+2):nth-last-of-type(n+2){font-size:0}
+}
+@media (min-width:44rem) and (max-width:67.99rem){      /* 平板、橫放的手機 */
+ .bento-g{grid-template-columns:repeat(6,1fr);gap:1rem}.bento-g>li,.bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun){grid-column:span 3}
+ .bento-g>:is(.bento-com,.bento-occ){grid-row:span 2}.bento-g>:is(.bento-hue,.bento-gal){grid-column:span 6}
+ .bento-g>:is(.bento-ven,.bento-sort,.bento-win,.bento-hun) .bento-t{min-height:19.5rem}.bento-q span{font-size:1.15rem}.bento-q em{display:block}
+ .bento-com svg{--k:.7;left:50%;top:56%}.bento-occ svg{--k:1.3;top:58%}
+ .bento-win svg{--k:1.12;top:-2.4rem}.bento-hue svg{--k:.8;top:11.3rem}
+ .bento-hun svg{--k:.9;left:50%;top:12rem}.bento-m1{transform:translate(-95px,0)}.bento-m2{transform:translate(95px,0)}.bento-ml{transform:translateY(90px)}.bento-me{text-anchor:middle;transform:translateY(7px)}
+ .bento-gal svg{--k:.56;top:13.4rem}.bento-g-a,.bento-g-b{transform:none}
+}
+@media (min-width:68rem){
+ .bento{--bento-p:1.75rem}.bento-g{grid-template-columns:repeat(12,1fr);grid-template-rows:18.5rem 19.5rem 20rem 19rem 20rem 28rem;gap:1.25rem}
+ .bento-g .bento-t{min-height:0}
+ .bento-g>:is(.bento-sec,.bento-mag){grid-column:1/6}.bento-g>.bento-com{grid-column:6/13;grid-row:1/3}
+ .bento-g>.bento-occ{grid-column:1/5;grid-row:3/5}.bento-g>.bento-ven{grid-column:5/9}.bento-g>.bento-sort{grid-column:9/13}.bento-g>.bento-hue{grid-column:5/13}
+ .bento-g>:is(.bento-win,.bento-hun){grid-column:span 6}.bento-g>.bento-gal{grid-column:1/13}
+ .bento-s0{left:-300px;bottom:-262px;width:460px;height:460px}.bento-s1{left:118px;right:64px;bottom:72px}.bento-sec .bento-ea{width:24px;height:24px}.bento-s1 b{bottom:22px}
+ .bento-com svg{--k:1;left:47%;top:343px}.bento-com h3{font-size:2.6rem;max-width:8em}
+ .bento-mag{--bento-x:183px;--bento-y:13.6rem}.bento-mag .bento-art::after{background:linear-gradient(var(--card) 7.4rem,transparent 9.8rem)}.bento-mt{transform:translate(-160px,5px)}
+ .bento-occ svg{--k:1.45;top:25.4rem}.bento-ven svg{--k:.86;left:70%}.bento-q span{font-size:1.3rem;padding:.68em 0}.bento-q em{display:block;font-size:.95rem;line-height:1.8}
+ .bento-w-0{display:none}.bento-w-1{display:block}.bento-win svg{left:calc(50% - 299px*var(--k));top:1.1rem}
+ .bento-hun svg{--k:1.3;left:50%;top:12rem}.bento-m1{transform:translate(-125px,0)}.bento-m2{transform:translate(125px,0)}.bento-ml{transform:translateY(82px)}.bento-me{text-anchor:middle;transform:translateY(7px)}.bento-art .bento-me{font-size:calc(22px/var(--k))}
+ .bento-hue svg{--k:1;top:12rem}
+ .bento-g-a,.bento-g-b{transform:none}.bento-gal svg{--k:1;left:50%;top:268px}.bento-gal h3{font-size:3rem}
+}
+@media (min-width:68rem) and (max-width:80.99rem){      /* 小筆電：格子窄一點，字和圖跟著小一點 */
+ .bento-t h3{font-size:1.62rem}.bento-g>:is(.bento-occ,.bento-ven,.bento-sort) h3{font-size:1.5rem}.bento-t p{font-size:.9rem}
+ .bento-com svg{--k:.85}.bento-com h3{font-size:2.2rem}.bento-gal h3{font-size:2.4rem}.bento-mag{--bento-x:165px}.bento-mt{transform:translate(-148px,5px)}.bento-occ svg{--k:1.28}
+ .bento-hue svg{--k:.84}.bento-win svg{--k:.82;top:3.6rem}.bento-m1{transform:translate(-100px,0)}.bento-m2{transform:translate(100px,0)}
+ .bento-q span{font-size:1.1rem;padding:.9em 0}.bento-q em{font-size:.86rem;line-height:1.7}.bento-gal svg{--k:.88}
+}
+/* 宇宙：光譜、星系、第一道光都由 70-cosmos.js 畫在一張畫布上；這裡排標示、計數和字幕 */
+.cosmos{background:#000}
+.cosmos .beat p:not(.d,.eyebrow){word-break:keep-all;text-wrap:balance}
+.cosmos .beat :is(h2,h3){font-size:min((100vw - 2*var(--gut))/9.95,12.5vh,clamp(2rem,1.3rem + 3.6vw,3.6rem))}      /* 最長的一句 10 個字，最窄的手機上也排得進一行；手機橫放時跟著高度縮小 */
+@media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-red{--cosmos-col:calc(45vw - max(var(--gut),50vw - 38rem + var(--gut)) - 1.2rem);max-width:min(34rem,var(--cosmos-col))}.cosmos .cosmos-red h3{font-size:min(var(--cosmos-col)/6,12.5vh,clamp(2rem,1.3rem + 3.6vw,3.6rem))}}      /* 右邊就是光譜，字不可以蓋過去 */
+.cosmos-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cosmos-art path{fill:none;stroke:#e9eef4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:0}
+.cosmos-art [data-f=rest]{stroke-dasharray:3 4}
+.cosmos-art [data-f=moved]{stroke:var(--accent);stroke-width:2}
+.cosmos-tags,.cosmos-tags span{position:absolute;left:0;top:0;pointer-events:none}
+.cosmos-tags span{font:600 .84rem/1.35 var(--sans);white-space:nowrap;color:#dfe6ee;opacity:0;will-change:transform,opacity}
+.cosmos-tags b{display:block;font-weight:600}.cosmos-tags i{display:block;font-style:normal;color:var(--accent)}
+.cosmos-tags [data-f=eye]{color:#aab5c1}.cosmos-tags [data-f=sky]{text-align:center;color:#aab5c1}.cosmos-tags [data-f=sky] b{color:#eef2f6}
+.cosmos-gauge{position:absolute;left:var(--gut);top:calc(var(--bar-h) + env(safe-area-inset-top) + clamp(.9rem,3vh,2rem));margin:0;color:#fff;opacity:0;visibility:hidden;will-change:opacity}
+.cosmos-gauge span{display:block;font:600 clamp(.95rem,.86rem + .4vw,1.2rem)/1.3 var(--sans);color:#c6d2dd}
+.cosmos-gauge b{font-size:clamp(3.6rem,min(24vw,13vh),10.5rem);font-weight:700;line-height:1;letter-spacing:-.045em}
+.cosmos-gauge i{font:normal 600 clamp(1.05rem,.9rem + .9vw,1.7rem)/1 var(--sans);color:#c6d2dd;margin-left:.35em}
+.cosmos-gauge [data-on=mid]{color:#fff}
+.cosmos-gauge [data-on=lit]{color:#000}.cosmos .beat[data-on=lit] h3{color:#0d0600}      /* 站在最亮的光前面，字改成深色 */
+.no-gl .cosmos-art,.no-gl .cosmos-tags,.no-gl .cosmos-gauge,.nojs .cosmos-art,.nojs .cosmos-tags,.nojs .cosmos-gauge{display:none}
+@media (min-width:46rem) and (min-height:30rem){.cosmos-tags span{font-size:.98rem}}
+@media (min-width:60rem){.cosmos-gauge{left:max(var(--gut),50% - 38rem + var(--gut))}}
+/* 沒有 WebGL 或 JavaScript 時的定格：四個光譜疊在一起，愈遠的移得愈多 */
+.cosmos-still{position:absolute;left:var(--gut);top:calc(var(--bar-h) + clamp(12px,3vh,34px));width:calc(100% - 2*var(--gut));height:calc(100svh - var(--bar-h) - clamp(12px,3vh,34px) - clamp(2.2rem,8vh,5.5rem) - 11.2rem)}
+@media (min-aspect-ratio:11/10) and (min-width:40rem){.cosmos-still{left:50%;width:calc(50% - max(var(--gut),50vw - 40rem));height:calc(100svh - var(--bar-h) - 2*clamp(12px,5vh,64px));top:calc(var(--bar-h) + clamp(12px,5vh,64px))}}
+.nojs .cosmos-still{position:static;width:min(100% - 2*var(--gut),26rem);height:auto;margin:0 var(--gut)}
+/* 先試一題：一題真的考題，按下去五張卡片一起展開說明。寬螢幕左邊放題目、右邊放選項 */
+.try{--try-r:1.25rem;--try-ok:color-mix(in srgb,var(--ok) 82%,var(--fg));--try-bad:color-mix(in srgb,var(--bad) 86%,var(--fg))}
+.try-l>header{margin-bottom:clamp(1.8rem,5vw,2.6rem)}
+.try-q p{margin:0}
+.try-src{display:table;border-radius:99rem;background:var(--bg3);color:var(--fg2);font:500 .8125rem/1.95 var(--sans);padding:0 1em}
+.try-q .try-pre{margin-top:1.15rem;color:var(--fg2);text-wrap:pretty}
+.try-q h3{margin-top:.85rem;font-size:clamp(1.45rem,1.2rem + 1.15vw,2rem);line-height:1.38}
+.try-g{margin-top:clamp(1.8rem,6vw,2.4rem)}
+.try ol{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.try-g>ol>li{border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
+.try-o,.nojs .try-g>ol>li{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.25rem;padding:.7rem 1.2rem .7rem 1rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s var(--ease),box-shadow .2s}
+.try-k{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--fg) 8%,transparent);font:600 1rem/1 var(--display);transition:background-color .35s,color .35s}
+.try-t{font-size:1.28rem;line-height:1.25;letter-spacing:-.01em}
+.try-o:focus-visible{outline-offset:2px;border-radius:var(--try-r)}
+.try:not(.done) .try-o:active{transform:scale(.985)}
+@media (hover:hover){.try:not(.done) .try-o:hover{box-shadow:inset 0 0 0 2px var(--fg)}.try:not(.done) .try-o:hover .try-k{background:var(--fg);color:var(--bg)}}
+/* 選完以後：對的打勾、選錯的打叉，框、圖示、字說同一件事 */
+.done .try-o{cursor:default;padding-bottom:.35rem}
+.done .try-g li:not(.a,.p) .try-t{color:var(--fg2)}
+.done .try-g .a{box-shadow:inset 0 0 0 2px var(--ok)}.done .try-g .a.p{background:var(--ok-s)}
+.done .try-g .p:not(.a){background:var(--bad-s);box-shadow:inset 0 0 0 2px var(--bad)}
+.done .p .try-k{background:var(--bad);color:var(--card)}.done .a .try-k{background:var(--ok);color:var(--card)}
+.try-tag{margin-left:auto;display:flex;align-items:center;gap:.6em;white-space:nowrap;font:600 .92rem/1.2 var(--sans);color:var(--try-bad)}
+.try-tag:empty{display:none}.a .try-tag{color:var(--try-ok)}
+.try-tag::before{content:"";flex:none;width:1.05em;height:1.05em;background:linear-gradient(currentColor 0 0) center/100% .17em no-repeat,linear-gradient(currentColor 0 0) center/.17em 100% no-repeat;transform:rotate(45deg)}
+.a .try-tag::before{width:.46em;height:.92em;margin-inline:.2em;background:none;border:solid currentColor;border-width:0 .17em .17em 0;transform:translateY(-.1em) rotate(45deg)}
+.try-why{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.try-why>div{min-height:0;overflow:hidden;visibility:hidden;opacity:0;padding:0 1.2rem 0 4.2rem;transition:opacity .5s var(--ease) .12s,visibility 0s .55s}
+.done .try-why{grid-template-rows:1fr}.done .try-why>div{visibility:visible;opacity:1;transition-delay:.12s,0s}
+.try-why p{margin:0;padding-bottom:1.05rem;font-size:1rem;line-height:1.7;color:var(--fg2);text-wrap:pretty}
+.try-why .try-fig{margin:.1rem 0 1.3rem}
+/* 說明裡的小圖：正午太陽的位置，左邊是南 */
+.try-fig{width:100%;max-width:21rem;height:auto;overflow:visible}
+.try-l1{stroke:color-mix(in srgb,var(--fg) 34%,transparent);stroke-width:2.2}.try-l2{stroke:var(--accent);stroke-width:3.6}.try-l3{stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1.2}
+.try-sun{fill:var(--accent)}
+.try-tx{text-anchor:middle}.try-tx text{font:600 12.5px/1 var(--sans);fill:var(--fg)}
+/* 狀態與按鈕 */
+.try-end{margin-top:1.6rem}
+.try-say{margin:0;font-size:1.5rem;line-height:1.3}
+.try-tip{margin:.45rem 0 0;font-size:.95rem;line-height:1.6;color:var(--fg2);word-break:keep-all}
+.try-do{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.1rem 0 0}.try-do .btn{min-height:3.1rem}
+.js .try-key,.nojs .try-end{display:none}
+.nojs .try-g>ol>li{border-radius:var(--try-r)}
+.try-key{margin-top:1.4rem;padding:1.1rem 1.3rem;border-radius:var(--try-r);background:var(--bg2)}.try-key summary{font-weight:600;cursor:pointer}.try-key p{margin:.4rem 0 0}
+@media (min-width:60rem){
+ .try>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(3rem,7vw,6.5rem);align-items:start}
+ .try-l{position:sticky;top:clamp(5.5rem,16vh,9rem)}
+ .try .h-xl{font-size:clamp(4rem,7.1vw,5.6rem)}                    /* 一行放得下「先試一題。」 */
+ .try-g{margin-top:.6rem}.try-key{grid-column:2}
+ .try-o,.nojs .try-g>ol>li{min-height:4.9rem;padding-left:1.35rem}.try-why>div{padding-left:4.55rem}.try-t{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){.try :is(li,.try-o,.try-k,.try-why,.try-why>div){transition:none}}
+@media (forced-colors:active){.try-g>ol>li{border:1px solid}.done .try-g :is(.a,.p){border-width:3px}.try-tag::before{forced-color-adjust:none}}
+@media print{.try-end{display:none}}
+/* 目次：像規格表，一個單元一欄 */
+.idx h2{font-size:clamp(2.2rem,.9rem + 6.2vw,5.6rem)}      /* 「一節只講一件事。」在小手機上剛好放進一行 */
+.idx-g{display:grid;gap:clamp(2.2rem,5vw,3.5rem) clamp(2rem,4vw,4rem)}
+@media (min-width:44rem){.idx-g{grid-template-columns:1fr 1fr}}
+@media (min-width:72rem){.idx-g{grid-template-columns:1fr 1fr 1fr}}
+.idx-u header{border-top:1px solid var(--fg);padding-top:.9rem;margin-bottom:.4rem}
+.idx-u header b{font:600 .82rem/1 var(--display);color:var(--fg3);letter-spacing:.04em}
+.idx-u h3{font-size:1.5rem;line-height:1.25;margin-top:.35rem}
+.idx-u header p{margin:.15rem 0 0;color:var(--fg2);font-size:.95rem}
+.idx-u ol{list-style:none;margin:0;padding:0}
+.idx-u li{border-top:1px solid var(--hair)}
+.idx-u a{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:center;gap:.2rem .5rem;padding:.78rem 0;color:var(--fg);min-height:3.2rem}
+.idx-u a:hover{text-decoration:none;color:var(--accent)}
+.idx-u .n{font:600 .82rem/1 var(--display);color:var(--fg3);font-variant-numeric:tabular-nums}
+.idx-u .t{font-weight:600;line-height:1.4;word-break:keep-all}
+.idx-u em{font-style:normal;font-weight:600;font-size:.7rem;color:var(--accent);border:1px solid currentColor;border-radius:99rem;padding:.08em .6em;margin-left:.5em;white-space:nowrap;vertical-align:.12em}
+.idx-u .wn{font-size:.82rem;color:var(--bad);font-weight:600}
+/* 進度：一個小月亮，做幾成圓幾成（--f 由 app.js 設定）。右半亮起來是上弦，之後亮面再往左長；兩個橢圓疊在左右各半的底色上，就是月相 */
+@property --f{syntax:"<number>";inherits:true;initial-value:0}
+.lv{--f:0;--dk:var(--bg3);--lt:var(--accent);display:block;width:1.3rem;height:1.3rem;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair);transition:--f .9s var(--ease);
+ background:radial-gradient(closest-side,var(--dk) 97%,#0000) center/max(0%,(1 - 2*var(--f))*100%) 100% no-repeat,radial-gradient(closest-side,var(--lt) 97%,#0000) center/max(0%,(2*var(--f) - 1)*100%) 100% no-repeat,linear-gradient(90deg,var(--dk) 50%,var(--lt) 0)}
+@media (prefers-reduced-motion:reduce){.lv{transition:none}}
+#total{display:block;font-size:.95rem;font-weight:500;margin-top:.5rem;color:var(--fg3)}
+/* 到學測那天的月曆，和最下面的說明、另一章的入口 */
+.until .wrap>header{margin-bottom:clamp(2rem,5vw,3.4rem)}
+.moons{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem 0;text-align:center;margin-inline:-.35rem}
+.moons .wk{font-size:.78rem;font-weight:600;color:var(--fg3);padding-bottom:.3rem}
+.moons button{display:block;min-width:0;background:none;border:0;border-radius:.9rem;padding:.4rem 0 .32rem;color:var(--fg2);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s,transform .25s var(--ease)}
+.moons .ph{--s:clamp(2.05rem,9.4vw,2.7rem);display:block;margin:0 auto .3rem}
+.moons b{display:block;font:600 .8rem/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.moons button[aria-pressed=true]{background:var(--bg3);color:var(--fg)}
+.moons button:active{transform:scale(.95)}
+@media (hover:hover){.moons button:hover{background:var(--bg3)}}
+.moons .td b{color:var(--fg)}.moons .td b::after{content:"";display:block;width:1rem;height:2px;border-radius:2px;margin:.12rem auto 0;background:currentColor}
+.moons .xm .ph{box-shadow:0 0 0 .16rem var(--bg),0 0 0 .28rem var(--accent)}
+.moons .xm b{color:var(--accent)}
+/* 那一天：中午到隔天中午，月亮（銀）和太陽（金）的高度 */
+.day{margin-top:2.4rem}
+.day-h{font-size:clamp(1.7rem,1.2rem + 2vw,2.5rem);line-height:1.15}
+.day-t{margin:.55rem 0 0;font:600 1.02rem/1.6 var(--sans);color:var(--fg2);font-variant-numeric:tabular-nums;word-break:keep-all;min-height:3.2em}
+.day-c{position:relative;margin:2.4rem 0 1.1rem}
+.day-c svg{width:100%;height:auto;overflow:visible}
+.day-c path[class]{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.day-m{stroke:#eef2f6;stroke-width:2.5}.day-s{stroke:var(--accent);stroke-width:1.6}.day-g{stroke:#6b7682;stroke-width:1}
+.day-x{display:flex;justify-content:space-between;margin:.55rem 0 0;font:600 .82rem/1.3 var(--sans);color:var(--fg2)}
+.day-c .ph{--s:clamp(2.4rem,9vw,3.3rem);position:absolute;translate:-50% -50%;box-shadow:0 0 0 .3rem #05070a,0 0 2.4rem .3rem rgba(214,226,240,.2)}
+.until-n{margin-top:clamp(3rem,7vw,5rem)}
+.until-n .lead{max-width:42rem;margin:0}
+.until .cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.7rem 0 0}
+@media (min-width:60rem){
+ .until-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(3rem,6vw,6rem);align-items:center}
+ .day{margin:0}.moons{gap:.7rem 0}.moons .ph{--s:3.3rem}.moons b{font-size:.9rem}
+ .until-n{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4rem;align-items:end}.until .cta{margin:0;max-width:24rem;justify-content:flex-end}
+}
+.foot{padding:clamp(3rem,7vw,5rem) 0 calc(3rem + env(safe-area-inset-bottom));background:var(--bg2)}
+.foot .note{max-width:46rem;margin:1rem 0 0}
+/* 另一章：夜裡的海 */
+.sib{position:relative;display:flex;align-items:flex-end;min-height:clamp(12rem,30vw,17rem);margin:0 0 2.4rem;padding:1.6rem;border-radius:var(--r);overflow:hidden;color:var(--fg);background:radial-gradient(70% 90% at 78% 0,#1d4468,#061321 62%,#030a13)}
+.sib svg{position:absolute;inset:auto 0 0;width:100%;height:100%;transition:transform .8s var(--ease)}
+.sib:hover{text-decoration:none}.sib:hover svg{transform:scale(1.04)}
+.sib span{position:relative;display:flex;flex-direction:column;gap:.25rem;text-shadow:0 1px 16px rgba(2,10,20,.7)}
+.sib small{font-size:.86rem;font-weight:600;color:#cfe2f4}
+.sib i{font-style:normal;font-size:.95rem;color:#dbe8f4}
+@media (prefers-reduced-motion:reduce){.sib svg,.moons button{transition:none}}
+/* 各節內頁（第 1～20 節、附錄、錯題本）：版面、開頭、內文、圖、表、提示框。目錄在 93，列印在 94。
+   標記由 build.py 產生、和第四章（Tides）共用，不能改。選擇器刻意寫得輕（:where 或直接子元素），題目（91）和模擬器（92）的樣式才蓋得過來。 */
+
+/* ---------- 版面：正文一欄 46rem 置中。卡片比正文寬一點（--read-out），卡片裡的字才會和正文對齊；
+   寬螢幕上，開頭、圖、因果鏈、前後節再放寬到 61rem（--read-wide） ---------- */
+main>section:not(.home){--read-out:.75rem;--read-wide:.75rem;--read-ink:color-mix(in srgb,var(--fg) 82%,var(--bg));padding:calc(var(--bar-h) + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom))}
+.text{width:min(100% - var(--gut)*2,46rem);margin-inline:auto;padding-top:clamp(4.2rem,9vw,7rem)}
+:where(.text>:not(.ex,.sim,#wl,#clr)){font-size:clamp(1.0625rem,1rem + .22vw,1.1875rem);line-height:1.75}
+.text>:first-child{margin-top:0}
+
+/* ---------- 各節開頭 ---------- */
+.open{width:min(100% - var(--gut)*2,61rem);margin-inline:auto;padding-top:clamp(3rem,9vw,7.5rem)}
+.open .run{display:flex;flex-wrap:wrap;gap:0 1em;margin:0 0 1rem;font:600 clamp(1rem,.9rem + .45vw,1.3rem)/1.4 var(--display);color:var(--accent)}
+.open .run span+span{color:var(--fg2)}
+.open h1{font-size:clamp(2.1rem,11vw,5.4rem);line-height:1.14;letter-spacing:-.02em}
+.open .hook{font:600 clamp(1.05rem,5.2vw,1.35rem)/1.55 var(--sans);color:var(--fg2);word-break:keep-all;text-wrap:balance;margin:1.3rem 0 0}
+/* 進度：做完這一節的題目，月亮就圓（95-cover.js） */
+.open .art{display:flex;align-items:center;gap:.9rem;margin-top:2rem}
+.open .art:empty{display:none}
+.open .ph{--s:clamp(4.4rem,12vw,8.5rem)}
+.open small{font-size:.95rem;line-height:1.4;color:var(--fg2)}
+.open small b{font:700 1.7rem/1 var(--display);letter-spacing:-.03em;color:var(--fg);margin:0 .12em}
+
+/* 換節時開頭輕輕浮上來。正文只淡入、不位移，app.js 跳到某一題時量到的位置才準 */
+@media (prefers-reduced-motion:no-preference){main>section.on>.open{animation:read-in .5s var(--ease) backwards}main>section.on>.text{animation:read-fade .4s ease-out backwards}}
+@media (prefers-reduced-motion:reduce){.pn a::before,.chk-list input::before,.lic summary::after{transition:none}}
+@keyframes read-in{from{opacity:0;transform:translateY(1rem)}}
+@keyframes read-fade{from{opacity:0}}
+main [tabindex="-1"]:focus{outline:0}      /* 換節時焦點移到標題，只是給報讀軟體用的，不畫框 */
+
+/* ---------- 內文 ---------- */
+.text>p{margin:0 0 1.25em;color:var(--read-ink);text-wrap:pretty}
+:where(.text) :is(li,dd,label span){text-wrap:pretty}
+:where(.text) td{text-wrap:balance}      /* 格子窄，「88.5° 偏南」才不會剩一個「南」在下一行 */
+:where(.text) strong{font-weight:700;color:var(--fg)}
+:where(.text) strong u{text-decoration:none}
+:where(.text) :is(p,li,td,figcaption) a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 34%,transparent);text-decoration-thickness:1px;text-underline-offset:.24em}
+:where(.text) :is(p,li,td,figcaption) a:hover{text-decoration-color:currentColor}
+:where(.text) a[data-go]{white-space:nowrap}
+.text>h2{font-size:clamp(1.5rem,7.9vw,1.95rem);line-height:1.24;margin:clamp(4.6rem,13vw,7.5rem) 0 1.25rem}
+.text>h2>b{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-bottom:.95rem;border-radius:50%;background:var(--accent-s);color:var(--accent);font-size:1.02rem;line-height:1;letter-spacing:0}
+.text>h2>span{display:block}
+.text>h2:not(:has(~h2>b),h2:has(>b)~h2)>b{display:none}      /* 整頁只有一個編號的標題時（檢核表），單獨一個「一」沒有意義 */
+.text>ul:not([class]){margin:0 0 1.5em;padding-left:1.2em;color:var(--read-ink)}
+.text>ul:not([class]) li{margin:.5em 0}
+.text li::marker{color:var(--fg3)}
+.text>.eq{margin:2.2rem 0;padding:1.6rem 1rem;border-radius:1.25rem;background:var(--bg2);text-align:center;font:600 clamp(1.15rem,1rem + .9vw,1.6rem)/1.6 var(--sans);color:var(--fg)}
+.eq span{display:inline-block;margin-inline:.14em}
+.eq:has(>span:nth-of-type(2):last-of-type)>span{display:block}      /* 兩段是兩條式子（或一條式子加說明），各占一行；三段是一條長式子，放得下就排成一行 */
+
+/* ---------- 圖 ---------- */
+.text>figure:not(.sim){margin:2.4rem calc(var(--read-out)*-1) 2.8rem;padding:1rem .35rem 1.2rem;border-radius:1.25rem;background:var(--paper);box-shadow:0 0 0 1px var(--hair)}
+:where(.text) figure svg{display:block;width:100%;height:auto;margin:0 auto}
+.text>figure:not(.sim) svg{max-width:37rem}
+/* 圖裡有顏色的字：線和色塊用鮮明的原色；字小，要往墨色靠一點才看得清楚（日間變深、夜間變亮），看起來還是和它說明的線同一色。
+   圖（src/figs）和模擬器（src/sims）的字都在這裡處理，它們只管填原色。 */
+.text text[fill="var(--path)"]{fill:color-mix(in srgb,var(--path) 66%,var(--ink))}
+.text text[fill="var(--axis)"]{fill:color-mix(in srgb,var(--axis) 72%,var(--ink))}
+.text text[fill="var(--eq)"]{fill:color-mix(in srgb,var(--eq) 80%,var(--ink))}
+.text text[fill="var(--blue)"]{fill:color-mix(in srgb,var(--blue) 80%,var(--ink))}
+.text text[fill="var(--ground)"]{fill:color-mix(in srgb,var(--ground) 80%,var(--ink))}
+:where(.text) figcaption{font-size:.9rem;line-height:1.65;color:var(--fg2);text-wrap:pretty}
+.text>figure:not(.sim) figcaption{margin:1rem .9rem 0}
+/* 整張都是夜空的圖（svg.night）：卡片也是夜色，圖貼滿到邊，圖說接在夜空下面。照片（svg.photo）也貼滿。列印不套用，不然白紙上的灰字看不清楚 */
+@media screen{
+ .text>figure:not(.sim):has(>svg:is(.night,.photo)){padding:0 0 1.2rem;overflow:hidden}
+ .text figure:has(>svg.night){--fg:#f3f6f9;--fg2:#a7b1bc;background:#0b0e13;box-shadow:0 0 0 1px rgba(235,242,250,.1)}
+}
+:where(.text) figcaption>b:first-child,.tcap>b:first-child{display:inline-block;font-weight:600;color:var(--fg);margin-right:.7em}
+
+/* ---------- 表：只有橫線 ---------- */
+.text>.tcap{margin:3rem 0 .9rem;font-weight:600;font-size:1.0625rem;line-height:1.5;color:var(--fg)}
+.text>h2+.tcap{margin-top:0}
+.tcap>b:first-child{font-size:.86rem;color:var(--fg2)}
+:where(.text) .tw{position:relative;overflow-x:auto}
+.text>.tw{margin:0 0 2.8rem;border-top:1px solid var(--fg)}
+:where(.text) table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.55;font-variant-numeric:tabular-nums}
+:where(.text) :is(th,td){text-align:left;vertical-align:top;font-weight:400;padding:.8rem .5rem;border-bottom:1px solid var(--hair);color:var(--read-ink)}
+:where(.text) tr>:first-child{padding-left:0}
+:where(.text) tr>:last-child{padding-right:0}
+:where(.text) thead th{font-size:.84rem;font-weight:600;color:var(--fg2);vertical-align:bottom;padding-block:.7rem}
+:where(.text) tbody th{font-weight:600;color:var(--fg);text-wrap:balance;word-break:keep-all;overflow-wrap:normal}      /* 列名只在標點和空格換行，「北半球」不會被拆開 */
+.nw{white-space:nowrap}
+/* 手機：欄和欄靠近一點，六欄的表也不用左右捲 */
+@media (max-width:26rem){:where(.text) :is(th,td){padding-inline:.34rem}}
+:where(.text) table:has(thead th:nth-child(6)) td:nth-child(2){word-break:keep-all;overflow-wrap:normal}      /* 「初三、初四」在頓號換行，不要拆成一行一個字 */
+@media (max-width:30rem){:where(.text) table:has(thead th:nth-child(6)){font-size:.9rem}:where(.text) table:has(thead th:nth-child(6)) td:last-child{min-width:3.1em}}
+@media (max-width:23.4rem){:where(.text) table{font-size:.93rem}:where(.text) table:has(thead th:nth-child(6)){font-size:.86rem}:where(.text) :is(th,td){padding-inline:.26rem}}
+
+/* ---------- 因果鏈與步驟 ---------- */
+.text>.chain{margin:2.4rem 0 2.8rem}
+.chain div{position:relative;display:grid;grid-template-columns:4.2rem 1fr;gap:.8rem;padding:1rem 1.1rem;border-radius:1rem;background:var(--bg2)}
+.chain div+div{margin-top:1.5rem}
+.chain div+div::before{content:"";position:absolute;left:50%;top:-1.18rem;width:.6rem;height:.6rem;margin-left:-.3rem;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chain dt{font-weight:700;color:var(--accent)}
+.chain dd{margin:0;color:var(--read-ink)}
+.text>.steps{margin:2.8rem 0 3rem}
+.steps h3{font-size:1.3rem;line-height:1.35;margin-bottom:.6rem}
+.steps ol{list-style:none;margin:0;padding:0;counter-reset:read-step}
+.steps li{counter-increment:read-step;display:grid;grid-template-columns:2rem 1fr;gap:.9rem;padding:1rem 0;border-top:1px solid var(--hair);color:var(--read-ink)}
+.steps li::before{content:counter(read-step);display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--accent-s);color:var(--accent);font:700 .95rem/1 var(--display)}
+
+/* ---------- 提示框：重點用強調色的框，陷阱淺灰，補充只有細框 ---------- */
+.box{margin:2.6rem calc(var(--read-out)*-1);padding:1.6rem 1.25rem 1.7rem;border-radius:1.5rem;background:var(--bg2);color:var(--read-ink)}
+.box h3{font-size:1.3rem;line-height:1.35;color:var(--fg);margin-bottom:.8rem}
+.box ul{margin:0;padding:0;list-style:none}
+.box li{padding:.85rem 0;border-top:1px solid var(--hair)}
+.box li:last-child{padding-bottom:0}
+.box p{margin:0 0 .8em;text-wrap:pretty}.box p:last-child{margin:0}
+.key.box{border:1.5px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--dawn) border-box;font-weight:600;color:var(--fg)}
+.key h3,.key strong{color:var(--accent)}
+.trap h3{display:flex;align-items:center;gap:.5em}
+.trap h3::before{content:"";flex:none;width:1.15em;height:1.15em;background:var(--fg2);-webkit-mask:var(--read-warn) center/contain no-repeat;mask:var(--read-warn) center/contain no-repeat;--read-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10.1 3.6a2.2 2.2 0 0 1 3.8 0l8.2 14.2a2.2 2.2 0 0 1-1.9 3.3H3.8a2.2 2.2 0 0 1-1.9-3.3zM12 8a1.1 1.1 0 0 0-1.1 1.2l.3 5a.8.8 0 0 0 1.6 0l.3-5A1.1 1.1 0 0 0 12 8zm0 8.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z'/%3E%3C/svg%3E")}
+.note.box{background:none;box-shadow:inset 0 0 0 1px var(--line);font-size:1rem;line-height:1.7;color:var(--fg2)}
+
+/* ---------- 前後節 ---------- */
+.pn{display:grid;gap:.75rem;margin:5.5rem calc(var(--read-out)*-1) 0}
+.pn a{position:relative;display:grid;align-content:center;padding:1.2rem 1.4rem 1.3rem 3rem;border-radius:1.5rem;color:var(--fg);font:700 1.15rem/1.4 var(--display);word-break:keep-all;white-space:normal;box-shadow:inset 0 0 0 1px var(--line)}
+.pn a:hover{text-decoration:none}
+.pn span{display:block;font-size:.86rem;font-weight:600;color:var(--fg2);margin-bottom:.3rem}
+.pn .nx{background:var(--bg2);box-shadow:none;font-size:1.5rem;padding:1.7rem 3.2rem 1.8rem 1.4rem}
+.pn .nx span{color:var(--accent)}
+.pn a::before{content:"";position:absolute;left:1.6rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border:solid var(--fg3);border-width:2px 0 0 2px;transform:rotate(-45deg);transition:translate .3s var(--ease)}
+.pn .nx::before{left:auto;right:1.7rem;border-color:var(--accent);transform:rotate(135deg)}
+.pn a:hover::before{translate:-.25rem 0}.pn .nx:hover::before{translate:.25rem 0}
+
+/* ---------- 附錄：檢核表、資料來源 ---------- */
+.chk-list{list-style:none;margin:0 0 1rem;padding:0}
+.chk-list li{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--hair)}
+.chk-list label{display:grid;grid-template-columns:auto 1fr;gap:.9rem;padding:.95rem 0;line-height:1.6;cursor:pointer;color:var(--read-ink)}
+.chk-list input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;margin:.08rem 0 0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg3);cursor:pointer;transition:background-color .2s}
+.chk-list input::before{content:"";width:.4rem;height:.72rem;margin-top:-.16rem;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .25s var(--ease)}
+.chk-list input:checked{background:var(--accent);box-shadow:none}
+.chk-list input:checked::before{transform:rotate(45deg)}
+.chk-list input:checked+span{color:var(--fg2)}
+.chk-list a{padding:.95rem 0 .95rem 1rem;font-size:.92rem;font-weight:600;text-decoration:none}
+.refs{list-style:none;margin:0;padding:0;color:var(--read-ink)}
+.refs li{padding:.85rem 0;border-top:1px solid var(--hair);line-height:1.7}
+.lic{margin-top:2.5rem}
+.lic summary{display:flex;align-items:center;justify-content:space-between;min-height:3.4rem;border-block:1px solid var(--hair);font-weight:600;cursor:pointer;list-style:none}
+.lic summary::-webkit-details-marker{display:none}
+.lic summary::after{content:"";width:.55rem;height:.55rem;margin:-.3rem .3rem 0 1rem;border:solid var(--fg3);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--ease)}
+.lic[open] summary::after{margin-top:.25rem;transform:rotate(-135deg)}
+.lic pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:1.2rem 0 0;font:.82rem/1.7 var(--sans);color:var(--fg2)}
+
+@media (forced-colors:active){.chk-list input{appearance:auto;-webkit-appearance:auto}.chk-list input::before{content:none}}      /* 高對比模式會拿掉陰影和底色，改回系統的方塊 */
+
+/* ---------- 沒有 JavaScript：每一節依序攤開，用不到的、按了不會動的收起來 ---------- */
+.nojs main>section{display:block}
+.nojs :is(#sW,.pn,.lic,.open .art,[data-to]){display:none}
+
+/* ---------- 搜尋跳過來時亮一下 ---------- */
+.found{position:relative}
+.found::after{content:"";position:absolute;inset:-.35rem -.6rem;border-radius:.8rem;background:var(--accent);opacity:0;pointer-events:none;animation:read-found 2.6s ease-out}
+@keyframes read-found{0%,50%{opacity:.18}100%{opacity:0}}
+
+/* ---------- 寬螢幕 ---------- */
+@media (min-width:68rem){
+ main>section:not(.home){--read-out:2.25rem;--read-wide:7.5rem}
+ .open{display:grid;grid-template:auto auto 1fr/minmax(0,1fr) auto;column-gap:4rem}      /* 標題在左，大月亮在右 */
+ .open>:not(.art){grid-column:1}
+ .open .hook{font-size:1.5rem;max-width:36rem}
+ .open .art{grid-area:1/2/4;align-self:center;flex-direction:column;gap:1.2rem;margin:0}
+ .open .ph{--s:11rem}
+ .open small{text-align:center}.open small b{font-size:1.9rem}
+ .text>h2{font-size:2.6rem;position:relative}
+ .text>h2>b{position:absolute;right:100%;top:.27em;margin:0 1.3rem 0 0}
+ .text>figure:not(.sim){display:grid;grid-template-columns:37rem minmax(0,1fr);gap:2.5rem;align-items:end;margin-inline:calc(var(--read-wide)*-1);padding:2.2rem;border-radius:2rem}
+ .text>figure:not(.sim) figcaption{margin:0;font-size:.95rem}
+ .text>figure:not(.sim) figcaption>b:first-child{display:block;margin:0 0 .4rem}
+ .text>figure:not(.sim):has(>svg:is(.night,.photo)){padding:0}
+ .text>figure:not(.sim):has(>svg:is(.night,.photo)) figcaption{padding:2.2rem 2.2rem 2.2rem 0}
+ .text>.chain{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.7rem;margin-inline:calc(var(--read-wide)*-1)}
+ .chain div{display:block;padding:1.3rem 1.3rem 1.4rem;border-radius:1.25rem}
+ .chain div+div{margin:0}
+ .chain div+div::before{left:-1.25rem;top:50%;margin:-.35rem 0 0;transform:rotate(-45deg)}
+ .chain dt{margin-bottom:.3rem}
+ .box{padding:2.1rem 2.25rem 2.2rem;border-radius:2rem}
+ .pn{grid-template-columns:1fr 1fr;margin-inline:calc(var(--read-wide)*-1)}
+}
+/* 內頁的練習與錯題本。選項像產品頁的「選一款」：一個選項一張大卡片，按下去就選好；
+   批改之後，該選的打勾、選錯的打叉，說明直接在那張卡片裡展開。
+   標記由 src/build.py 的 render_question() 產生，狀態（done right wrong a p）由 assets/app.js 的 paint() 加上。 */
+.ex,.sim,#wl,#clr{--quiz-r:1.15rem;--quiz-chip:color-mix(in srgb,var(--fg) 8%,transparent);
+ --quiz-okt:color-mix(in srgb,var(--ok) 80%,var(--fg));--quiz-badt:color-mix(in srgb,var(--bad) 84%,var(--fg));      /* 淡底色上的字，加深一點才有 4.5:1 */
+ --quiz-yes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h24v24H0z'/%3E%3Cpath d='M7 12.6l3.4 3.4L17 9' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' mask='url(%23m)'/%3E%3C/svg%3E");
+ --quiz-due:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10' stroke-width='2'/%3E%3Cpath d='M7.4 12.5l3.2 3.2L16.7 9.2' stroke-width='2.4'/%3E%3C/svg%3E");
+ --quiz-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h24v24H0z'/%3E%3Cpath d='M8.4 8.4l7.2 7.2m0-7.2l-7.2 7.2' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' mask='url(%23m)'/%3E%3C/svg%3E")}
+
+/* 內文的段落寬度、行高、粗體的顏色不帶進題目和模擬器。最後一行不要只剩一個字；題幹例外，它的最後一行通常有出處 */
+.ex p,.sim p{max-width:none}.ex p:not(.stem),.sim p{text-wrap:pretty}.ex .rev p,.sim .readout p,.sim .quiz p{font:inherit;color:inherit}
+.ex :is(b,strong),.sim :is(b,strong){display:inline;color:inherit;background:none;font-weight:600}
+
+/* ---------- 練習區：整條淺灰底，和上面的內文分開；底色往左右畫滿，不動欄寬 ---------- */
+.ex{max-width:46rem;margin:clamp(4.5rem,10vw,7rem) auto 0;padding:clamp(3.8rem,9vw,6.5rem) 0;font:400 1.0625rem/1.7 var(--sans);border-image:conic-gradient(var(--bg2) 0 0) fill 0//0 100vw}
+.text .ex>h2{display:block;margin:0;padding:0;border:0;font-size:clamp(2.4rem,1.6rem + 3.4vw,3.8rem);line-height:1.1;letter-spacing:-.016em}
+.ex>.exs{margin:1rem 0 0;font:500 1.0625rem/1.65 var(--sans);color:var(--fg2);max-width:32rem}
+
+/* ---------- 題幹 ---------- */
+.ex .q{margin:0;padding:clamp(2.8rem,7vw,3.8rem) 0 0}
+.ex .q+.q{margin-top:clamp(2.8rem,7vw,3.8rem);border-top:1px solid var(--line)}
+.ex .stem{margin:0 0 .7em;font:500 1.125rem/1.75 var(--sans);color:var(--fg)}
+.ex .stem .no{display:block;margin:0 0 .75rem;font:700 2.1rem/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ex .stem strong{font-weight:700;text-decoration:underline 2px var(--accent);text-underline-offset:.3em;white-space:nowrap}      /* 「錯誤」「不是」這些字，看漏就全錯，也不要拆成兩行 */
+.ex .q[data-y=multi] .no::after,.ex .q[data-y=open] .no::after{content:"多選";display:inline-block;margin-left:.75em;vertical-align:.42em;border-radius:99rem;background:var(--accent-s);color:var(--accent);font:600 .8125rem/1 var(--sans);letter-spacing:0;padding:.42em .8em .44em}
+.ex .q[data-y=open] .no::after{content:"問答"}
+/* 答案的括號：還沒作答時收起來，批改後在題號的右邊寫出答案 */
+.ex .br{display:none}
+.ex .done .br,.nojs .ex .br{float:right;display:inline-flex;align-items:center;height:2.1rem;font-size:0;color:var(--fg)}
+.ex .br i{font:600 1rem/1 var(--display);font-style:normal;letter-spacing:.04em;margin-right:-.04em}
+.ex .br i::before{content:"答案";margin-right:.6em;font:500 .875rem/1 var(--sans);letter-spacing:0;color:var(--fg2)}
+.nojs .ex .br i{font-size:0}.nojs .ex .br i::after{content:attr(data-a);font-size:1rem}
+.ex :is(.right,.wrong) .br::before{content:"";width:1.35rem;height:1.35rem;margin-right:.6rem;background:var(--ok);-webkit-mask:var(--quiz-yes) center/contain no-repeat;mask:var(--quiz-yes) center/contain no-repeat}
+.ex .wrong .br::before{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+/* 出處：小膠囊。題幹裡的出處有【】，剛好各占一個字寬，用同色的兩端蓋住，就成了左右的留白 */
+.ex .from{position:relative;display:inline-block;white-space:nowrap;border-radius:99rem;background:var(--bg3);color:var(--fg2);font:500 .75rem/1.9 var(--sans);padding:0 1em;text-spacing-trim:space-all}
+.ex .stem .tx{margin-right:.25em}.ex .stem .from{padding:0;vertical-align:.1em}
+.ex .stem .from::before,.ex .stem .from::after{content:"";position:absolute;inset:0 auto 0 0;width:1em;border-radius:99rem 0 0 99rem;background:inherit}
+.ex .stem .from::after{inset:0 0 0 auto;border-radius:0 99rem 99rem 0}
+
+/* ---------- 選項 ---------- */
+.ex .ops{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;gap:.6rem}
+.ex .ops>li{margin:0;padding:0;border-radius:var(--quiz-r);background:var(--card);box-shadow:0 1px 2px rgba(14,19,24,.05),inset 0 0 0 1px var(--hair)}
+.ex .ops>li::before,#wl li::before{content:none}      /* 內文的清單若畫了自己的項目符號，這裡不要 */
+.ex .op{position:relative;display:grid;grid-template-columns:1.9rem minmax(0,1fr);column-gap:.75rem;width:100%;min-height:3.4rem;padding:.75rem 2.5rem .75rem .75rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;font:400 1.0625rem/1.6 var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:box-shadow .2s,background-color .2s,transform .25s var(--ease)}
+.ex .op>span+span{padding-top:.1rem;text-wrap:pretty}
+.ex .op .k{font-size:0}
+.ex .op .k::before{content:attr(data-l);content:attr(data-l) / "";display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--quiz-chip);font:600 .9375rem/1 var(--display);transition:background-color .2s,color .2s}
+.ex .q[data-y=multi] .k::before{border-radius:.62rem}      /* 可以選好幾個的用方的，只能選一個的用圓的 */
+@media (hover:hover){.ex .q:not(.done) .op:hover{box-shadow:inset 0 0 0 1.5px var(--fg3)}}
+.ex .q:not(.done) .op:active{transform:scale(.985)}
+.ex .q .op[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ex .q .op[aria-pressed=true] .k::before{background:var(--accent);color:var(--card)}
+/* 批改後：外框、圖示、字，三樣都說同一件事。填滿的是你選的，空心的是你沒選到的 */
+.ex .done .ops>li{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.ex .done .op,.ex .done .op[aria-pressed=true]{cursor:default;background:none;box-shadow:none}
+.ex .done .op .k::before{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--fg2)}
+.ex .done .ops>.a{background:var(--card);box-shadow:inset 0 0 0 2px var(--ok)}
+.ex .done .ops>.a.p{background:var(--ok-s)}
+.ex .done .ops>.p:not(.a){background:var(--bad-s);box-shadow:inset 0 0 0 2px var(--bad)}
+.ex .done .a .op .k::before{background:none;box-shadow:inset 0 0 0 2px var(--ok);color:var(--quiz-okt)}
+.ex .done .a.p .op .k::before{background:var(--ok);box-shadow:none;color:var(--card)}
+.ex .done .p:not(.a) .op .k::before{background:var(--bad);box-shadow:none;color:var(--card)}
+.ex .done :is(.a,.p) .op::after{content:"";position:absolute;right:.65rem;top:1.02rem;width:1.35rem;height:1.35rem;background:var(--ok);-webkit-mask:var(--quiz-due) center/contain no-repeat;mask:var(--quiz-due) center/contain no-repeat}
+.ex .done .a.p .op::after{-webkit-mask-image:var(--quiz-yes);mask-image:var(--quiz-yes)}
+.ex .done .p:not(.a) .op::after{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+
+/* ---------- 說明與參考答案：批改後才出現；沒有 JavaScript 時全部攤開 ---------- */
+.js .why,.js .rev{display:none}
+.js .done .why,.js .done .rev{display:block;animation:quiz-in .45s var(--ease) both}
+@keyframes quiz-in{from{opacity:0;transform:translate3d(0,-.4rem,0)}}
+.ex .why{margin:-.2rem 0 0;padding:0 1rem 1rem 3.4rem;font:400 .975rem/1.75 var(--sans);color:var(--fg2)}
+.ex .why .tag{display:block;margin:0 0 .15rem;font-weight:600;font-size:.875rem;color:var(--quiz-okt)}
+.ex .why .tag:empty{display:none}
+.ex .p:not(.a) .why .tag{color:var(--quiz-badt)}
+.ex .rev{margin:.6rem 0 0;padding:1.05rem 1.25rem 1.15rem;border-radius:var(--quiz-r);background:var(--accent-s);font:400 1rem/1.75 var(--sans);color:var(--fg)}
+.ex .rev::before{content:"重點";display:block;margin-bottom:.2rem;font-weight:600;font-size:.875rem;color:var(--accent)}
+.ex .q[data-y=open] .rev{margin-top:1.4rem}.ex .q[data-y=open] .rev::before{content:"參考答案"}
+.ex .rev p{margin:0 0 .6em}.ex .rev p:last-child{margin:0}
+
+/* ---------- 對答案、重做 ---------- */
+.ex .act{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1rem;margin-top:1.1rem;min-height:3rem}
+.ex .act button{min-height:2.75rem;border:0;background:none;padding:0;font:600 1rem/1.2 var(--sans);color:var(--accent);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ex .act button:hover{text-decoration:underline;text-underline-offset:.25em}
+.ex .act .chk,.ex .q[data-y=open]:not(.done) .see{min-height:3rem;padding:0 1.7rem;border-radius:99rem;background:var(--fg);color:var(--bg);text-decoration:none;transition:transform .25s var(--ease),background-color .25s,color .25s}
+.ex .act .chk:active{transform:scale(.97)}
+.ex .act .chk:disabled{background:var(--bg3);color:var(--fg2);cursor:default;transform:none}
+.ex .act .res{display:inline-flex;align-items:center;gap:.5rem;font:600 1rem/1.5 var(--sans)}
+.ex :is(.right,.wrong) .res::before{content:"";flex:none;width:1.35rem;height:1.35rem;background:var(--ok);-webkit-mask:var(--quiz-yes) center/contain no-repeat;mask:var(--quiz-yes) center/contain no-repeat}
+.ex .wrong .res::before{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+/* 問答題自己批改：「我答對了」「我答錯了」是兩顆一樣大的按鈕（這兩顆沒有 class） */
+.ex .act button[class=""]{flex:1 1 7.5rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;border-radius:var(--quiz-r);background:var(--card);box-shadow:0 1px 2px rgba(14,19,24,.05),inset 0 0 0 1px var(--hair);color:var(--fg);text-decoration:none}
+.ex .act button[class=""]::before{content:"";flex:none;width:1.35rem;height:1.35rem;background:var(--ok);-webkit-mask:var(--quiz-yes) center/contain no-repeat;mask:var(--quiz-yes) center/contain no-repeat}
+.ex .act button[class=""]+button[class=""]::before{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+.ex .act .redo{margin:0 -.4rem 0 auto;padding:0 .4rem}
+
+/* ---------- 題組、加練、這一節的成績 ---------- */
+.ex .grp{margin:clamp(2.8rem,7vw,3.8rem) 0 0;padding:1.35rem 1.25rem 1.5rem;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+.ex .q+.grp{margin-top:clamp(3.6rem,9vw,5rem)}
+.ex .grp>.gt{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;margin:0 0 .7rem;font:600 .9375rem/1.6 var(--sans);color:var(--accent)}
+.ex .grp .stem{font-weight:400;font-size:1.0625rem}
+.ex .grp>:last-child{margin-bottom:0}
+.ex .grp+.q{padding-top:2.2rem}
+.text .ex figure{max-width:none;margin:1.2rem 0 0;padding:.9rem .4rem;border:0;border-radius:var(--quiz-r);background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair)}
+.text .ex figure svg{width:100%;height:auto;max-width:27rem;margin:0 auto}
+.text .ex figcaption{margin:.7rem auto 0;max-width:27rem;font:400 .8125rem/1.65 var(--sans);color:var(--fg2);text-align:start}
+.text .ex figcaption b{display:inline;color:var(--fg)}
+.text .ex .grp figure{margin-inline:-.8rem;padding:0;border-radius:0;box-shadow:none}      /* 圖的左右本來就留了白，往外伸一點，字才夠大 */
+@media screen{
+ .text .ex figure:has(>svg:is(.night,.photo)){max-width:30rem;margin-inline:auto;padding:0;border-radius:var(--quiz-r);overflow:hidden;box-shadow:0 0 0 1px var(--hair)}
+ .text .ex figure>svg:is(.night,.photo){max-width:none}
+ .text .ex figure:has(>svg:is(.night,.photo)) figcaption{padding:0 1rem .85rem}
+}
+.ex .tw{margin:1.2rem 0 0;padding:.3rem 1.1rem;overflow-x:auto;border:0;border-radius:var(--quiz-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)}
+.ex .grp .tw{padding:0;border-radius:0;box-shadow:none}
+.ex .tw table{width:100%;min-width:0;margin:0;border:0;border-collapse:collapse;background:none;font:400 .875rem/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.ex .tw :is(th,td){padding:.55rem .35rem;border:0;border-top:1px solid var(--hair);background:none;color:var(--fg);font-weight:400;text-align:left;vertical-align:top}
+.ex .tw :is(th,td):first-child{padding-left:0}.ex .tw :is(th,td):last-child{padding-right:0}
+.ex .tw tbody th{font-weight:500}
+.ex .tw thead th{border-top:0;color:var(--fg2);font-size:.8125rem;font-weight:500}
+.ex .tw .nw{white-space:nowrap}
+/* 外面那層只負責收合。內文的 details 有自己的外框，這裡先還原 */
+.ex details.more{margin:clamp(3.6rem,9vw,5rem) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.ex .more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.4rem;padding:.6rem 1.35rem;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);font:600 1.1875rem/1.35 var(--sans);color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex .more>summary::-webkit-details-marker{display:none}
+.ex .more>summary::after{content:"";width:2rem;height:2rem;flex:none;border-radius:50%;background:linear-gradient(currentColor 0 0) center/.8rem 2px no-repeat,linear-gradient(currentColor 0 0) center/2px .8rem no-repeat,var(--quiz-chip)}
+.ex .more[open]>summary::after{background-size:.8rem 2px,0 0,auto}
+.ex .score{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem 1.5rem;margin:clamp(3.6rem,9vw,5rem) 0 0;padding:1.4rem 1.35rem;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);font:600 1.0625rem/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.ex .score:empty{display:none}
+
+/* ---------- 錯題本 ---------- */
+#wl{margin-top:1.75rem}
+#wl .wl{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+#wl li{margin:0;padding:1.25rem 1.3rem 1.3rem;display:grid;gap:.55rem;border-radius:var(--r);background:var(--card);box-shadow:inset 0 0 0 1px var(--hair),var(--shadow)}
+#wl small{font:500 .8125rem/1.55 var(--sans);color:var(--fg2);word-break:keep-all;text-wrap:balance}      /* 換行時斷在標點，不要把「第 1 題」拆開 */
+#wl span{font:500 1.0625rem/1.7 var(--sans)}
+#wl>p{margin:0;padding:clamp(2.6rem,9vw,4rem) 1.6rem;border-radius:var(--r);background:var(--bg2);text-align:center;color:var(--fg2);text-wrap:balance}
+#clr{margin-top:2.5rem;font-size:.9375rem;color:var(--fg2)}
+#clr p{margin:0 0 1rem}
+#wl button,#clr button,.ex .score button{justify-self:start;min-height:2.75rem;padding:0 1.25rem;border:0;border-radius:99rem;background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--fg);font:600 .9375rem/1.2 var(--sans)}
+#clr button{margin-right:.5rem}
+.ex .score button{background:var(--fg);box-shadow:none;color:var(--bg)}
+#clr p+button{background:var(--bad);box-shadow:none;color:var(--card)}      /* 確定清除：收不回來，用紅色 */
+
+@media (min-width:30rem){.ex .tw table{font-size:.9375rem}}
+@media (max-width:23.4rem){.ex .tw{padding-inline:.85rem}.ex .tw table{font-size:.84rem}.ex .tw :is(th,td){padding-inline:.25rem}}      /* 360 寬的手機：四欄的表剛好放得下，不用左右捲 */
+@media (prefers-reduced-motion:reduce){.js .done .why,.js .done .rev{animation:none}.ex button{transition:none!important;transform:none!important}}
+.nojs :is(.act,.score){display:none}
+.nojs .ex .ops>li:has(.tag:not(:empty)){box-shadow:inset 0 0 0 2px var(--ok)}
+/* 系統的高對比模式會拿掉陰影和底色：改用框線，圖示保留原來的顏色 */
+@media (forced-colors:active){
+ .ex{border-image:none}
+ .ex :is(.ops>li,.grp,.q>figure,.q>.tw,.rev,.more>summary,.score,.act button[class=""],.act .chk),.ex .k::before,#wl li,#wl button,#clr button{border:1px solid}
+ .ex .q:not(.done) .op[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}
+ .ex .done .ops>:is(.a,.p){border-width:3px}
+ .ex :is(.op,.br,.res,.act button,.more>summary)::before,.ex :is(.op,.more>summary)::after{forced-color-adjust:none}
+}
+/* 列印：答案和說明一起印出來，排緊一點 */
+@media print{
+ .ex{margin-top:2rem;padding:0;border-image:none}
+ .act,.score,.more>summary,#clr,#wl button{display:none!important}
+ .js .why,.js .rev{display:block!important;animation:none!important}
+ .ex .q,.ex .q+.q{margin:0;padding:14pt 0 0;border:0;break-inside:avoid}
+ .ex .q .stem,.ex .grp .stem{font-size:10.5pt;line-height:1.6}.ex .stem .no{font-size:15pt;margin-bottom:4pt}
+ .ex .ops{gap:3pt;margin-top:6pt}.ex .ops>li,.ex .grp,.ex .rev{break-inside:avoid;box-shadow:none;border:1px solid #bbb;border-radius:7pt}
+ .ex .op{min-height:0;padding:3pt 24pt 3pt 6pt;font-size:10pt;line-height:1.5}.ex .op .k::before{width:15pt;height:15pt;font-size:9pt;background:none!important;color:#000!important}
+ .ex .why{margin:0;padding:0 8pt 5pt 3.1rem;font-size:9pt;line-height:1.5}.ex .rev{margin-top:4pt;padding:6pt 9pt;font-size:9.5pt;line-height:1.5}
+ .ex .q .br{float:right;display:inline-flex;height:15pt;font-size:0}.ex .q:not(.done) .br i{font-size:0}.ex .q:not(.done) .br i::after{content:attr(data-a);font-size:1rem}
+ .ex .stem .from::before,.ex .stem .from::after{content:none}
+}
+/* 內頁的模擬器（標記由 assets/sims.js 的 shell、slider、chips、playBtn 產生）：一張卡片，圖在最上面。
+   手機：圖 → 控制 → 讀數 → 考考自己 → 圖說。控制緊貼著圖，拉的時候看得到變化；讀數放在控制下面，
+   它的行數變了，手指正在拉的滑桿也不會跟著跳。寬螢幕：圖和讀數在左，控制在右，不用捲動就看得到全部。 */
+.text figure.sim{--sims-p:1.15rem;display:flex;flex-direction:column;gap:1.15rem;width:auto;max-width:none;margin:2.6rem calc(var(--gut)*-.5) 2.8rem;padding:1.1rem 0 1.4rem;border:0;border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--sans);text-align:start;box-shadow:0 0 0 1px var(--hair),var(--shadow)}
+.sim .ctl{display:contents}
+.sim .ctl>*{order:2;margin:0 var(--sims-p)}
+.sim .readout{order:3}
+.sim .ctl>.quiz{order:4}
+.sim .ctl>.quiz:has(.ok,.no){order:1}      /* 作答時控制會收起來，答完又出現；把結果留在圖的下面，才不會被推走 */
+
+/* ---------- 圖與讀數 ---------- */
+.sim .stage{position:static;width:auto;height:auto;padding:0 .55rem}
+.sim .stage svg{width:100%;height:auto;max-width:34rem;margin:0 auto;border-radius:.75rem}
+.sim .readout{margin:0 var(--sims-p);font-variant-numeric:tabular-nums}
+.sim .readout:empty{display:none}
+.sim .readout p{margin:0 0 .5em}.sim .readout p:last-child{margin:0}
+.sim .ro{width:100%;min-width:0;border:0;border-collapse:collapse;margin:0;font-size:.9375rem;line-height:1.45}
+.sim .ro :is(th,td){padding:.55rem .3rem;border:0;border-top:1px solid var(--hair);text-align:left;vertical-align:top;font-weight:400;background:none}
+.sim .ro :is(th,td):first-child{padding-left:0}
+.sim .ro td{font-weight:600;word-break:keep-all;overflow-wrap:normal}.sim .ro+p{margin-top:.8em}
+.sim .ro th{border-top:0;color:var(--ink2);font-size:.8125rem;font-weight:500}
+.text .sim figcaption{order:5;margin:.2rem var(--sims-p) 0;max-width:none;font:400 .8125rem/1.7 var(--sans);color:var(--ink2);text-align:start}
+.text .sim figcaption b{display:inline;color:var(--ink)}
+
+/* ---------- 滑桿：軌道看得見，圓鈕夠大 ---------- */
+.sim .sl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:1rem;line-height:1.5}
+.sim .sl-t,.sim .chips-t{font-size:.9375rem;font-weight:500;color:var(--ink2)}
+.sim .sl output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sim .sl input{-webkit-appearance:none;appearance:none;grid-column:1/-1;width:100%;height:2.75rem;margin:0 0 -.4rem;background:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.sim .sl input::-webkit-slider-runnable-track{height:.375rem;border-radius:99rem;background:var(--rule)}
+.sim .sl input::-moz-range-track{height:.375rem;border-radius:99rem;background:var(--rule)}
+.sim .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2rem;height:2rem;margin-top:-.8125rem;border:0;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .32rem,#fff .36rem);box-shadow:0 0 0 1px rgba(14,19,24,.12),0 3px 10px rgba(14,19,24,.22)}
+.sim .sl input::-moz-range-thumb{width:2rem;height:2rem;border:0;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 .32rem,#fff .36rem);box-shadow:0 0 0 1px rgba(14,19,24,.12),0 3px 10px rgba(14,19,24,.22)}
+.sim .sl input:focus-visible{outline:0}
+.sim .sl input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:3px}
+.sim .sl input:focus-visible::-moz-range-thumb{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 選項與按鈕 ---------- */
+.sim .chips{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.sim .chips-t{flex:0 0 100%;line-height:1.5}
+.sim .chips button,.sim .play,.sim .go{min-height:2.75rem;padding:0 .75rem;border:0;border-radius:99rem;background:var(--soft);color:var(--ink);font:500 .9375rem/1.2 var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,transform .25s var(--ease)}
+.sim .chips button{flex:1 0 0;min-width:max-content;max-width:11rem;box-shadow:inset 0 0 0 1px var(--hair)}      /* 一列放得下就平分成一樣寬 */
+.sim .chips:has(>button:nth-of-type(6)) button{flex-basis:30%}      /* 六個：三個一列 */
+.sim[data-sim=occult] .chips button{flex-basis:40%}      /* 字長，兩個一列 */
+.sim .chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600;box-shadow:none}
+.sim .play,.sim .go{align-self:flex-start;justify-self:start;padding:0 1.5rem;font-weight:600}
+.sim .play{background:var(--accent-s);color:var(--accent)}
+.sim .go{background:var(--accent);color:var(--card)}
+.sim .chips button:active,.sim .play:active,.sim .go:active{transform:scale(.96)}
+
+/* ---------- 考考自己 ---------- */
+.sim .quiz{padding:1.1rem 1.1rem 1.2rem;border-radius:1.15rem;background:var(--soft)}
+.sim .quiz p{margin:0 0 .85rem}
+.sim .quiz>:last-child{margin-bottom:0}
+.sim .quiz .ok b{color:var(--quiz-okt)}.sim .quiz .no b{color:var(--quiz-badt)}
+.sim .quiz :is(.ok,.no) b::before{content:"";display:inline-block;width:1.25em;height:1.25em;margin-right:.4em;vertical-align:-.24em;background:var(--ok);-webkit-mask:var(--quiz-yes) center/contain no-repeat;mask:var(--quiz-yes) center/contain no-repeat}
+.sim .quiz .no b::before{background:var(--bad);-webkit-mask-image:var(--quiz-no);mask-image:var(--quiz-no)}
+.sim .quiz .chips button{background:var(--card)}
+
+/* ---------- 寬螢幕：卡片比內文欄寬，左右對稱往外伸；圖放大，控制在右邊 ---------- */
+@media (min-width:46rem){.text figure.sim{--sims-p:1.75rem;margin-inline:0;padding:1.75rem 0}.sim .stage{padding:0 1.25rem}}
+@media (min-width:62rem){
+ .js .text figure.sim{--sims-p:0;--sims-w:min(60rem,100vw - var(--gut)*2);display:grid;grid-template-columns:minmax(0,32.5rem) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:1.25rem 2.5rem;margin:3.4rem calc((100% - var(--sims-w))/2) 3.6rem;padding:2rem}
+ .js .sim .stage{grid-area:1/1;padding:0}.js .sim .readout{grid-area:2/1}.js .text .sim figcaption{grid-area:3/1/auto/-1}
+ .js .sim .ctl{grid-area:1/2/3;display:grid;align-content:start;gap:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){.sim button{transition:none!important;transform:none!important}}
+@media (forced-colors:active){.sim,.sim .quiz,.sim :is(.chips button,.play,.go){border:1px solid}.sim .sl input{forced-color-adjust:none}.sim .chips button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}.sim .quiz b::before{forced-color-adjust:none}}
+/* 目錄：手機從下面滑上來，幾乎占滿畫面；寬螢幕是右邊的一張卡片。後面的頁面用 .shade 變暗。
+   app.js 只切換 hidden。display 也加入轉場（allow-discrete），所以關的時候一樣滑出去；不支援的瀏覽器直接出現、直接消失。
+   #toc 自己要是捲動的容器，裡面的清單不能設 position，app.js 才能捲到目前這一節。 */
+.toc{--toc-away:translate3d(0,100%,0);position:fixed;z-index:70;inset:calc(env(safe-area-inset-top) + .6rem) 0 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 1.25rem calc(2rem + env(safe-area-inset-bottom));border-radius:1.5rem 1.5rem 0 0;color:var(--fg);background:var(--card)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.toc{background:color-mix(in srgb,var(--card) 99.6%,transparent)}}      /* 差一點點就不透明：完全不透明時 Chrome 會以為圓角外面也被蓋住，搜尋時角落會變黑 */
+.toc[hidden]{transform:var(--toc-away);pointer-events:none}
+.shade{display:none;position:fixed;z-index:60;inset:0;background:rgba(4,8,12,.46);opacity:0}
+.toc:not([hidden])+.shade{display:block;opacity:1}
+@supports (transition-behavior:allow-discrete){
+ .toc{transition:transform .42s var(--ease),display .42s allow-discrete}
+ .shade{transition:opacity .36s ease-out,display .36s allow-discrete}
+}
+@starting-style{.toc:not([hidden]){transform:var(--toc-away)}.toc:not([hidden])+.shade{opacity:0}}
+
+#btnToc{min-height:2.75rem}      /* 手指點得準的大小 */
+
+/* ---------- 最上面：標題、關閉、搜尋。清單在下面捲，這一塊不動 ---------- */
+.toc-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.5rem;height:4rem;background:var(--card)}
+.toc-top .brand{font-size:1.5rem;padding:.65rem 0}
+.toc-top b{font:700 1.45rem/1 var(--display);color:var(--fg2)}
+#tocX{position:relative;width:2.75rem;height:2.75rem;margin:0 -.4rem 0 auto;padding:0;border:0;border-radius:50%;background:none;font-size:0;color:var(--fg)}
+#tocX::before{content:"";position:absolute;inset:.35rem;border-radius:50%;background:var(--hair);transition:background-color .2s}
+#tocX::after{content:"";position:absolute;inset:0;margin:auto;width:.85rem;height:.85rem;transform:rotate(45deg);background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat}
+.find{position:sticky;top:4rem;z-index:2;padding-bottom:.35rem;background:var(--card)}
+.find::after{content:"";position:absolute;inset:100% 0 auto;height:1.1rem;background:linear-gradient(var(--card),transparent);pointer-events:none}
+.find::before{content:"";position:absolute;left:.95rem;top:.9rem;width:1.1rem;height:1.1rem;background:var(--fg2);pointer-events:none;-webkit-mask:var(--toc-lens) center/contain no-repeat;mask:var(--toc-lens) center/contain no-repeat;--toc-lens:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13.2 13.2 18 18'/%3E%3C/svg%3E")}
+.find input{display:block;width:100%;height:2.9rem;margin:0;padding:0 1rem 0 2.7rem;border:0;border-radius:.95rem;background:var(--hair);color:var(--fg);font:400 1rem/1.4 var(--sans);appearance:none;-webkit-appearance:none}
+.find input::placeholder{color:var(--fg2);opacity:1}
+.find input::-webkit-search-cancel-button{-webkit-appearance:none;width:1.15rem;height:1.15rem;margin:0;cursor:pointer;background:var(--fg2);-webkit-mask:var(--toc-x) center/contain no-repeat;mask:var(--toc-x) center/contain no-repeat;--toc-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6.7 5.6 10 8.9l3.3-3.3 1.1 1.1L11.1 10l3.3 3.3-1.1 1.1L10 11.1l-3.3 3.3-1.1-1.1L8.9 10 5.6 6.7z'/%3E%3C/svg%3E")}
+.find input:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-radius:.95rem}
+
+/* ---------- 清單 ---------- */
+.toc h3{margin:1.7rem 0 .35rem;font-size:.88rem;font-weight:600;line-height:1.4;letter-spacing:0;color:var(--fg2)}
+.toc ol{list-style:none;margin:0;padding:0}
+#tocList>ol:first-child{margin-top:.8rem}
+.toc li a{display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;align-items:center;column-gap:.4rem;min-height:3rem;margin:0 -.75rem;padding:.55rem .75rem;border-radius:.95rem;color:var(--fg);line-height:1.4}
+.toc li a:hover{text-decoration:none}
+.toc .n,.toc .pg{font-size:.84rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.toc .t{word-break:keep-all}
+.toc .n:empty{display:none}.toc .n:empty+.t{grid-column:1/3}
+.toc li a[aria-current]{background:var(--accent-s);font-weight:600}
+.toc a[aria-current] :is(.n,.pg){color:var(--accent)}
+@media (hover:hover){.toc li a:not([aria-current]):hover,#hits button:hover{background:var(--hair)}#tocX:hover::before{background:var(--line)}}
+
+/* ---------- 搜尋結果 ---------- */
+#hits{padding-top:.6rem}
+#hits p{margin:0 0 .5rem;font-size:.88rem;color:var(--fg2)}
+#hits button{display:block;width:calc(100% + 1.5rem);margin:0 -.75rem;padding:.8rem .75rem;border:0;border-radius:.95rem;background:none;text-align:left;line-height:1.55;color:var(--fg)}
+#hits small{display:block;margin-bottom:.1rem;font-size:.82rem;color:var(--fg2)}
+#hits mark{padding:0 .12em;border-radius:.3em;background:var(--accent-s);color:var(--accent);font-weight:600}
+
+@media (min-width:44rem){
+ .toc{--toc-away:translate3d(calc(100% + 1rem),0,0);inset:.75rem max(.75rem,env(safe-area-inset-right)) .75rem auto;width:26rem;padding-inline:1.6rem;border-radius:1.75rem;box-shadow:0 0 0 1px var(--hair),0 24px 80px -16px rgba(4,8,12,.4)}
+}
+@media (prefers-reduced-motion:reduce){.toc{--toc-away:none;transition:none}.shade{transition:none}}
+/* 列印：只印正在看的這一節（首頁印成純文字）。詳解全部展開，沒作答的題目直接附答案。
+   瀏覽器預設不印底色，所以提示框改用框線；夜間配色也一律印成白底黑字。 */
+@media print{
+ @page{margin:15mm 15mm 17mm}
+ :root,.dark{color-scheme:light!important;--bg:#fff!important;--bg2:#fff!important;--bg3:#ddd!important;--card:#fff!important;--fg:#000!important;--fg2:#444!important;--fg3:#777!important;--line:#999!important;--hair:#ccc!important;--accent:#7a3b00!important;--accent-s:#fff!important;--ok:#0b6b3a!important;--ok-s:#fff!important;--bad:#a82320!important;--bad-s:#fff!important;--read-ink:#000!important;--silver:none!important;--dawn:none!important;--shadow:none!important;
+  --paper:#fff!important;--ink:#0e1318!important;--ink2:#56616d!important;--rule:#c9d1d9!important;--soft:#eef1f4!important;--sun:#e8a33a!important;--day:#f6e7c1!important;--onday:#7a3b00!important;--path:#c63a17!important;--axis:#0b7a72!important;--ground:#5b6b41!important;--eq:#5d4a9c!important;--ecl:#855207!important;--blue:#1f5f9f!important}
+ html{font-size:12px}
+ body{font-size:10.5pt;line-height:1.65;overflow:visible!important}
+ .open .art,.pn,.act,.ctl,.score,.clr,.lic,.exs,.more>summary,.found::after{display:none!important}
+ main>section:not(.home){padding:0}
+ .open,.text{display:block;width:auto;padding:0;animation:none!important}
+ .open{border-bottom:1px solid #000;padding-bottom:5mm;margin-bottom:7mm}
+ .open .run{font-size:10pt;margin-bottom:2mm}.open h1{font-size:24pt}.open .hook{font-size:12pt;max-width:none;margin-top:3mm}
+ :where(.text>:not(.ex,.sim,#wl,#clr)){font-size:10.5pt;line-height:1.65}
+ .text>h2{font-size:15pt;margin:9mm 0 3mm}
+ .text>h2>b{display:inline;position:static;margin:0;background:none;font-size:inherit;color:inherit}.text>h2>b::after{content:"、"}.text>h2>span{display:inline}
+ .text>.eq{font-size:12pt;padding:3mm;margin:4mm 0;border:1px solid #999}
+ .text>figure:not(.sim){display:grid;grid-template-columns:100mm 1fr;gap:6mm;align-items:end;margin:5mm 0;padding:0;box-shadow:none}
+ .text>figure:not(.sim) figcaption{margin:0;font-size:9pt}
+ .text>.tcap{margin:6mm 0 2mm;font-size:10.5pt}.tw{overflow:visible!important}.text>.tw{margin-bottom:6mm}
+ :where(.text) table{font-size:9.5pt;line-height:1.5}:where(.text) :is(th,td){padding-block:1.4mm}
+ .text>.chain{display:block;margin:4mm 0}.chain div{padding:2mm 3mm;border:1px solid #999;border-radius:2mm}.chain div+div{margin-top:5mm}.chain div+div::before{top:-3.4mm}
+ .text>.steps{margin:5mm 0}.steps h3,.box h3{font-size:12pt}.steps li{padding:1.6mm 0}.steps li::before{width:5mm;height:5mm;border:1px solid #999;font-size:8.5pt}
+ .box,.key.box,.note.box{display:block;margin:5mm 0;padding:4mm 5mm;border:1px solid #999;border-radius:3mm;background:none;box-shadow:none}
+ .trap h3::before{display:none}
+ .box h3{margin-bottom:1.6mm}.box li{padding:1.4mm 0}
+ .chk-list label,.chk-list a,.refs li{padding-block:1.4mm}.chk-list input{width:4mm;height:4mm;box-shadow:none;border:1px solid #000}
+ :where(.text) a,.text a{color:inherit;text-decoration:none}
+
+ /* 題目與模擬器 */
+ .js .why,.js .rev,.why,.rev{display:block!important}
+ .ex{max-width:none;margin:9mm 0 0!important}.text .ex>h2{margin:0 0 5mm;font-size:18pt}      /* 和內文同寬，一頁放得下的題目比較多 */
+ .q,.grp{margin:0 0 6mm!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ .ops{list-style:none!important;margin:1.5mm 0 0!important;padding:0!important}.ops>li{margin:0 0 1.2mm!important;padding:0!important;border:0!important;background:none!important}
+ .op{display:grid!important;grid-template-columns:7mm 1fr!important;gap:0!important;width:100%!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left;font-size:10.5pt!important;line-height:1.6!important}
+ .op .k{all:unset!important}.op .k::before,.op .k::after{content:none!important}
+ .why{margin:0 0 0 7mm!important;padding:0!important;border:0!important;background:none!important;font-size:9.5pt!important;line-height:1.6!important;color:#444!important}
+ .rev{margin:1.5mm 0 0!important;padding:0!important;border:0!important;background:none!important;font-size:9.5pt!important}.rev p{margin:0 0 1mm!important}
+ .q:not(.done) .br i{font-size:0!important;font-style:normal}.q:not(.done) .br i::after{content:attr(data-a);font-size:10.5pt}
+ .ops>li{break-inside:avoid}.ex svg{max-width:105mm!important}.gt{font-weight:700}.gt .from{margin-left:1em!important;font-weight:400}
+ .text figure.sim{display:grid;grid-template-columns:100mm 1fr;gap:2mm 6mm;align-items:end;margin:5mm 0;padding:0;box-shadow:none}      /* 和其他的圖一樣：圖在左，文字在右 */
+ .sim .stage{grid-area:1/1/3/2;padding:0}.sim .stage svg{max-width:100mm}.sim .readout{margin:0;font-size:9.5pt;line-height:1.5}.text .sim figcaption{margin:0;font-size:9pt}
+
+ figure,.box,.tw,.q,.grp,.eq,.chain div,.steps li,.chk-list li,tr{break-inside:avoid}
+ h1,h2,h3,h4,.home header{break-inside:avoid}
+ h1,h2,h3,h4,.tcap,thead,.eyebrow,.home header{break-after:avoid}
+ p,li{orphans:2;widows:2}
+
+ /* 首頁：場景攤平，字幕依序排下來 */
+ .home .scene{height:auto!important}.home .pin{position:static;height:auto;overflow:visible}.home .safe{position:static;height:auto}
+ .home .beat{position:static;opacity:1!important;visibility:visible!important;transform:none!important;max-width:none;padding:0;margin:0 0 4mm;text-align:left}
+ .home .band{padding:6mm 0}.js .home .rise{opacity:1;transform:none}.home :is(.cue,.cta,.btn,.still){display:none!important}
+ .home :is(.ink,.glow,h1,h2,h3,.d,.num,.say span){color:#000!important;background:none!important;-webkit-text-fill-color:#000}
+}

@@ -130,10 +130,12 @@ V＝H₀×D|由遠離速度算星系距離|{s18}
 [list 天象數據]
 [[2023 年 3 月 24 日月掩金星（臺北市立天文科學教育館）|https://tam.gov.taipei/News_Content.aspx?n=B64052C7930D4913&sms=2CF1F5E2E0B96411&s=0ABC171CADDA97A9]]
 第 15 節的模擬用天文曆表計算，掩入與復出時刻和天文館公布的時間一致。
-首頁的月亮以簡化公式即時計算，升落時刻的誤差大約 3 分鐘。
+首頁星空裡的星星，位置、亮度和顏色取自依巴谷（Hipparcos）星表，由 [[d3-celestial|https://github.com/ofrohn/d3-celestial]] 整理。
+首頁月曆的月相和升落時刻用簡化公式計算，誤差大約 3 分鐘。
 [/list]
 [list 圖像與字型]
 月面影像由 Ruslan Kabatsayev 用 NASA 月球勘測軌道衛星（LROC）的資料製作，取自 [[Stellarium|https://github.com/Stellarium/stellarium/blob/master/CREDITS.md]]。本站把它投影成月盤、裁切、打上日光，同樣以 [[CC BY-SA 4.0|https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant]] 授權。
-全站字型是[[仙人掌明體|https://github.com/MoonlitOwen/CactusSerif]]，只收錄用到的字。字標的字母取自 [[Jost|https://github.com/indestructible-type/Jost]]。兩者都採用 SIL Open Font License。
+地球影像是 NASA 的 [[Blue Marble|https://visibleearth.nasa.gov/collection/1484/blue-marble]]（公有領域），本站調整了亮度與大小。
+字型是 [[Inter|https://github.com/rsms/inter]]（英文與數字）和 [[Noto Sans TC|https://github.com/google/fonts/tree/main/ofl/notosanstc]]（中文標題），只收錄用到的字，都採用 SIL Open Font License。中文內文用裝置本身的字型。
 [/list]
-[licenses 字型與圖像的完整授權]
+[licenses 圖像、星表與字型的完整授權]
