@@ -244,6 +244,7 @@ body:not(.at-home) #barGo{display:none}
 .hero .still i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 calc(var(--hero-r)*.045) calc(var(--hero-r)*.028) #fff,0 0 calc(var(--hero-r)*.22) calc(var(--hero-r)*.07) rgba(238,244,252,.72),0 0 calc(var(--hero-r)*.9) calc(var(--hero-r)*.14) rgba(205,219,236,.3)}      /* 貼著月亮邊緣最亮的一圈 */
 .hero .still::after{content:"";position:absolute;inset:0 0 -20svh;--v:calc(var(--hero-r)*var(--hero-v));background:radial-gradient(circle at calc(var(--hero-x) + var(--hero-r)*.92) calc(var(--hero-y) - var(--hero-r)*.32),#fff calc(var(--v)*.24),#fff0cc calc(var(--v)*.42),#ffc061 calc(var(--v)*.82),#e08a12 calc(var(--v)*1.4),#a85400 calc(var(--v)*2.3),#4a2000e6 calc(var(--v)*3.8),#1e0c0080 calc(var(--v)*6),#1e0c0000 calc(var(--v)*9));mix-blend-mode:screen}
 .nojs .hero .pin{min-height:100vh;padding:0}.nojs .hero .safe{position:relative;height:auto}.nojs .hero .copy{position:relative;height:100svh;margin:0;padding:0}.nojs .hero .beat{position:static;margin:0;padding:6rem var(--gut)}
+.nojs .hero .cue{display:none}
 /* 開場之後的一段話：往下滑，字一句一句亮起來。每一小句都比最窄的手機一行還短，換行只會落在句子之間。
    最後一行是日光的金色，前後兩小句的漸層接在一起（起、中、迄三個顏色） */
 .intro{display:grid;align-content:center;min-height:100vh;min-height:100lvh;padding:calc(var(--bar-h) + 1rem) 0 4rem;--intro-a:#a85400;--intro-m:#bb6605;--intro-b:#cd780b}
@@ -501,7 +502,7 @@ body:not(.at-home) #barGo{display:none}
 .bento-t:focus-visible{outline:3px solid var(--bento-fo);border-radius:var(--r)}
 .bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .45rem;font-size:.84rem;line-height:1.35;color:var(--fg2)}
 /* 右上角的圓圈箭頭：點下去會到那一節。看到的時候往外盪開三下 */
-.bento-t small{padding-right:2.2rem}
+.bento-t small{padding-right:2.2rem;text-wrap:balance}
 .bento-t::before{content:"";position:absolute;z-index:1;top:.8rem;right:.8rem;width:1.75rem;height:1.75rem;border-radius:50%;background:color-mix(in srgb,currentColor 11%,transparent);transition:background-color .25s}
 .bento-t small::after{content:"";position:absolute;z-index:1;top:1.42rem;right:1.52rem;width:.48rem;height:.48rem;border:solid var(--fg);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
 .bento-sec .bento-t small::after{border-color:currentColor}

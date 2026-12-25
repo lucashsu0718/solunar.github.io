@@ -72,7 +72,7 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
   Solunar.tint = bv => { const t = 4600 * (1 / (.92 * bv + 1.7) + 1 / (.92 * bv + .62)), k = Solunar.clamp((t - 3000) / 9000); return k < .33 ? [1, .74 + k * .72, .5 + k * 1.4] : [1 - (k - .33) * .42, .98 - (k - .33) * .18, 1] };
 })();
 /* 一頁一頁：滑一下只到下一頁；到了那一頁，動畫照自己的速度播完；播完控制列會亮，換你動手。
-   停靠是瀏覽器的 scroll-snap，手指怎麼滑都不攔截。只有滑鼠滾輪例外：一小格捲不到半頁，瀏覽器會彈回原位，所以由這裡一次翻一頁。
+   手指碰著的時候由瀏覽器捲，放手以後、還有滾輪和鍵盤，由這裡一次翻一頁（下面「翻頁」那一段）。沒有 JavaScript 時是普通的長頁面。
 
    .scene 裡的每一個 .beat 是一頁。畫面的樣子全部由進度 p 決定，p 由時間推著走，不跟手指：
      data-at="起 迄"   這一頁的動畫從哪裡播到哪裡。上一頁的迄到這一頁的起，是鏡頭飛過來的路。
@@ -109,7 +109,7 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
     if (s.goal !== null) { const q = s.pages[s.i], d = s.goal - s.p, v = (q.z - q.a) / Math.max(.8, q.run * .22) * dt; s.p = Math.abs(d) < 2e-4 ? s.goal : s.p + clamp(d * (1 - Math.exp(-dt * 16)), -v, v); if (s.p === s.goal && s.mode !== 'drag') s.goal = null; return }
     const g = s.todo[0]; if (!g || s.mode === 'stop') return;
     s.at += dt; s.p = mix(s.from, g.to, glide(s.at, g.T, g.a ?? g.T * .45, g.b ?? g.T * .55));
-    if (s.at >= g.T) { s.todo.shift(); s.at = 0; s.from = s.p = g.to; if (!s.todo.length && s.mode === 'play') finish(s) }
+    if (s.at >= g.T) { s.todo.shift(); s.at = 0; s.from = s.p = g.to; if (!s.todo.length && s.mode === 'play') finish(s); if (!s.todo.length) ahead(s) }
   }
   /* 播完了。第一次播完時自己往回動一下再回來，讓人看到畫面跟著控制列走 */
   function finish(s) { s.mode = 'done'; const q = s.pages[s.i]; if (!q.ask || s.taught || still.matches) return; s.taught = true; start(s, { to: s.p, T: .9 }, { to: mix(q.z, q.a, .2), T: 1.1 }, { to: q.z, T: 1.1 }) }
@@ -125,7 +125,9 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
   }
 
   /* ---------- 場景 ---------- */
-  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near && !s.ready) { s.ready = true; if (s.o.start?.() === false) s.pages.forEach(q => q.ask = '') } if (!s.near) s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
+  /* 準備 3D 的程式和圖片要零點幾秒，這段時間整頁會卡住。所以前一個場景播完、停著看的時候，就先準備下一個，滑過去才會順。滑得比這還快的，快看到時再準備 */
+  const prepare = s => { if (!s || s.ready) return; s.ready = true; if (s.o.start?.() === false) s.pages.forEach(q => q.ask = '') }, idle = window.requestIdleCallback || (f => setTimeout(f, 300)), ahead = s => idle(() => prepare(list[list.indexOf(s) + 1]));
+  const watch = new IntersectionObserver(es => { es.forEach(e => { const s = list.find(x => x.el === e.target); s.near = e.isIntersecting; if (s.near) prepare(s); else s.o.rest?.() }); wake() }, { rootMargin: '60% 0px' });
   /* o：start 第一次快看到時叫一次（傳回 false 表示沒有會動的畫面，控制列就不叫人拖）、frame(p, t, dt) 畫一格、live 不播的時候也要一直畫、rest 離開畫面時 */
   function scene(el, o) {
     if (!el || (only && !el.matches('.' + only))) return;
@@ -175,7 +177,7 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
     s.pin.addEventListener('pointerdown', e => { const q = s.pages[s.i]; if (e.button || !q?.ask || s.cut || s.p < q.a - 1e-6 || e.target.closest('a,button,label')) return; id = e.pointerId; on = false; x0 = e.clientX; y0 = e.clientY });
     s.pin.addEventListener('pointermove', e => {
       if (e.pointerId !== id) return; const dx = e.clientX - x0;
-      if (!on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; on = true; x0 = e.clientX; k0 = part(s); try { s.pin.setPointerCapture(id) } catch (x) { } hold(); s.el.classList.add('held') }
+      if (!on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; on = true; x0 += Math.sign(dx) * 7; k0 = part(s); try { s.pin.setPointerCapture(id) } catch (x) { } hold(); s.el.classList.add('held') }
       seek(k0 + (e.clientX - x0) / (s.pin.clientWidth * .8));
     });
     for (const t of ['pointerup', 'pointercancel']) s.pin.addEventListener(t, e => { if (e.pointerId !== id) return; id = null; if (on) { slid = e.timeStamp; s.el.classList.remove('held'); drop() } });
@@ -221,37 +223,56 @@ vec3 film(vec3 c,vec2 px){c=1.-exp(-c);return pow(c,vec3(.4545))+(hash(px)-.5)/1
     return [...new Set(out.map(y => Math.round(Math.min(y, max))))].sort((a, b) => a - b);
   }
   const after = (d, y, all = stops()) => d > 0 ? all.find(v => v > y + 3) : all.reverse().find(v => v < y - 3);      /* 從 y 往下（d 是負的就往上）的下一個停靠點 */
-  let aim = null;
-  const glideTo = y => { aim = y; clearTimeout(glideTo.t); glideTo.t = setTimeout(() => aim = null, 700); scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' }) };
+  /* aim：正要去的停靠點。run：這一次滑行的編號，換號碼就是停掉 */
+  let aim = null, run = 0, timer = 0; const free = () => { run++; aim = null; clearTimeout(timer); Object.assign(root.style, { scrollSnapType: '', overflow: '', scrollbarGutter: '' }) };
+  /* 按箭頭、滾輪：平順地捲過去 */
+  const glideTo = y => { free(); aim = y; timer = setTimeout(() => aim = null, 700); scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' }) };
   function go(d) { const y = after(d, aim ?? scrollY); if (y !== undefined) glideTo(y) }
-  /* 停掉瀏覽器自己的慣性：整頁有兩格的時間不能捲 */
-  const halt = () => { root.style.overflow = 'hidden'; root.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => root.style.overflow = '')) };
+  /* 手指放開以後：不讓瀏覽器自己滑，從手指的速度 v（每毫秒幾像素）接下去，慢慢停在 to，不會頓一下。瀏覽器的慣性停不掉，只能讓整頁暫時不能捲，等它過去（不到一秒；手指再碰到就馬上放開）。
+     e、u：離 to 還有多遠、現在多快。手機正忙、瀏覽器已經多滑了一段的話，就從真正的位置接下去 */
+  function coast(to, v) {
+    free(); if (still.matches) return scrollTo({ top: to, behavior: 'instant' }); const me = run, t0 = performance.now(); aim = to; Object.assign(root.style, { scrollSnapType: 'none', overflow: 'hidden', scrollbarGutter: 'stable' }); let e, u = v * 1000, w, last;
+    const step = now => {
+      if (me !== run) return; const y = scrollY - to, dt = last ? clamp((now - last) / 1000, 0, .05) : .016, held = now - t0; last = now; if (!paged() || held > 1e3 && Math.abs(y) < 1 || held > 1800) return free();
+      if (!w || Math.abs(y - e) > 2) { e = y; if (e * u > 0) u = 0 } w ||= clamp(Math.abs(u / (e || 1)), 11, 40);
+      const c = (u + w * e) * dt, k = Math.exp(-w * dt); e = (e + c) * k; u = (u - w * c) * k; if (Math.abs(e) < .6) { e = u = 0; aim = null } if (Math.abs(y - e) >= .5) scrollTo({ top: to + e, behavior: 'instant' }); requestAnimationFrame(step);
+    }; requestAnimationFrame(() => requestAnimationFrame(step));
+  }
   const middle = () => parts().find(x => { const r = x.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2 }), inside = (e, d) => { const r = e?.getBoundingClientRect(); return !!e?.matches('.tall') && (d > 0 ? r.bottom > innerHeight + 6 : r.top < -6) };      /* inside：在比畫面高的段落裡，往那個方向還有東西沒看到 */
   const paged = () => root.classList.contains('paged') && !document.body.style.overflow;
-  /* 手指：平常的一滑由瀏覽器自己翻頁，停得最順。兩種情況由這裡接手：
-     太慢　瀏覽器會彈回原來那一頁，好像沒反應。放手時還在往同一個方向走、也走了一小段，就照他的意思翻過去
-     太快　瀏覽器要過大約 0.1 秒才開始找停靠點，很用力滑的時候已經衝過下一頁了，一次就翻兩頁。先停掉慣性，再翻一頁。iPhone 沒有這個問題 */
-  let from = null, trail = [], at = null; const ios = CSS.supports('-webkit-touch-callout', 'none');
-  addEventListener('touchstart', e => { from = e.touches.length === 1 && paged() ? scrollY : null; trail = [[e.timeStamp, e.touches[0].clientY]]; at = from === null ? null : middle() }, { passive: true });
-  addEventListener('touchmove', e => { if (from !== null && trail.push([e.timeStamp, e.touches[0].clientY]) > 6) trail.shift() }, { passive: true });
-  addEventListener('touchend', e => {
-    if (from === null || trail.length < 2 || (window.visualViewport?.scale ?? 1) > 1.01) return; const y = scrollY, d = y - from, s = Math.sign(d), last = trail[trail.length - 1], v = (trail[0][1] - last[1]) / Math.max(8, e.timeStamp - trail[0][0]) * s; if (Math.abs(d) < 32 || v < .1) return;      /* v：每毫秒幾像素，往翻頁的方向是正的 */
-    /* 這一滑該停在哪裡：下一個停靠點。比畫面高的段落還沒看完時照平常捲，最遠只到它的頭或尾 */
-    const all = stops(), r = at?.matches('.tall') && at.getBoundingClientRect(), edge = r && y + (s > 0 ? r.bottom - innerHeight : r.top), inner = r && (edge - from) * s > 80, to = inner ? edge : after(s, r ? edge : all.reduce((a, b) => Math.abs(b - from) < Math.abs(a - from) ? b : a), all); if (to === undefined) return;
-    if (!ios && root.clientWidth === innerWidth && v * 110 > (to - y) * s) { halt(); return glideTo(to) } if (inner) return;
-    if (Math.abs(d) + v * 330 < innerHeight * .56 || e.timeStamp - last[0] > 32) return glideTo(to);      /* 放開之前停了 32 毫秒以上，瀏覽器會當成沒有速度 */
-    setTimeout(() => { if ((scrollY - y) * s < 0) glideTo(to) }, 90);      /* 交給瀏覽器；要是它還是往回彈，再接手 */
+  /* 手指：碰著的時候由瀏覽器捲，不攔截；放手以後由 coast 接手，再用力也只翻一頁，輕輕滑也翻得過去。瀏覽器自己的停靠留著當備用：手機正忙、程式慢了一步的時候，由它先擋住（只靠它不夠：很用力滑會衝過兩頁，滑得慢又會彈回去）。
+     比畫面高的段落（.tall）裡照平常捲，快到頭或尾的時候才接手，讓它停在那裡。iPhone 自己停得很準，不用接手 */
+  let base = null, y0 = 0, trail = [], at = null; const ios = CSS.supports('-webkit-touch-callout', 'none');
+  addEventListener('touchstart', e => {
+    const to = aim, one = e.touches.length === 1 && paged() && !ios && (window.visualViewport?.scale ?? 1) < 1.01; if (!one) { if (base !== null) free(); base = null; return }
+    free(); y0 = scrollY; at = middle(); trail = [[e.timeStamp, e.touches[0].clientX, e.touches[0].clientY]]; if (to !== null) root.style.scrollSnapType = 'none';
+    base = to ?? (at?.matches('.tall') ? y0 : stops().reduce((a, b) => Math.abs(b - y0) < Math.abs(a - y0) ? b : a));      /* 還在滑的時候又滑一下：從正要去的那一頁算起 */
   }, { passive: true });
+  addEventListener('touchmove', e => { if (base === null) return; if (at?.matches('.held')) { free(); base = null; return } if (trail.push([e.timeStamp, e.touches[0].clientX, e.touches[0].clientY]) > 8) trail.splice(1, 1) }, { passive: true });
+  const lift = e => {
+    if (base === null || e.touches.length) return; const from = base; base = null;
+    const [first, last] = [trail[0], trail[trail.length - 1]], y = scrollY, d = y - y0, dx = last[1] - first[1], dy = first[2] - last[2], tap = Math.abs(d) < 8 && (Math.abs(dy) < 12 || Math.abs(dx) > Math.abs(dy)), s = Math.sign(Math.abs(d) < 8 ? dy : d);      /* tap：整頁沒有動，只是點一下或左右滑 */
+    const near = trail.filter(q => last[0] - q[0] < 130), a = near.length > 1 ? near[0] : trail[trail.length - 2] || first, v = (a[2] - last[2]) / Math.max(8, e.timeStamp - a[0]) * s, rest = e.timeStamp - last[0] > 60, turn = !tap && (Math.abs(dy) > 20 && v > .1 || Math.abs(dy) > innerHeight * .18 && v > -.05);
+    const r = at?.matches('.tall') && !tap && at.getBoundingClientRect(), edge = r && y + (s > 0 ? r.bottom - innerHeight : r.top);
+    if (r && (edge - y0) * s > 80) { if ((edge - y) * s < Math.max(0, v * 450)) coast(edge, rest ? 0 : v * s); else if (root.style.scrollSnapType) free(); return }
+    const here = r ? edge : from, to = turn ? after(s, here) : here; if (Math.abs(y - from) < 1 && (tap || to === undefined)) return free(); coast(to ?? here, rest || !turn ? 0 : v * s);      /* 點一下，或已經到頭到尾：什麼都不用做 */
+  };
+  addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
   /* 滾輪和觸控板：撥一下翻一頁。撥完以後的慣性愈來愈小，不算；又變大，或者滾輪一直穩定地轉，才算下一次。比畫面高的段落裡照平常捲，到頭先停住，再撥一次才翻頁 */
-  let past = 0, was = 0, busy = 0, sum = 0, used = false, goal = null;
+  let past = 0, was = 0, speed = 0, busy = 0, sum = 0, used = false, goal = null;
   const roll = () => { if (goal === null) return; const d = goal - scrollY; if (Math.abs(d) < 1) { goal = null; return } scrollTo({ top: scrollY + Math.sign(d) * Math.max(1, Math.abs(d) * .24), behavior: 'instant' }); requestAnimationFrame(roll) };
   addEventListener('wheel', e => {
     if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
-    const by = e.deltaY * (e.deltaMode ? 30 : 1), d = Math.sign(by), now = e.timeStamp, size = Math.abs(by), here = middle();
-    if (now - past > 160 || d !== Math.sign(was) || now > busy + 400 && size > Math.abs(was) + 12 || now > busy + 650 && size > 49 && size === Math.abs(was)) { used = false; sum = 0 } past = now; was = by;
+    const by = e.deltaY * (e.deltaMode ? 30 : 1), d = Math.sign(by), now = e.timeStamp, gap = now - past, rate = Math.abs(by) / clamp(gap, 8, 160), here = middle();      /* rate：每毫秒幾像素。畫面忙的時候好幾個事件會併成一個，看單次的大小會看錯 */
+    if (gap > 160 || d !== Math.sign(was) || now > busy + 400 && rate > speed * 1.6 + .5 || now > busy + 650 && by === was && Math.abs(by) > 49) { used = false; sum = 0 } past = now; was = by; speed = rate;
     if (goal === null ? inside(here, d) : here.matches('.tall')) { const r = here.getBoundingClientRect(), to = clamp((goal ?? scrollY) + by, scrollY + r.top, scrollY + r.bottom - innerHeight), idle = goal === null; goal = to; busy = now; used = true; if (idle) roll(); return }
     sum += by; if (used || Math.abs(sum) < 24) return; used = true; busy = now; go(d);
   }, { passive: false });
+  /* 鍵盤：上下鍵、PageUp／PageDown、空白鍵也是按一下翻一頁，按著不放就一頁一頁慢慢翻。在輸入框、滑桿、選項上的時候不管，比畫面高的段落裡照平常捲 */
+  addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (!d || !paged() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,dialog,[role=radio],[role=slider]' + (e.key === ' ' ? ',button,summary' : '')) || inside(middle(), d)) return; e.preventDefault(); if (!e.repeat || aim === null) go(d);
+  });
   document.addEventListener('click', e => { if (e.target.closest('[data-next]')) go(1); if (e.target.closest('.hl-card,.bento-t')) root.classList.add('knows') });
   /* <button data-to="idx">：到 id 是 idx 的那一段。隔很遠時不一路捲過去：暗一下，直接換位置 */
   document.addEventListener('click', e => {

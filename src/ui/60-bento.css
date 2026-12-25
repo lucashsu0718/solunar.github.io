@@ -13,7 +13,7 @@
 .bento-t:focus-visible{outline:3px solid var(--bento-fo);border-radius:var(--r)}
 .bento-t small{display:flex;align-items:center;gap:.4em;margin:0 0 .45rem;font-size:.84rem;line-height:1.35;color:var(--fg2)}
 /* 右上角的圓圈箭頭：點下去會到那一節。看到的時候往外盪開三下 */
-.bento-t small{padding-right:2.2rem}
+.bento-t small{padding-right:2.2rem;text-wrap:balance}
 .bento-t::before{content:"";position:absolute;z-index:1;top:.8rem;right:.8rem;width:1.75rem;height:1.75rem;border-radius:50%;background:color-mix(in srgb,currentColor 11%,transparent);transition:background-color .25s}
 .bento-t small::after{content:"";position:absolute;z-index:1;top:1.42rem;right:1.52rem;width:.48rem;height:.48rem;border:solid var(--fg);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);transition:translate .25s var(--ease)}
 .bento-sec .bento-t small::after{border-color:currentColor}

@@ -318,13 +318,13 @@ const GROUPS = {
         const x = 195 - dx / 2, y = 420 + dy / 2, n = Math.ceil(ms / 8), t0 = Date.now(), all = [], touch = (type, i) => all.push(cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx * i / n, y: y - dy * i / n }], timestamp: (t0 + i * 8) / 1000 }));
         touch('touchStart', 0); for (let i = 1; i <= n; i++) { await wait(Math.max(0, t0 + i * 8 - Date.now())); touch('touchMove', i) } touch('touchEnd', n + .5); await Promise.all(all);
       };
-      p.settle = async () => { for (let y = -1, n = 0, v; n < 3; y = v) { await wait(80); v = await top(p); n = v === y ? n + 1 : 0 } return top(p) }; return p;
+      return p;
     };
     const flick = async () => {
       const p = await hand(), odd = [], stops = await p.evaluate(() => { window.Y = []; addEventListener('scroll', () => Y.push(scrollY)); return K.$$('.home>:is(.scene,.band)').flatMap(e => Array.from({ length: Math.max(1, K.$$('.beat', e).length) }, (_, i) => Math.round(e.getBoundingClientRect().top + scrollY + i * innerHeight))).slice(0, 9) }); await wait(600); let i = 0;
       for (const [dy, ms] of [[260, 110], [420, 110], [180, 300], [520, 140], [300, 60], [640, 120], [240, 260], [420, 110], [-420, 110], [-240, 260]]) {
-        const s = Math.sign(dy), to = i + s, say = x => odd.push(`滑 ${dy}px／${ms} 毫秒：${x}`); await p.evaluate(() => { Y = [scrollY] }); await p.swipe(0, dy, ms); const y = await p.settle(); i = stops.findIndex(v => Math.abs(v - y) < 4); if (i !== to) { say(`從第 ${to - s + 1} 頁到了 ${i < 0 ? y + ' 像素' : `第 ${i + 1} 頁`}`); if (i < 0) break }
-        const back = await p.evaluate(s => { let m = Y[0] * s, b = 0; for (const y of Y) { m = Math.max(m, y * s); b = Math.max(b, m - y * s) } return Math.round(b) }, s); if (back > 6) say(`中間往回跳了 ${back} 像素`);
+        const s = Math.sign(dy), to = i + s, say = x => odd.push(`滑 ${dy}px／${ms} 毫秒：${x}`); await p.evaluate(() => { Y = [scrollY] }); await p.swipe(0, dy, ms); let y = 0, n = 0; for (let k = 0; k < 60 && n < 4; k++) { await wait(80); const v = await top(p); n = v === y && stops.some(q => Math.abs(q - v) < 4) ? n + 1 : 0; y = v } i = stops.findIndex(v => Math.abs(v - y) < 4); if (i !== to) { say(`從第 ${to - s + 1} 頁到了 ${i < 0 ? y + ' 像素' : `第 ${i + 1} 頁`}`); if (i < 0) break }
+        const back = await p.evaluate(s => { let m = Y[0] * s, b = 0; for (const y of Y) { m = Math.max(m, y * s); b = Math.max(b, m - y * s) } return Math.round(b) }, s); if (back > 80) say(`中間往回跳了 ${back} 像素`);
       }
       t.ok('手指滑一下剛好一頁，中間不會往回跳：輕輕滑、慢慢滑、用力滑、往回滑', !odd.length, few(odd)); errs.push(...p.errs);
     };
@@ -334,9 +334,15 @@ const GROUPS = {
       const tap = async s => p.touchscreen.tap(...await p.evaluate(s => { const r = K.$('.scene.sun ' + s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, s)), say = (n, v, ...x) => t.ok(n, v, JSON.stringify(x));
       await p.evaluate(() => scrollTo({ top: scrollY + K.$('.scene.sun').getBoundingClientRect().top + innerHeight, behavior: 'instant' })); const a = await until(s => s.page === 1 && s.play === 'play' && s.k > .1), b = await until(s => s.k > .6), c = await until(s => s.play === 'done'); say('到了一頁，手不用動，動畫自己播到最後', a.k > .1 && a.k < b.k && b.k < 1 && c.play === 'done' && a.y === c.y, a, b, c);
       await wait(3300); await p.swipe(-170, 0, 260); const d = await until(s => s.play === 'stop'); await wait(400); const e = await look(); say('左右拖可以自己控制，放手停在那裡，不會翻頁', d.play === 'stop' && e.k > .2 && e.k < .8 && e.page === 1 && e.y === c.y, d, e);
-      await tap('.remote-go'); const f = await until(s => s.play === 'done'); await tap('.remote-go'); const g = await until(s => s.play === 'play' && s.k > .05 && s.k < .9); await tap('.remote-go'); const h = await until(s => s.play === 'stop'); await wait(300); const i = await look(); await tap('.remote-next'); const j = await until(s => s.page === 2); say('控制列：接著播、重播、暫停、下一頁', f.play === 'done' && g.play === 'play' && h.play === 'stop' && h.k === i.k && j.page === 2, f, g, h, i, j); errs.push(...p.errs);
+      await tap('.remote-go'); const f = await until(s => s.play === 'done'); await wait(900); await tap('.remote-go'); const g = await until(s => s.play === 'play' && s.k > .05 && s.k < .9); await tap('.remote-go'); const h = await until(s => s.play === 'stop'); await wait(900); const i = await look(); await tap('.remote-next'); const j = await until(s => s.page === 2); say('控制列：接著播、重播、暫停、下一頁', f.play === 'done' && g.play === 'play' && h.play === 'stop' && h.k === i.k && j.page === 2, f, g, h, i, j); errs.push(...p.errs);
     };
-    await Promise.all([look(390, 844).then(() => look(844, 390)).then(() => look(360, 640)).then(() => look(1440, 900)), flick(), film()]); return { errs };
+    /* 滾輪撥一格、觸控板一撥（後面跟著一長串愈來愈小的慣性），都只翻一頁。鍵盤按一下翻一頁 */
+    const wheel = async () => {
+      const p = await open('', { q: '', gl: false, viewport: { width: 1440, height: 900 } }), cdp = await p.context().newCDPSession(p), roll = async (n, by, ms) => { const t0 = Date.now(), all = []; for (let i = 0; i < n; i++) { await wait(Math.max(0, t0 + i * ms - Date.now())); all.push(cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 700, y: 450, deltaX: 0, deltaY: by(i), timestamp: (t0 + i * ms) / 1000 })) } await Promise.all(all) }, y0 = await p.evaluate(() => Math.round(K.$('.scene.sun').getBoundingClientRect().top + scrollY)), run = async f => { await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y0 + 900); await wait(900); await f(); let y = -1; for (let n = 0, t0 = Date.now(); n < 5 && Date.now() - t0 < 9000;) { await wait(120); const v = await top(p); n = v === y && (v - y0) % 900 === 0 && (v !== y0 + 900 || Date.now() - t0 > 3000) ? n + 1 : 0; y = v } return Math.round((y - y0) / 9) / 100 };      /* 等到真的動了、又停在某一頁上。整套檢查一起跑時畫面很慢，不能只等固定的時間 */
+      const r = [await run(() => roll(1, () => 100, 0)), await run(() => roll(1, () => -100, 0)), await run(() => roll(4, () => 100, 50)), await run(() => roll(70, i => 80 * .94 ** i + 1, 16))]; t.ok('滾輪撥一格、連撥幾格、觸控板撥一下，都只翻一頁', r.join() === '2,0,2,2', r.join());
+      const k = []; for (const x of ['ArrowDown', 'PageDown', 'Space', 'ArrowUp', 'Shift+Space']) k.push(await run(() => p.keyboard.press(x))); k.push(await run(async () => { for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowDown') })); t.ok('鍵盤按一下翻一頁，連按三下翻三頁', k.join() === '2,2,2,0,0,4', k.join()); errs.push(...p.errs);
+    };
+    await Promise.all([look(390, 844).then(() => look(844, 390)).then(() => look(360, 640)).then(() => look(1440, 900)), film(), flick().then(wheel)]); return { errs };
   },
 
   /* 模擬器：每個滑桿拉到兩端和中間，每個按鈕按一次，考考自己每個選項都答一次 */

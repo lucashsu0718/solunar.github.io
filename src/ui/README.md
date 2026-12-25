@@ -1,6 +1,6 @@
 # 外觀：首頁的每一段與內頁的樣式
 
-首頁是一頁往下滑的介紹，像手機的產品介紹頁：一段只講一件事，畫面跟著捲動變化。各節內頁由 `assets/app.js` 一次顯示一節。
+首頁像手機的產品介紹頁：滑一下到下一頁，一頁只講一件事，到了那一頁，動畫自己播完，再換讀的人動手。各節內頁由 `assets/app.js` 一次顯示一節。
 
 ## 檔案
 
@@ -28,40 +28,76 @@
 - **按鈕**：`.btn`（實心膠囊）、`.btn.ghost`、文字連結 `<a class="more">`（後面自動帶箭頭）。
 - **進場**：加 `class="rise"` 的元素捲進畫面時浮上來，`style="--i:1"` 可以錯開。動畫只動 `opacity` 和 `transform`，緩動用 `var(--ease)`。
 - 手機優先：先在 390×844 做好，再放大到 1440×900。觸控目標至少 44px。文字對比至少 4.5:1。
-- `prefers-reduced-motion`：不做自動播放的動畫；跟著捲動的畫面可以保留，但不要有持續晃動的東西（`Solunar.still.matches`）。
+- `prefers-reduced-motion`：什麼都不自動播，每一頁直接是播完的樣子，還是可以自己拖；不要有持續晃動的東西（`Solunar.still.matches`）。
 - 每一段自己的 class、id、CSS 變數都用那一段的名字開頭（`moon-…`、`hl-…`），才不會互相影響。
 
-## 跟著捲動的場景
+## 一頁一頁的場景
+
+滑一下只到下一頁；到了以後，動畫照自己的速度播完，不跟手指；播完，控制列亮起來，換讀的人動手。這三件事都在 `02-pages.js`，場景只要寫「進度是 p 的時候，畫面長什麼樣子」。
 
 ```html
-<section class="scene dark sky" style="--len:420vh" aria-labelledby="sky-h">
+<section class="scene dark sky" aria-labelledby="sky-h">
   <div class="pin">                       <!-- 黏在畫面上，高度是整個畫面 -->
     <canvas aria-hidden="true"></canvas>  <!-- 或 <div class="stage">…SVG…</div> -->
     <div class="safe">                    <!-- 手機網址列收起時也一定看得到的範圍；字都放這裡 -->
-      <div class="beat" data-at="0 .22"><h2 id="sky-h">…</h2><p>…</p></div>
-      <div class="beat" data-at=".26 .48"><h3>…</h3><p>…</p></div>
+      <div class="beat" data-at="0 .10" data-s="0 5"><h2 id="sky-h">…</h2><p>…</p></div>
+      <div class="beat" data-at=".16 .37" data-s="1.6 7" data-ask="左右拖，讓星星轉"><h3>…</h3><p>…</p></div>
     </div>
   </div>
 </section>
 ```
 
-- `--len` 是這一段要捲多長；`.pin` 黏住的期間，進度 `p` 從 0 走到 1。沒有 `.pin` 的段落，`p` 是從畫面下緣進來（0）到上緣離開（1）。
-- `.beat` 是字幕，`data-at="起 迄"`（進度）。預設在左下，`.top` 在上面，`.mid` 置中，`.r` 靠右（寬螢幕）。
-- 沒有 JavaScript 時場景不黏住、字幕依序排下來；所以字幕的文字本身要讀得懂，重要的知識不能只在畫面裡。
-- 沒有 WebGL 時 `.scene` 會加上 `no-gl`：畫布隱藏，`class="still"` 的元素顯示。每個場景都要有一張靜態的替代畫面（SVG 或漸層）。
+每一個 `.beat` 是一頁，也是那一頁的字幕。整個場景的畫面由一個進度 `p`（0 到 1）決定，`p` 由時間推著走：
+
+| 寫在 `.beat` 上 | 意思 |
+|---|---|
+| `data-at="起 迄"` | 這一頁的動畫從 p 的哪裡播到哪裡。上一頁的迄到這一頁的起，是鏡頭飛過來的路。可以多寫第三個數字：那一段路前面畫面不動時，直接從那裡開始飛 |
+| `data-s="飛 播"` | 飛過來幾秒、播幾秒。大多是飛 0.6～3 秒、播 3～10 秒：看得清楚，又不用等 |
+| `data-ask="…"` | 播完以後控制列上的字。有寫才可以拖 |
+| `data-late=".6"` | 飛了六成，字幕才出現。上一頁的東西還沒退場時用，字才不會疊在畫面上 |
+| `data-quiet` | 控制列縮成右下角一顆圓鈕（開場用） |
+
+字幕預設在左下，`.top` 在上面，`.mid` 置中，`.r` 靠右（寬螢幕）。控制列、頁碼點、停靠點都由程式加進去。
 
 ```js
 Solunar.add(() => {                                   // 首頁第一次顯示時才執行
-  const el = document.querySelector('.sky'); if (!el) return;
-  const cap = Solunar.captions(el); let g;
+  const el = document.querySelector('.sky'); if (!el) return; let g;
   const me = Solunar.scene(el, {
-    live: true,                                     // 畫面自己會動；只跟捲動走的場景不要設
-    start() { g = Solunar.stage(el, FRAG); if (g) g.onload = () => me.redraw() },   // 快捲到時才建立
-    frame(p, t, dt) { cap(p); if (g) g.set({ k: Solunar.ramp(p, .2, .5) }).draw(t, dt) },   // p 已經做過平滑
-    rest() {}                                       // 離開畫面很遠時
+    live: true,                                     // 播完以後畫面自己還會動（日冕）；不會動的不要設
+    start() {                                       // 快看到時叫一次。傳回 false：沒有會動的畫面，控制列就不叫人拖
+      g = Solunar.stage(el, FRAG); if (!g) return false; g.onload = () => me.redraw();
+    },
+    frame(p, t, dt) { if (g) g.set({ k: Solunar.ramp(p, .2, .5) }).draw(t, dt) },
+    rest() {}                                       // 離開畫面時
   });
 });
 ```
+
+- 同一個 p 一定要畫出同一個畫面：重播、往回拖、直接換頁都靠這一點。
+- 場景裡自己的按鈕：`me.to(p)` 停下自動播放、走到 p（`me.to(p, true)` 直接換過去）；`me.page(i)` 換到第 i 頁（從 0 算）。
+- 不在場景裡、只播一次的動畫：`Solunar.play(el, 秒, k => …)`，露出一半時從 0 播到 1。例：開場之後那段話，一句一句亮起來。
+- 一張一張輪流播：`Solunar.reel(el, 放播放鈕的元素, 每張幾秒, {next, tick, again})`，附播放／暫停鈕；讀的人自己動手時叫 `.stop()`。例：重點卡片、月曆一天一天播。
+- 沒有 JavaScript 時場景不黏住、字幕依序排下來；所以字幕的文字本身要讀得懂，重要的知識不能只在畫面裡。
+- 沒有 WebGL 時 `.scene` 會加上 `no-gl`：畫布隱藏，`class="still"` 的元素顯示。每個場景都要有一張靜態的替代畫面（SVG 或漸層）。
+
+### 告訴讀的人「這裡可以動」
+
+一種樣子只有一個意思，亮三下就停（不到 5 秒）：
+
+- **發亮的框**：這裡可以拖、可以選。控制列播完自己會亮；其他地方用 `Solunar.hint(el, {…})`，場景裡的按鈕加 `page: i`，那一頁播完才亮。動過手就不再亮。
+- **往外盪開的圓圈箭頭**：點下去會到別的地方（重點卡片、小格子）。
+- **往下的箭頭**（`<button class="down" data-next>`）：往下滑。
+- 字只在需要時加，寫「動作，會怎樣」：「左右拖，換緯度」「點一天，看月亮幾點升、幾點落」。控制列上的字十個字以內，橫放的手機才放得下。
+
+### 翻頁
+
+手指碰著的時候由瀏覽器捲，程式不攔截；放手以後由 `02-pages.js` 接手，順著手指的速度慢下來，停在下一頁。這樣再用力也只翻一頁，輕輕滑也翻得過去。
+只靠瀏覽器的 scroll-snap 不夠：很用力時會衝過兩頁，滑得慢又會彈回去（iPhone 停得準，就交給它）。滾輪、觸控板、鍵盤也是一次一頁。
+比畫面高的段落（`.tall`，自動加上）裡照平常捲，到頭或到尾先停住，再滑一下才翻頁。所以一段 `.band` 最好剛好一個畫面高。
+
+做法參考：[捲動不要被搶走](https://www.nngroup.com/articles/scrolljacking-101/)、[怎麼提示看不見的手勢](https://m1.material.io/growth-communications/gesture-education.html)、[超過 5 秒的動畫要能暫停](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)。
+
+### 其他工具
 
 - `Solunar.ramp(p, a, b)`：p 從 a 到 b 時由 0 平滑變成 1。`Solunar.clamp`、`Solunar.mix`、`Solunar.css('--accent')`。
 - `Solunar.stage(el, frag, {pixels})`：在 `el` 裡的 `<canvas>` 上跑一段片段著色器，回傳 `{set, texture, draw, fit, onload}`；沒有 WebGL 回傳 `null`。
@@ -71,9 +107,9 @@ Solunar.add(() => {                                   // 首頁第一次顯示�
 - 跟著日間／夜間變色的畫布：`Solunar.theme(() => { 重讀 Solunar.css('--bg')…; me.redraw() })`。
 - 真實的星空：`Solunar.stars()`（5 等以內的 1,627 顆：`ra dec mag bv name`，角度都是度）、`Solunar.lines()`（星座連線）、`Solunar.tint(bv)`（星星的顏色），資料在 `01-stars.js`，由 `src/stars.py` 產生。
 - 日、月的真實位置：`skyAt(J)`、`skyNow(date)`、`phaseName(e)`（`src/sims/00-core.js`）。月亮：`<i class="ph" style="--k:7;--s:3rem"></i>`，`--k` 0 新月、7 上弦、15 滿月、22 下弦。
-- 只在看得到的時候畫；不要自己開 `requestAnimationFrame` 迴圈、不要攔截捲動。
+- 只在看得到的時候畫；不要自己開 `requestAnimationFrame` 迴圈。
 - 導覽列的深淺自動跟著段落走。段落中途換深淺時，自己呼叫 `Solunar.bar('dark')` 或 `Solunar.bar('light')`。
-- 開發時在網址加 `?only=sky`，就只跑 `.sky` 那一個場景（其他場景不啟動，截圖比較快）。
+- 開發時在網址加 `?only=sky`，就只跑 `.sky` 那一個場景；再加 `&at=.25`，畫面就停在進度 .25（`src/prerender.js` 拍照用）。
 - 連到某一節：`<a href="#s9" data-go="9">`；捲到首頁的某一段：`<button data-to="idx">`。不要用其他 `#` 網址。
 
 ## 不能動的
