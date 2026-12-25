@@ -38,8 +38,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeToc() });
 function show(id, o = {}) {
   if (!ids.includes(id)) id = '0';
   if (cur) left[cur] = scrollY; cur = id; if (id === 'W') wrongBook();
-  const S = $('#s' + id); secs.forEach(s => s.classList.toggle('on', s === S)); document.body.classList.toggle('at-home', id === '0');
-  mountSims(S); if (id === '0') COVER.home(); else COVER.opener(id, count);      /* 會改變頁面高度的都先做完，後面捲到的位置才準 */
+  const S = $('#s' + id); secs.forEach(s => s.classList.toggle('on', s === S)); document.body.classList.toggle('at-home', id === '0'); root.classList.toggle('paged', id === '0');      /* 首頁一次翻一頁，內頁照平常捲 */
+  mountSims(S); $$('.sim:not([data-hint])', S).forEach(f => { f.dataset.hint = 1; Solunar.hint(f, { by: ['pointerdown', 'input'], at: .3 }) });      /* 第一次看到模擬器，外框亮三下 */
+  if (id === '0') COVER.home(); else COVER.opener(id, count);      /* 會改變頁面高度的都先做完，後面捲到的位置才準 */
   $$('.toc a').forEach(a => a.dataset.go === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.bar .now-at').textContent = id === '0' ? '' : (isNo(id) ? id + '　' : '') + title[id]; document.title = id === '0' ? site : title[id] + '｜solunar'; tint();
   try { if (o.push === false) history.replaceState({ id }, ''); else history[history.state?.toc ? 'replaceState' : 'pushState']({ id }, '', id === '0' ? location.pathname + location.search : '#s' + id) } catch (e) { }      /* 從抽屜選的：蓋掉抽屜那一筆，按上一頁才會回到原來那一節 */
