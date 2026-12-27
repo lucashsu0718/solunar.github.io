@@ -36,7 +36,7 @@ const LIB = () => {
 
   /* ---------- 版面 ---------- */
   function layout(S) {
-    const W = document.documentElement.clientWidth, over = [], table = [], cut = [], edge = [], small = [], lone = [];
+    const W = document.documentElement.clientWidth, over = [], table = [], cut = [], edge = [], small = [], lone = [], split = [];
     if (document.documentElement.scrollWidth > W) over.push('整頁寬 ' + document.documentElement.scrollWidth);
     const free = e => { for (let p = e.parentElement; p && p !== S; p = p.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(p).overflowX)) return false; return true };
     for (const e of $$('*', S)) {
@@ -47,9 +47,10 @@ const LIB = () => {
       if (e.matches('.tw')) { if (e.scrollWidth > e.clientWidth + 1) table.push(`${brief(e)}… ${e.scrollWidth}＞${e.clientWidth}`) }
       else if (text && c.overflowX !== 'visible' && c.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 1) cut.push(label(e));
       if (W < 800 && e.matches('button,summary,input,.pn a,.tq,.toc li a,.idx-u a,.chk-list :is(label,a),.btn,.pill,.brand') && !(e.matches('input') && e.closest('label')) && (r.height < 43.5 || r.width < 43.5)) small.push(label(e) + ` ${r.width.toFixed()}×${r.height.toFixed()}`);
+      if (text && /grid|flex/.test(c.display) && e.querySelector(':scope>:is(strong,b,sub,sup)')) split.push(label(e));      /* 句子直接放在 grid 裡，粗體會自己變成一格 */
       if (e.matches('h1,h2,h3,h4,.d')) { const n = lastLine(e); if (n === 1) lone.push(label(e)) }
     }
-    return Object.fromEntries(Object.entries({ over, table, cut, edge, small, lone }).map(([k, v]) => [k, uniq(v)]));
+    return Object.fromEntries(Object.entries({ over, table, cut, edge, small, lone, split }).map(([k, v]) => [k, uniq(v)]));
   }
   /* 標題最後一行有幾個字（標點不算）；只有一行就傳回 0 */
   function lastLine(e) {
@@ -264,10 +265,10 @@ const GROUPS = {
   /* 每一節在四種寬度：答案全部攤開（對、錯、只看詳解各三分之一） */
   async layout(t) {
     const one = async w => {
-      const p = await open('', { viewport: { width: w, height: w > 800 ? 900 : 844 }, hasTouch: w < 800 }), all = { over: [], table: [], cut: [], edge: [], small: [], lone: [], fig: [] };
+      const p = await open('', { viewport: { width: w, height: w > 800 ? 900 : 844 }, hasTouch: w < 800 }), all = { over: [], table: [], cut: [], edge: [], small: [], lone: [], split: [], fig: [] };
       const add = r => Object.keys(r).forEach(k => all[k].push(...r[k])); for (const id of await p.evaluate(() => K.ids().slice(1))) add(await p.evaluate(([id, w]) => { const S = K.unfold(id), r = K.layout(S), n = id + ' '; r.fig = w === 390 ? K.$$('svg', S).flatMap(s => K.figure(s).map(x => (s.dataset.f || s.closest('.sim')?.dataset.sim) + ' ' + x)) : []; Object.keys(r).forEach(k => r[k] = r[k].map(x => '第 ' + n + x)); return r }, [id, w]));
       add(await p.evaluate(() => K.layout(K.$('.bar')))); await p.click('#btnToc'); add(await p.evaluate(() => { K.still(); return K.layout(K.$('#toc')) })); await p.fill('#find', '月'); add(await p.evaluate(() => K.layout(K.$('#toc'))));
-      t.ok(`寬 ${w}：每一節和抽屜都沒有左右溢出`, !all.over.length, few(all.over)); t.ok(`寬 ${w}：沒有被切掉、貼到邊緣的字`, !all.cut.length && !all.edge.length, few([...all.cut, ...all.edge])); if (w < 800) t.ok(`寬 ${w}：按鈕和連結都夠大（44px）`, !all.small.length, few(all.small)); if (w < 400) t.ok(`寬 ${w}：標題最後一行不會只剩一個字`, !all.lone.length, few(all.lone));
+      t.ok(`寬 ${w}：每一節和抽屜都沒有左右溢出`, !all.over.length, few(all.over)); t.ok(`寬 ${w}：沒有被切掉、貼到邊緣的字`, !all.cut.length && !all.edge.length, few([...all.cut, ...all.edge])); t.ok(`寬 ${w}：句子沒有被粗體字拆開`, !all.split.length, few(all.split)); if (w < 800) t.ok(`寬 ${w}：按鈕和連結都夠大（44px）`, !all.small.length, few(all.small)); if (w < 400) t.ok(`寬 ${w}：標題最後一行不會只剩一個字`, !all.lone.length, few(all.lone));
       if (w === 390) t.ok('每一張圖的字都在畫布裡，沒有重疊', !all.fig.length, few(all.fig)); if (all.table.length) t.note(`寬 ${w} 要左右捲的表格：${few(all.table)}`); return p.errs;
     }; return { errs: (await Promise.all([360, 390, 768, 1440].map(one))).flat() };
   },
