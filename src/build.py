@@ -99,7 +99,7 @@ def block(r, x, S):
     if k == 'chain':
         return '<dl class="chain">' + ''.join(f'<div><dt>{a}</dt><dd>{inl(b)}</dd></div>' for a, b in (q.split('|', 1) for q in r.until('chain'))) + '</dl>'
     if k == 'steps':
-        return f'<div class="steps"><h3>{inl(arg)}</h3><ol>' + ''.join(f'<li>{inl(q)}</li>' for q in r.until('steps')) + '</ol></div>'
+        return f'<div class="steps"><h3>{inl(arg)}</h3><ol>' + ''.join(f'<li><div>{inl(q)}</div></li>' for q in r.until('steps')) + '</ol></div>'
     if k == 'box':
         typ, ti = arg.split('|', 1); L = r.until('box'); assert typ in ('trap', 'note', 'key', 'teacher'), arg
         li = [q[2:] for q in L if q.startswith('- ')]; ps = [q for q in L if not q.startswith('- ')]; assert not (li and ps), ti
