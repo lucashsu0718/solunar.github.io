@@ -7,7 +7,7 @@
 .try-q h3{margin-top:.85rem;font-size:clamp(1.45rem,1.2rem + 1.15vw,2rem);line-height:1.38}
 .try-g{margin-top:clamp(1.8rem,6vw,2.4rem)}
 .try ol{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
-.try-g>ol>li{border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
+.try-g>ol>li{position:relative;border-radius:var(--try-r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .35s,box-shadow .35s}
 .try-o,.nojs .try-g>ol>li{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.25rem;padding:.7rem 1.2rem .7rem 1rem;border:0;border-radius:inherit;background:none;color:var(--fg);text-align:start;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .25s var(--ease),box-shadow .2s}
 .try-k{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--fg) 8%,transparent);font:600 1rem/1 var(--display);transition:background-color .35s,color .35s}
 .try-t{font-size:1.28rem;line-height:1.25;letter-spacing:-.01em}
@@ -42,6 +42,7 @@
 .js .try-key,.nojs .try-end{display:none}
 .nojs .try-g>ol>li{border-radius:var(--try-r)}
 .try-key{margin-top:1.4rem;padding:1.1rem 1.3rem;border-radius:var(--try-r);background:var(--bg2)}.try-key summary{font-weight:600;cursor:pointer}.try-key p{margin:.4rem 0 0}
+@media (max-width:59.99rem){.try{padding:calc(var(--bar-h) + 1.7rem) 0 2.4rem}.try-l>header{margin-bottom:1.4rem}.try-g{margin-top:1.4rem}.try-end{margin-top:1.2rem}}      /* 一般手機剛好放進一個畫面 */
 @media (min-width:60rem){
  .try>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(3rem,7vw,6.5rem);align-items:start}
  .try-l{position:sticky;top:clamp(5.5rem,16vh,9rem)}

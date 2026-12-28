@@ -49,10 +49,9 @@ const write = (name, o) => fs.writeFileSync(path.join(SRC, name), JSON.stringify
     build();
   }
 
-  /* 首頁的開場捲到進度 at 的樣子。「減少動態」時畫面停在固定的一刻，每次重跑都拍到同一張 */
+  /* 首頁的開場停在進度 at 的樣子。「減少動態」時時間不走，每次重跑都拍到同一張 */
   const quiet = await context({ reducedMotion: 'reduce' }), hero = async (w, h, at, css) => {
-    const p = await page(w, h, quiet); await p.goto(url + '?only=hero'); await p.addStyleTag({ content: '.bar,.hero .cue,.hero .cta{display:none!important}' + css }); await fonts(p);
-    await p.evaluate(at => { const e = document.querySelector('.hero'); scrollTo(0, at * (e.offsetHeight - innerHeight)) }, at); await p.waitForTimeout(2500); return p;
+    const p = await page(w, h, quiet); await p.goto(url + '?only=hero&at=' + at); await p.addStyleTag({ content: '.bar,.leaves,.remote,.hero .cue,.hero .cta{display:none!important}' + css }); await fonts(p); await p.waitForTimeout(2500); return p;
   };
   /* 圖示：先拍一張日全食當底，月亮剛好在 mark() 要的位置 */
   p = await hero(1008, 1008, 0, `.hero{--hero-r:${R / 1.035 / SPAN * 100}vw!important;--hero-x:${50 + (X - 32) / SPAN * 100}%!important;--hero-y:${50 + (Y - 32) / SPAN * 100}vh!important}.hero .copy{display:none!important}`);
@@ -61,7 +60,7 @@ const write = (name, o) => fs.writeFileSync(path.join(SRC, name), JSON.stringify
     p = await page(size, size); await p.setContent(`<style>body{margin:0;background:none}svg{display:block;width:${size}px}</style>${svg}`); await p.waitForTimeout(200); await p.screenshot({ path: path.join(ASSETS, name + '.png'), omitBackground: true }); await p.close();
   }
   /* 分享預覽圖：就是首頁的開場，停在鑽石環那一刻，字標整個被照亮，縮成聊天室裡的小圖也認得；有的地方只取中間的正方形，所以字標比 630 窄 */
-  p = await hero(1200, 630, .25, '.hero{--hero-f:174px!important}.hero .tag{font-size:2.6rem!important;margin:0!important}.hero .eyebrow{font-size:1.5rem!important}');
+  p = await hero(1200, 630, .25, '.hero{--hero-f:174px!important}.hero .beat{bottom:3.15rem!important}.hero .tag{font-size:2.6rem!important;margin:0!important}.hero .eyebrow{font-size:1.5rem!important}');
   await p.screenshot({ path: path.join(ASSETS, 'share.jpg'), type: 'jpeg', quality: 88 });
   await b.close(); server.close(); console.log(errs.length ? '有錯誤：' + errs.join('；') : '完成，沒有錯誤');
 })().catch(e => { console.error(e); process.exit(1) });

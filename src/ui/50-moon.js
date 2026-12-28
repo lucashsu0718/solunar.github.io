@@ -150,7 +150,7 @@ void main(){
   const geo = (a, b, t) => exp(mix(log(a), log(b), t));       /* 放大縮小要用比例來平分，快慢才均勻 */
   const disc = o => o.f / sqrt((o.f / o.u) ** 2 - 1);         /* 地球在畫面上的半徑。鏡頭有透視，看到的輪廓比 u 大一點點 */
 
-  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), cap = Solunar.captions(el), note = el.querySelector('.moon-note'), tag = {}, set = {};
+  const pin = el.querySelector('.pin'), beats = [...el.querySelectorAll('.beat')], at = beats.map(b => b.dataset.at.split(' ').map(Number)), note = el.querySelector('.moon-note'), tag = {}, set = {};
   el.querySelectorAll('.moon-map [data-k]').forEach(e => tag[e.dataset.k] = e); el.querySelectorAll('.moon-map [data-g]').forEach(e => set[e.dataset.g] = e);
   let W = 0, H = 0, BAR = 48, wide = false, tops = [], left = 0, right = 0, S;
   /* 一段字幕真正寫到哪裡（方塊比字寬，不能用方塊的寬） */
@@ -161,8 +161,8 @@ void main(){
     W = pin.clientWidth; H = pin.clientHeight; BAR = document.querySelector('.bar')?.offsetHeight || 48; wide = W >= 960 || W > H * 1.25; tops = beats.map(b => b.offsetTop); left = beats[0].offsetLeft; const ends = beats.map(edge); right = max(...ends);
     const y0 = BAR + 10, low = i => tops[i] - 16, near = (r, f, x, y) => ({ t: 1, e: 0, a: 0, f, u: f / (.27 * sqrt(1 + (f / r) ** 2)), x, y });
     if (wide) {
-      const x0 = max(...ends.slice(1, 5)) + 28, x1 = W - 28, cy = (BAR + H) / 2, u = min(x1 - x0, H - BAR - 40) / 2 / 3.98, ra = H * .66, rv = min((low(1) - y0 - 30) / 2, 200), dy = min(H * .66, tops[5] - 46), dr = min(H * .50, W * .34, dy - y0 - 34), s0 = ends[6] + 28, su = min((W - 44 - s0) / 3.5, (H - BAR - 40) / 2.3), rr = min(H * .37, (W - ends[8]) * .52);
-      S = { face: near(ra, ra * 4.5, W * .655, H * .53), orbit: { t: 0, e: 90, a: 0, f: H * 1.6, u, x: (x0 + x1) / 2, y: cy }, view: { x: left + rv, y: y0 + rv + 4, r: rv }, dusk: { x: W * .5, y: dy, r: dr, k: 1, m: dr * .078 },
+      const x0 = max(...ends.slice(1, 5)) + 28, x1 = W - 28, cy = (BAR + H) / 2, u = min(x1 - x0, H - BAR - 40) / 2 / 3.98, ra = H * .66, rv = min((low(1) - y0 - 30) / 2, 200), dy = min(H * .66, tops[5] - 46), dr = min(H * .50, W * .34, dy - y0 - 34), dk = clamp(W * .19 / dr, 1, 1.6), s0 = ends[6] + 28, su = min((W - 44 - s0) / 3.5, (H - BAR - 40) / 2.3), rr = min(H * .37, (W - ends[8]) * .52);
+      S = { face: near(ra, ra * 4.5, W * .655, H * .53), orbit: { t: 0, e: 90, a: 0, f: H * 1.6, u, x: (x0 + x1) / 2, y: cy }, view: { x: left + rv, y: y0 + rv + 4, r: rv }, dusk: { x: W * .5, y: dy, r: dr, k: dk, m: dr * dk * .078 },      /* 手機橫放時很矮，弧線就拉寬一點，月亮才夠大 */
         sun: { t: 0, e: 17, a: 58, f: su * 16, u: su, x: s0 + su, y: cy - su * .06 }, tilt: { t: 0, e: 3, a: 0, f: H * 2.4, u: min((W - 90) / 8.75, (tops[7] - 24 - y0) / 3.6), x: W / 2, y: (y0 + tops[7] - 14) / 2 }, red: near(rr, rr * 8, max(W * .67, ends[8] + rr * .8), H * .53) };
     } else {
       const ra = min(W * .70, (low(0) - y0) / 2), hh = low(1) - y0, rv = min(hh * .175, W * .30), oy = y0 + 6 + rv * 2 + 26, room = low(1) - oy, u = min((W - 26) / 7.96, room / 6.9), rf = min(W * .44, (low(8) - y0) / 2 - 8), dy = tops[5] - 58, da = W / 2 - 30, dr = min(H * .42, dy - y0 - 64, da * 2.2), su = (W - 28) / 3.5;
@@ -189,6 +189,7 @@ void main(){
   /* 從 a 飛到 b。z：縮放走到哪，q：其他的走到哪。limb：讓地球的上緣（不是球心）走直線，落到地平線時才接得起來 */
   const fly = (a, b, z, q = z, limb) => { const o = {}; for (const k in a) o[k] = k === 'f' || k === 'u' ? geo(a[k], b[k], z) : mix(a[k], b[k], q); if (limb) o.y = mix(a.y - disc(a), b.y - disc(b), q) + disc(o); return o };
   function flight(p) {
+    if (p < .10) { const k = 1.3 ** (1 - ramp(p, 0, .10)), o = { ...S.face }; o.f *= k; o.u *= k; o.y += S.face.u * .30 * (1 - k); o.x += S.face.u * .05 * (1 - k); return o }      /* 開場從南邊的環形山慢慢往後退，看到整個月亮 */
     if (p < .16) { const o = fly(S.face, S.orbit, ramp(p, .105, .16), ramp(p, .115, .16)); o.e = mix(0, S.orbit.e, ramp(p, .105, .158)); return o }
     if (p < .55) return fly(S.orbit, S.land, ramp(p, .46, .508), ramp(p, .46, .503), true);
     if (p < .69) return fly(S.land, S.sun, ramp(p, .61, .65), ramp(p, .61, .65), true);
@@ -246,11 +247,11 @@ void main(){
   const me = Solunar.scene(el, {
     start() {
       document.fonts.ready.then(() => { W = 0; me.redraw() });
-      g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (!g) return; g.onload = () => me.redraw();
+      g = Solunar.stage(el, FRAG, { pixels: innerWidth > 900 ? 1.6e6 : 1.1e6 }); if (!g) return false; g.onload = () => me.redraw();
       g.texture('dust', dust(), { wrap: true }); g.texture('earth', Solunar.asset('earth.webp'), { mip: true, wrap: true });
       prepare().then(async ([c, r]) => { g.texture('moon', c, { mip: true }); const m = await r; born = performance.now(); g.texture('relief', m, { mip: true }) });
     },
-    frame(p) { cap(p); if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
+    frame(p) { if (pin.clientWidth !== W || pin.clientHeight !== H) measure(); draw(p) }
   });
   /* 起伏要算零點幾秒，比場景早兩個畫面開始算，捲到時月面才不會還是平的。從電腦直接打開時讀不到圖片的內容，也不會有 WebGL，就不算 */
   if (me && self.WebGLRenderingContext && self.origin !== 'null' && location.protocol !== 'file:') { const early = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { early.disconnect(); prepare() } }, { rootMargin: '200% 0px' }); early.observe(el) }

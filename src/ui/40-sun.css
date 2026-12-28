@@ -36,7 +36,7 @@
  .sun .safe>.sun-where{right:max(var(--gut),50% - 38rem + var(--gut))}.sun-where b{font-size:1.9rem}
 }
 @media (min-width:35rem) and (max-height:30rem){      /* 手機橫放：左邊讀數和字幕，右邊儀器 */
- .sun .beat{max-width:22rem;bottom:1.4rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
+ .sun .beat{max-width:22rem;bottom:3.9rem}.sun .beat h2,.sun .beat h3{font-size:1.95rem}.sun .beat p:not(.d,.eyebrow){font-size:1rem;margin-top:.45em}
  .sun .safe>.sun-read{top:calc(var(--bar-h) + .8rem)}.sun-high b{font-size:3.2rem}
 }
 /* 沒有 JavaScript：先看圖，字幕接在下面。圖是正午的三個太陽 */
