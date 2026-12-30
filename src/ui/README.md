@@ -100,6 +100,16 @@ Solunar.add(() => {                                   // 首頁第一次顯示�
 
 做法參考：[捲動不要被搶走](https://www.nngroup.com/articles/scrolljacking-101/)、[怎麼提示看不見的手勢](https://m1.material.io/growth-communications/gesture-education.html)、[超過 5 秒的動畫要能暫停](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)。
 
+### 科學計算機
+
+`03-calc.js`、`03-calc.css`，按導覽列的圖示打開（圖示在 `src/layout.py`）。Tides 和 solunar 兩個網站要一模一樣，只差 `Tides`／`Solunar` 這個名字，改了一邊就要改另一邊。
+
+- 面板不蓋住整頁：手機開著的時候，上面的題目照樣能捲、能作答；往下拖只留答案，再往下拖就關掉。打開目錄時會自動關上。
+- 算式怎麼存、先算什麼，寫在 `03-calc.js` 開頭。`×10ⁿ` 和前面的數字黏成一個數，所以 6×10³÷2×10³ 是 3；`√` 只管緊跟在後面的那個數。看得出來的算式和真的在算的要一致：會看錯的地方（3² 再平方）自動加括號。
+- 「常數」清單在 `CONST`，數字要和各章內容檔一樣。
+- 紀錄和角度單位存在 `localStorage` 的「鑰匙-calc」，和作答紀錄分開。
+- 改完跑 `node tests/check.js calc`。
+
 ### 其他工具
 
 - `Solunar.ramp(p, a, b)`：p 從 a 到 b 時由 0 平滑變成 1。`Solunar.clamp`、`Solunar.mix`、`Solunar.css('--accent')`。

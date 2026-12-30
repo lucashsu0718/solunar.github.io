@@ -25,7 +25,7 @@ function setToc(v, focus = true) {
   if (toc.hidden === !v) return;
   toc.hidden = !v; document.body.style.overflow = v ? 'hidden' : ''; behind.forEach(e => e.inert = v);
   if (!v) { if (focus) $('#btnToc').focus({ preventScroll: true }); return }
-  if (find.value) { find.value = ''; search() }
+  Solunar.calc?.shut(); if (find.value) { find.value = ''; search() }
   const c = $('#tocList a[aria-current]'); toc.scrollTop = c ? Math.max(0, c.offsetTop - innerHeight / 2) : 0; $('#tocX').focus({ preventScroll: true });
 }
 function openToc() { try { history.pushState({ ...history.state, toc: 1 }, '') } catch (e) { } setToc(true) }

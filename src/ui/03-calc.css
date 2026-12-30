@@ -1,0 +1,111 @@
+/* 科學計算機（03-calc.js 產生）。Tides 和 solunar 用同一份：強調色 --calc-a 是潮水藍或日光金。
+   手機：黏在下面的一塊，後面的頁面照樣能捲；往下拖只留答案，再往下拖就關掉。寬螢幕：右下角的卡片。
+   層次在導覽列上面、目錄（.shade 60、.toc 70）下面。 */
+#btnCalc{position:relative;flex:none;width:2.75rem;height:2.75rem;padding:0;font-size:0}
+#btnCalc svg{width:1.32rem;height:1.32rem;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#btnCalc[aria-expanded=true]{opacity:1;color:var(--tide,var(--accent))}
+
+.calc{--calc-a:var(--tide,var(--accent));--calc-as:var(--tide-s,var(--accent-s));--calc-on:#fff;--calc-num:#fff;--calc-fn:color-mix(in srgb,var(--fg) 7%,transparent);--calc-gap:.35rem;--calc-key:2.75rem;
+ position:fixed;z-index:55;inset:auto 0 0;padding:0 .6rem calc(.6rem + env(safe-area-inset-bottom));border-radius:1.5rem 1.5rem 0 0;color:var(--fg);background:var(--bg2);box-shadow:0 0 0 1px var(--hair),0 -18px 50px -18px rgba(4,8,12,.34);transform:translate3d(0,var(--y,0px),0);font:500 1rem/1 var(--sans);font-variant-numeric:tabular-nums lining-nums;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:root[data-theme=dark] .calc{--calc-on:#04121f;--calc-num:color-mix(in srgb,var(--fg) 17%,transparent);--calc-fn:color-mix(in srgb,var(--fg) 8%,transparent);background:var(--card)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .calc{--calc-on:#04121f;--calc-num:color-mix(in srgb,var(--fg) 17%,transparent);--calc-fn:color-mix(in srgb,var(--fg) 8%,transparent);background:var(--card)}}
+.calc.fold{transform:translate3d(0,calc(var(--fold,0px) + var(--y,0px)),0)}
+.calc[hidden]{transform:translate3d(0,calc(100% + 1rem),0);pointer-events:none}
+@supports (transition-behavior:allow-discrete){.calc{transition:transform .38s var(--ease),display .38s allow-discrete}}
+@starting-style{.calc:not([hidden]){transform:translate3d(0,calc(100% + 1rem),0)}}
+.calc.drag{transition:none}
+.calc button{position:relative;border:0;padding:0;border-radius:.8rem;background:none;color:var(--fg);touch-action:manipulation}
+.calc button:focus-visible{outline-offset:1px;border-radius:.8rem}
+.calc sup{font-size:.64em;line-height:0;vertical-align:.58em;margin-left:.06em}
+
+/* ---------- 最上面：角度單位、科學記號、常數、紀錄、收起、關閉。拖這一塊可以移動 ---------- */
+.calc-t{display:flex;align-items:center;gap:.1rem;padding-top:.45rem;touch-action:none}
+.calc-t::before{content:"";position:absolute;top:.42rem;left:50%;width:2.2rem;height:.25rem;margin-left:-1.1rem;border-radius:1rem;background:var(--line)}
+.calc-t button{height:2.75rem;min-width:2.75rem;padding:0 .62rem;font-size:.86rem;font-weight:600;color:var(--fg2);white-space:nowrap}
+.calc-t [data-do=rad]{min-width:3.15rem}
+.calc-t :is(.on,[aria-pressed=true],[aria-expanded=true]){color:var(--calc-a)}
+.calc-t :is(.on,[aria-pressed=true],[aria-expanded=true])::after{content:"";position:absolute;inset:.42rem .1rem;border-radius:99rem;background:color-mix(in srgb,var(--calc-a) 13%,transparent)}
+.calc-t .calc-m{margin-left:auto}
+@media (max-width:22rem){.calc-t button{padding:0 .4rem;font-size:.8rem}.calc-t [data-do=rad]{min-width:2.75rem}}
+.calc-t :is(.calc-m,.calc-z){width:2.75rem;flex:none;padding:0}
+.calc-m::before{content:"";position:absolute;inset:0;width:.62rem;height:.62rem;margin:auto;border:solid currentColor;border-width:0 2px 2px 0;border-radius:1px;transform:translateY(-.16rem) rotate(45deg);transition:transform .3s var(--ease)}
+.fold .calc-m::before{transform:translateY(.16rem) rotate(225deg)}
+.calc-z::before{content:"";position:absolute;inset:.45rem;border-radius:50%;background:var(--hair)}
+.calc-z::after{content:"";position:absolute;inset:0;width:.75rem;height:.75rem;margin:auto;transform:rotate(45deg);background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat}
+
+/* ---------- 算式和答案。打字時算式大、答案小；按了 = 就反過來 ---------- */
+.calc-d{height:4.9rem;padding:0 .35rem;touch-action:none}
+.calc-x{display:flex;align-items:center;height:2.75rem;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;cursor:text;font-size:1.62rem;font-weight:500;letter-spacing:-.01em;border-radius:.5rem}
+.calc-x::-webkit-scrollbar{display:none}
+.calc-x>div{flex:none;margin-left:auto;padding:0 .12rem;white-space:nowrap}
+.calc-x:focus-visible{outline:0;background:color-mix(in srgb,var(--calc-a) 7%,transparent)}      /* 游標會閃，不用再畫框 */
+.calc-r{height:1.7rem;overflow:hidden;text-align:right;white-space:nowrap;font-size:1.12rem;line-height:1.7rem;color:var(--fg2);-webkit-user-select:text;user-select:text}
+.calc-r sup{line-height:1}
+.done .calc-x{height:1.85rem;font-size:1.05rem;color:var(--fg2)}
+.done .calc-r{height:2.75rem;font-size:2.05rem;line-height:2.75rem;font-weight:600;letter-spacing:-.02em;color:var(--fg)}
+.done .calc-r.long{font-size:1.55rem}
+.calc-r.calc-no{font-size:.98rem;font-weight:500;color:color-mix(in srgb,var(--bad) 88%,var(--fg))}
+:is(.calc-x,.calc-s) :is(.l1,.l2){line-height:0}
+.l1{font-size:.64em;vertical-align:.58em}.l2{font-size:.5em;vertical-align:1.35em}
+.calc-b{margin:0 .2em}.calc-b.l1,.calc-b.l2{margin:0 .08em}
+.calc-g::before{content:","}
+.calc-e{letter-spacing:-.03em}
+.calc-v{color:var(--calc-a)}
+.calc-q{opacity:.36}
+.calc-o{display:inline-block;width:.62em;height:.8em;border:1px dashed currentColor;border-radius:.12em;opacity:.55}
+.calc-c{display:inline-block;width:2px;height:1.08em;margin:0 -1px;vertical-align:-.16em;border-radius:1px;background:var(--calc-a);animation:calc-c 1.1s steps(1) infinite}
+.calc-c.l1{vertical-align:.42em}.calc-c.l2{vertical-align:1.1em}
+@keyframes calc-c{55%{opacity:0}}
+
+/* ---------- 按鍵 ---------- */
+.calc-k{position:relative;display:grid;gap:var(--calc-gap);padding-top:.25rem;transition:opacity .25s}
+.fold .calc-k{opacity:0}
+.calc-f,.calc-n{display:grid;gap:var(--calc-gap)}:is(.calc-f,.calc-n)[inert]{visibility:hidden}
+.calc-f{grid-template-columns:repeat(6,minmax(0,1fr))}.calc-n{grid-template-columns:repeat(5,minmax(0,1fr))}
+.calc-k [data-k]{height:var(--calc-key);touch-action:none;font-size:1.02rem;background:var(--calc-fn);transition:background-color .28s,scale .2s var(--ease)}
+.calc-n [data-k]{font-size:1.36rem;background:var(--calc-num);box-shadow:0 1px 1px rgba(14,19,24,.07)}
+.calc-n :is([data-k=E],[data-k=ans]){font-size:1.02rem}
+.calc-n :is([data-k=del],[data-k=ac]){font-size:1.06rem;background:var(--calc-fn);box-shadow:none}
+.calc-n :is([data-k="+"],[data-k="-"],[data-k="*"],[data-k="/"]){font-size:1.55rem;color:var(--calc-a);background:color-mix(in srgb,var(--calc-a) 13%,transparent);box-shadow:none}
+.calc-n [data-k="="]{font-size:1.55rem;color:var(--calc-on);background:var(--calc-a);box-shadow:none}
+.calc-k [data-k="2nd"][aria-pressed=true]{color:var(--calc-on);background:var(--calc-a)}
+.calc-k [data-k]:active{scale:.95;background:color-mix(in srgb,var(--fg) 22%,transparent);transition-duration:0s}
+.calc-n [data-k="="]:active{background:color-mix(in srgb,var(--calc-a) 78%,var(--fg))}
+.calc-k svg{width:1.5rem;height:1.5rem;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 常數和紀錄：蓋住按鍵的清單 ---------- */
+.calc-l{position:absolute;inset:.25rem 0 0;overflow-y:auto;overscroll-behavior:contain;border-radius:.95rem;background:var(--card);font-weight:400}
+:root[data-theme=dark] .calc-l{background:var(--bg3)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .calc-l{background:var(--bg3)}}
+.calc-l ul{list-style:none;margin:0;padding:0}
+.calc-l li+li{border-top:1px solid var(--hair)}
+.calc-l li button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem;width:100%;min-height:2.9rem;padding:.55rem .95rem;border-radius:0;text-align:left;font-size:.95rem;line-height:1.35}
+.calc-l li button>:last-child{margin-left:auto;text-align:right}
+.calc-l b{font-weight:600;font-size:1.02rem}
+.calc-s{max-width:100%;overflow:hidden;color:var(--fg2)}
+.calc-l p{margin:0;padding:1.4rem 1.2rem;font-size:.95rem;line-height:1.6;color:var(--fg2)}
+.calc-w{display:block;width:100%;min-height:2.9rem;border-top:1px solid var(--hair)!important;border-radius:0!important;font-size:.92rem;font-weight:500;color:var(--bad)!important}
+@media (hover:hover){.calc-l li button:hover{background:var(--hair)}.calc-t button:hover{color:var(--fg)}}
+
+/* 內頁：下面多留計算機的高度，最後一題也捲得到看得見的地方 */
+body:not(.at-home) main{padding-bottom:var(--calc-h,0px)}
+
+/* ---------- 橫著拿的手機：函數和數字並排，靠右下，左邊還看得到題目 ---------- */
+@media (max-height:30rem){
+ .calc{left:auto;right:max(.5rem,env(safe-area-inset-right));width:min(100% - 1rem,30rem);border-radius:1.25rem 1.25rem 0 0;--calc-key:2.5rem;padding-bottom:calc(.4rem + env(safe-area-inset-bottom))}
+ .calc-t{padding-top:.2rem}.calc-t::before{top:.25rem}.calc-t button{height:2.4rem}
+ .calc-d{height:3.9rem}.calc-x{height:2.2rem;font-size:1.35rem}.calc-r{height:1.5rem;line-height:1.5rem;font-size:1rem}.done .calc-x{height:1.5rem}.done .calc-r{height:2.2rem;line-height:2.2rem;font-size:1.6rem}
+ .calc-k{grid-template-columns:3fr 5fr}.calc-f{grid-template-columns:repeat(3,minmax(0,1fr))}.calc-f [data-k]{font-size:.92rem}
+}
+/* ---------- 寬螢幕：一張卡片，拖上面可以移走 ---------- */
+@media (min-width:44rem) and (min-height:30.01rem){
+ .calc{inset:auto max(1.25rem,env(safe-area-inset-right)) 1.25rem auto;width:23.5rem;padding:0 .8rem .8rem;border-radius:1.6rem;box-shadow:0 0 0 1px var(--hair),0 24px 80px -16px rgba(4,8,12,.42);transform:none;--calc-key:2.85rem;--calc-gap:.4rem}
+ .calc[hidden]{transform:translate3d(0,1rem,0);opacity:0}
+ .calc-t,.calc-d{cursor:grab}.drag :is(.calc-t,.calc-d,.calc-x,button){cursor:grabbing}.calc-t button{cursor:pointer}
+ .calc-t .calc-m{display:none}.calc-t .calc-z{margin-left:auto}
+ @supports (transition-behavior:allow-discrete){.calc{transition:transform .3s var(--ease),opacity .22s ease-out,display .3s allow-discrete}}
+ @starting-style{.calc:not([hidden]){transform:translate3d(0,1rem,0);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.calc,.calc *,.calc ::before{transition:none!important}.calc-c{animation:none}}
+@media (forced-colors:active){.calc,.calc-k [data-k],.calc-l{border:1px solid}.calc [aria-pressed=true]{outline:2px solid Highlight}.calc-c{background:CanvasText;forced-color-adjust:none}}
+.nojs #btnCalc{display:none}
+@media print{.calc{display:none!important}}

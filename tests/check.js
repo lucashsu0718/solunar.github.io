@@ -1,5 +1,5 @@
 /* 檢查整個網站能不能用。首頁的動畫只檢查有沒有錯誤和溢出，好不好看要自己看。
-   用法：node tests/check.js              全部檢查，大約一分鐘
+   用法：node tests/check.js              全部檢查，一分多鐘
          node tests/check.js nav sims     只檢查其中幾組（組名在最下面的 GROUPS）
    先執行 python3 src/build.py。需要 Node 和 Playwright（npm i -g playwright && npx playwright install chromium）。
    一項印一行 OK 或 FAIL，「注意」只是提醒。只要有一項 FAIL，結束代碼就是 1。 */
@@ -369,6 +369,62 @@ const GROUPS = {
       }, [id, name]); steps += r.n; bad.push(...r.bad.map(x => name + ' ' + x)); dead.push(...r.dead.map(x => name + ' ' + x)); Object.entries(r.dim).forEach(([k, v]) => dim[`${name} ${k} ${v}`] = 1);
     }
     t.ok(`${list.length} 個模擬器，${steps} 種設定：數字都對、字在圖裡、沒有重疊`, !bad.length, few(bad, 6)); t.ok('每個滑桿和按鈕按了都有變化', !dead.length, few(dead, 6)); t.ok('模擬器圖上的字，日間和夜間都看得清楚', !Object.keys(dim).length, few(Object.keys(dim), 6)); return p;
+  },
+
+  /* 科學計算機：真的按鍵算、用鍵盤打、用手指拖 */
+  async calc(t) {
+    const TO = { '×': '*', '÷': '/', '−': '-', '²': 'sq', '³': 'cu', '⁻¹': 'inv', '√': 'sqrt', '∛': 'cbrt', 'π': 'pi', 'Ans': 'ans', '10^': 'p10', 'e^': 'pe', 'ʸ√': 'r' }, split = s => s.match(/a?(?:sin|cos|tan)|log|ln|Ans|10\^|e\^|⁻¹|ʸ√|[^ ]/g).map(k => TO[k] || k);
+    const setup = () => {
+      const C = s => document.querySelector('#calc ' + s); window.C = C;
+      window.tap = ks => ks.forEach(k => { if (!C(`[data-k="${k}"]`)) C('[data-k="2nd"]').click(); C(`[data-k="${k}"]`).click() });
+      window.read = () => { const f = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.matches('sup,.l1,.l2') ? '^' + f(n) : f(n)).join(''); return f(C('.calc-r')) };
+      window.sum = ks => { tap(['ac', ...ks, '=']); return read() };
+    };
+    const start = async (hash = '#s7', o = {}) => { const p = await open(hash, { viewport: { width: 390, height: 664 }, hasTouch: true, ...o }); await p.evaluate(setup); return p }, errs = [];
+    let p = await start(); await p.click('#btnCalc');
+    const CASES = `1+2×3=7|(1+2)×3=9|2−−3=−1|−3²=−9|(−3)²=9|2^3^2=512|2^−3=0.125|4÷2π=6.28318530718|0.1+0.2=0.3|1.1−1−0.1=0|1÷3=0.333333333333|6E3÷2E3=3|1.5E8÷3E5=500|6E3²=36,000,000|5E−7×2=1×10^−6|9E11+1E11=1×10^12
+√(9.8×4000)×3.6=712.763635436|1.56×8²×3600÷8÷1000=44.928|50000÷1500÷365×1000=91.3242009132|8÷2^3=1|1÷0.05=20|√16+9=13|√(16+9)=5|√5!=10.9544511501|√3²=3|2^√9=8|√√16=2|2³=8|∛−27=−3|3ʸ√8=2|4ʸ√81=3|10^3=1,000|e^0=1|log1000=3|lne=1|5!=120|0!=1|4⁻¹=0.25|3²²=81
+sin30=0.5|cos60=0.5|tan45=1|sin180=0|cos90=0|asin1=90|acos0=90|atan1=45|2sin30=1|sin23.5=0.398749068925|.5+.25=0.75|007=7|123456×98765=12,193,131,840|2^100=1.26765060023×10^30`.split(/[|\n]/).map(x => x.trim().match(/^(.*?)=(.*)$/).slice(1));
+    const ERR = { '1÷0': '不能除以 0', '√−4': '負數不能開平方根', 'log0': '裡面的數要大於 0', 'tan90': '這個角度的 tan 沒有定義', 'asin2': '裡面的數要在 −1 到 1 之間', '2.5!': '階乘只能算 0 到 170 的整數', '171!': '階乘只能算 0 到 170 的整數', '5+': '算式還沒打完', '2^': '算式還沒打完', '−8^0.5': '−2.82842712475', '(−8)^0.5': '負數不能算這種次方', '9E99^9': '數字太大，算不出來', '0^0': '0 的 0 次方沒有定義', '2ʸ√−4': '負數不能開偶數次方根' };
+    const all = [...CASES, ...Object.entries(ERR)], got = await p.evaluate(a => a.map(k => sum(k)), all.map(([k]) => split(k))), miss = all.flatMap(([k, want], i) => got[i] === want ? [] : [`${k} 應該是 ${want}，算成 ${got[i]}`]); const used = new Set(all.flatMap(([k]) => split(k))), idle = (await p.evaluate(() => { const k = () => [...document.querySelectorAll('#calc [data-k]')].map(b => b.dataset.k), a = k(); C('[data-k="2nd"]').click(); a.push(...k()); C('[data-k="2nd"]').click(); return a })).filter(k => !used.has(k) && !['2nd', 'del', 'ac', 'ans', '='].includes(k));
+    t.ok(`${all.length} 個算式，每一鍵都用到，答案和錯誤說明都對`, !miss.length && !idle.length, few([...miss, ...idle]));
+    const more = await p.evaluate(() => {
+      const o = {}, x = () => C('.calc-x').getAttribute('aria-label').slice(3), up = () => [...C('.calc-x').querySelectorAll('[data-i]')].map(e => e.matches('.l2') ? 2 : e.matches('.l1') ? 1 : 0).join('');
+      sum(['1', '/', '3']); tap(['*', '3', '=']); o.接著算不會少掉位數 = read() === '1'; tap(['+']); o.接著算會帶上一個答案 = x() === '1+'; tap(['ac', '5', '+', 'ans', '=']); o.Ans = read() === '6';
+      tap(['ac', '2', '^', '3', '^', '2', '*', '5']); o.次方寫成上標 = up() === '0011200' || up(); tap(['ac', '6', 'E', '-', '1', '2', '+', '1']); o.科學記號寫成上標 = up() === '0011100' || up(); tap(['ac', '3', 'r', '8']); o.根號前面的次數寫成上標 = up() === '100' || up();
+      tap(['ac', 'sin', '3', '0']); o.少打的括號先補上 = C('.calc-q')?.textContent === ')' && read() === '= 0.5'; tap(['del', 'del', 'del']); o.刪到空白 = x() === '空白' && read() === '';
+      tap(['ac', '1', '+', '*', '2']); o.連按兩個運算符號留後一個 = x() === '1×2'; tap(['ac', '1', '.', '5', '.', '2']); o.一個數只有一個小數點 = x() === '1.52'; tap(['ac', '1', 'E', '5', '.', 'E', '2']); o.次方裡沒有小數點 = x() === '1×10^52' || x(); tap(['ac', ')', '*', '!']); o.不能放的鍵沒有反應 = x() === '空白';
+      sum(['1', '2', '3', '4', '5', '*', '1']); C('[data-do=sci]').click(); o.改成科學記號 = read() === '1.2345×10^4' || read(); C('[data-do=sci]').click(); tap(['ac', 'sin', 'pi', '/', '6', '=']); const a = read(); C('[data-do=rad]').click(); tap(['=']); o.度換成弧度 = a === '0.00913839539718' && read() === '0.5' || a + '／' + read(); C('[data-do=rad]').click();
+      C('[data-do=const]').click(); const n = C('.calc-l').querySelectorAll('[data-n]').length, bad = []; for (let i = 0; i < n; i++) { if (C('.calc-l').hidden) C('[data-do=const]').click(); tap(['ac']); const b = C(`.calc-l [data-n="${i}"]`), want = b.querySelector('b').textContent; b.click(); if (C('.calc-x').textContent.replace(/\s/g, '') !== want.replace(/,/g, '')) bad.push(want) } o.常數填進去的就是寫的那個數 = n > 5 && !bad.length || n + bad.join();
+      tap(['ac', '2', '*']); C('[data-do=past]').click(); const h = C('.calc-l b').textContent.slice(2); C('.calc-l button').click(); tap(['=']); o.紀錄可以拿來用 = +read() === 2 * h || h + '／' + read(); o.焦點回到算式 = document.activeElement === C('.calc-x'); return o;
+    }); const off = Object.entries(more).filter(([, v]) => v !== true); t.ok(`${Object.keys(more).length} 種按法都照規矩`, !off.length, few(off.map(x => x.join('：'))));
+
+    /* 存起來的東西，和作答紀錄分開 */
+    await p.evaluate(() => K.answer(K.$('#s7 .q'), 'right')); const kept = await p.evaluate(() => { const k = document.documentElement.dataset.key; C('[data-do=rad]').click(); return [localStorage.getItem(k), JSON.parse(localStorage.getItem(k + '-calc')).h.length] }); await p.reload(); await p.evaluate(setup); await p.click('#btnCalc');
+    const back = await p.evaluate(() => { const k = document.documentElement.dataset.key; C('[data-do=past]').click(); return [localStorage.getItem(k), C('.calc-l').querySelectorAll('li').length, C('[data-do=rad]').textContent] }); t.ok('重新整理以後紀錄和角度單位還在，作答紀錄沒有被動到', back[0] === kept[0] && back[1] === kept[1] && back[1] <= 30 && back[2] === '弧度', JSON.stringify([kept[1], back.slice(1)])); errs.push(...p.errs);
+
+    /* 不擋住題目：後面照樣能捲、能作答，最後一題捲得上來；打開目錄就收掉 */
+    p = await start('#s7'); await p.click('#btnCalc'); const room = await p.evaluate(async () => { K.still(); const q = K.$$('#s7 .q').filter(K.seen).pop(); scrollTo(0, 1e6); await new Promise(r => setTimeout(r, 80)); const e = K.$('.on .pn').getBoundingClientRect(), b = K.$('#calc').getBoundingClientRect(); K.answer(q, 'right'); return { 最後一行: e.bottom <= b.top + 1, 題目看得到: b.top - K.$('.bar').offsetHeight > 150, 能作答: q.classList.contains('done'), 還開著: !K.$('#calc').hidden } }); await p.click('#btnToc'); room.目錄蓋掉計算機 = await p.evaluate(() => K.$('#calc').hidden && !K.$('#toc').hidden); await p.click('#tocX'); room.關掉以後沒有留白 = await p.evaluate(() => getComputedStyle(K.$('main')).paddingBottom === '0px');
+    const no = Object.keys(room).filter(k => !room[k]); t.ok('開著計算機，後面的題目照樣能捲、能作答', !no.length, no.join());
+    /* 手指往下拖：先收起按鍵、只留答案，再往下拖就關掉 */
+    await p.click('#btnCalc'); const cdp = await p.context().newCDPSession(p), pull = async dy => { await p.evaluate(() => K.still()); const y0 = await p.evaluate(() => K.$('.calc-t').getBoundingClientRect().top + 20), at = y => [{ x: 215, y }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(y0) }); for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(y0 + dy * i / 8) }); await wait(16) } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(60); return p.evaluate(() => { K.still(); const b = K.$('#calc'); return b.hidden ? '關' : b.matches('.fold') ? '收' : '開' }) };
+    const way = [await pull(150), await pull(-150), await pull(150), await pull(60)].join(''); t.ok('手指拖：往下收起、往上展開、再往下關掉', way === '收開收關', way); errs.push(...p.errs);
+
+    /* 鍵盤。首頁的上下鍵、空白鍵和手指滑動是翻頁，在計算機上不能翻 */
+    p = await start('', { viewport: { width: 1280, height: 800 }, hasTouch: false, q: '' }); await p.click('#btnCalc'); const y = await top(p); await p.keyboard.type('sqrt(9.8*4000)*3.6'); await p.keyboard.press('Enter'); const typed = await p.evaluate(() => read()); for (const k of ['ArrowDown', 'PageDown', ' ', 'ArrowUp']) await p.keyboard.press(k);
+    await p.mouse.move(1100, 500); await p.mouse.wheel(0, 400); await wait(500); const still = await top(p) === y; await p.keyboard.type('2E3/4'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Backspace'); await p.keyboard.type('+'); await p.keyboard.press('Enter'); const fixed = await p.evaluate(() => read()); await p.keyboard.press('Escape'); const gone = await p.evaluate(() => K.$('#calc').hidden && document.activeElement.id === 'btnCalc');
+    t.ok('鍵盤：打字、移動游標、Enter、Esc 都能用，不會翻動首頁', typed === '712.763635436' && still && fixed === '2,004' && gone, [typed, still, fixed, gone].join()); errs.push(...p.errs);
+    /* 寬螢幕的卡片拖得動，但拖不出畫面 */
+    await p.click('#btnCalc'); await p.evaluate(() => K.still()); const b0 = await p.locator('#calc').boundingBox(); await p.mouse.move(b0.x + 250, b0.y + 20); await p.mouse.down(); await p.mouse.move(b0.x - 200, b0.y - 60, { steps: 4 }); const b1 = await p.locator('#calc').boundingBox(); await p.mouse.move(-900, -900, { steps: 4 }); await p.mouse.up(); const b2 = await p.locator('#calc').boundingBox(); t.ok('寬螢幕：卡片拖得動，不會跑出畫面', Math.abs(b1.x - b0.x + 450) < 3 && b2.x >= 0 && b2.y >= 0, JSON.stringify([b0, b1, b2].map(b => [b.x, b.y])));
+
+    /* 各種大小、日間夜間 */
+    const bad = [], dim = []; for (const [w, h, colorScheme = 'light'] of [[320, 568], [360, 640], [390, 664, 'dark'], [390, 664], [664, 340], [844, 390], [768, 1024], [1440, 900]]) {
+      const p = await start('', { viewport: { width: w, height: h }, colorScheme }), a = `${w}×${h} `; await p.click('#btnCalc'); await p.evaluate(() => { K.still(); sum(['1', '/', '7', 'E', '-', '9']) });
+      for (const v of ['', 'const', 'past', '2nd']) { const r = await p.evaluate(v => { if (v === '2nd') C('[data-do=past]').click(); if (v) (C(`[data-do="${v}"]`) || C(`[data-k="${v}"]`)).click(); K.still(); const l = K.layout(K.$('#calc')), b = K.$('#calc').getBoundingClientRect(), bar = K.layout(K.$('.bar')); return { o: [...l.over, ...l.cut, ...bar.over, ...(innerHeight > 500 && innerWidth > 340 ? l.small : []), ...(b.top < K.$('.bar').offsetHeight - 1 || b.bottom > innerHeight + 1 ? [`面板 ${b.top.toFixed()}～${b.bottom.toFixed()}`] : [])], low: innerWidth === 390 ? Object.entries(K.contrast(K.$('#calc')).low) : [] } }, v); bad.push(...r.o.map(x => a + v + x)); dim.push(...r.low.map(x => a + colorScheme + v + x.join())) } errs.push(...p.errs); await p.context().close();
+    }
+    t.ok('從 320 到 1440 寬、直的橫的都放得下，按鍵夠大', !bad.length, few(bad)); t.ok('日間和夜間的字都看得清楚', !dim.length, few(dim, 6));
+    /* 沒用過的人捲到練習題，圖示亮三下；用過就不再亮 */
+    p = await start('#s7'); const ring = () => p.evaluate(async () => { K.$('#s7 .ex').scrollIntoView(); for (let i = 0; i < 40 && !K.$('#btnCalc .ring'); i++) await new Promise(r => setTimeout(r, 25)); return !!K.$('#btnCalc .ring') }), hint = [await ring()]; await p.click('#btnCalc'); await p.reload(); hint.push(await ring()); t.ok('捲到練習題時圖示會亮，用過就不再亮', hint.join() === 'true,false', hint.join()); return { errs: [...errs, ...p.errs] };
   },
 
   async contrast(t) {

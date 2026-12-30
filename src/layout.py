@@ -77,6 +77,7 @@ def toc(groups, label):
         out += '</ol>'
     return out
 
+CALC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.8" width="15" height="18.4" rx="3.2"/><path d="M8.3 7.2h7.4M8.4 12h.01M12 12h.01M15.6 12h.01M8.4 16.6h.01M12 16.6h.01M15.6 16.6h.01"/></svg>'      # 計算機的圖示，面板由 ui/03-calc.js 產生
 def frame(content, toc, desc, url):
     face = lambda name, file, w: f'@font-face{{font-family:"{name}";src:url({url(file)}) format("woff2");font-weight:{w};font-display:swap}}'
     return f"""<!DOCTYPE html>
@@ -109,7 +110,7 @@ def frame(content, toc, desc, url):
 <script defer src="{url("app.js")}" onerror="document.documentElement.className='nojs'"></script>
 </head>
 <body class="at-home" data-bar="dark">
-<header class="bar"><div class="bar-in"><a class="brand" href="#s0" data-go="0" aria-label="solunar 首頁">solunar</a><span class="now-at"></span><button type="button" id="btnTheme">夜間</button><button type="button" id="btnToc" aria-haspopup="dialog">目錄</button><a class="pill" href="#s1" data-go="1" id="barGo">開始讀</a></div><div class="read" aria-hidden="true"><i></i></div></header>
+<header class="bar"><div class="bar-in"><a class="brand" href="#s0" data-go="0" aria-label="solunar 首頁">solunar</a><span class="now-at"></span><button type="button" id="btnTheme">夜間</button><button type="button" id="btnCalc" aria-label="科學計算機" title="科學計算機" aria-expanded="false">{CALC}</button><button type="button" id="btnToc" aria-haspopup="dialog">目錄</button><a class="pill" href="#s1" data-go="1" id="barGo">開始讀</a></div><div class="read" aria-hidden="true"><i></i></div></header>
 <nav id="toc" class="toc" aria-label="目錄" hidden><div class="toc-top"><a class="brand" href="#s0" data-go="0" aria-label="solunar 首頁">solunar</a><b>目錄</b><button type="button" id="tocX">關閉</button></div>
 <div class="find"><input type="search" id="find" placeholder="搜尋觀念，例如 {config.FIND}" aria-label="搜尋觀念" autocomplete="off" enterkeyhint="search"></div><div id="hits" role="status" hidden></div>
 <div id="tocList"><ol><li><a href="#s0" data-go="0"><span class="n"></span><span class="t">首頁</span><span></span></a></li></ol>{toc}</div></nav><div class="shade" aria-hidden="true"></div>
